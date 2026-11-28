@@ -178,6 +178,7 @@ details.p[open]>summary{border-bottom:1px solid var(--line)}
 const EP='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TT={T1:'영화 탐색',T2:'관람 장소 비교',T3:'특별관 비교',T4:'상영시간 선택',T5:'좌석 선택',T6:'좌석 시야 비교'};
 const VN={asis:'As-Is',tobe:'To-Be'},VD={asis:'지금 롯데시네마 앱',tobe:'개선안 프로토타입'};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let RES=[],REC=[],KEY='',HIDEQA=true;
@@ -216,7 +217,7 @@ const count=A=>{const c={s:0,h:0,f:0,n:0};A.forEach(x=>c[outcome(x.r)]++);return
 function render(){
   const L=latest();$('#out').hidden=false;
   const names=[...new Set(L.map(x=>x.name))];
-  $('#cnt').textContent='참가자 '+names.length+'명 · 과업 기록 '+L.length+'건';
+  $('#cnt').textContent='결과 있는 참가자 '+names.length+'명 · 과업 기록 '+L.length+'건';
   // 한눈에 보기
   const V={};['asis','tobe'].forEach(v=>{const A=L.filter(x=>x.ver===v),c=count(A);V[v]={A,c,n:A.length,ppl:new Set(A.map(x=>x.name)).size,sr:pct(c.s,A.length),tm:med(A.map(x=>x.r&&x.r.ms)),tp:med(A.map(x=>x.r&&x.r.taps)),bk:med(A.map(x=>x.r&&x.r.backs))}});
   const card=v=>{const o=V[v];return '<div class="vcard'+(v==='tobe'?' tb':'')+'"><div class="vh"><b>'+VN[v]+'</b><span>'+VD[v]+' · '+o.ppl+'명 · 과업 '+o.n+'건</span></div>'+
@@ -234,14 +235,19 @@ function render(){
     const c=count(A),tm=med(A.map(x=>x.r&&x.r.ms)),tp=med(A.map(x=>x.r&&x.r.taps));
     return '<td class="cellv" data-v="'+VN[v]+'"><div class="nums"><span>성공 <b>'+c.s+'</b></span><span>헤맴 <b>'+c.h+'</b></span><span>실패 <b>'+c.f+'</b></span><span style="color:var(--mute)">/ '+A.length+'명</span></div>'+distBar(c)+'<div class="meta">시간 <span class="n">'+(tm==null?'–':sec(tm)+'초')+'</span> · 누름 <span class="n">'+(tp==null?'–':Math.round(tp)+'번')+'</span></div></td>'};
   $('#sum').innerHTML='<tr><th>과업</th><th>As-Is</th><th>To-Be</th></tr>'+(tasks.length?tasks.map(t=>'<tr><td class="tk"><b>'+esc(t)+'</b><span>'+esc(title(t))+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+'</tr>').join(''):'<tr><td colspan="3" class="empty">아직 쌓인 결과가 없어요.</td></tr>');
-  // 참가자별
-  const last=n=>Math.max(...L.filter(x=>x.name===n).map(x=>x.t||0));
-  $('#people').innerHTML=names.length?names.sort((a,b)=>last(b)-last(a)).map(n=>{const A=L.filter(x=>x.name===n);const dv=((A.find(x=>x.r&&x.r.dev)||{}).r||{}).dev||'';
-    const sc=['asis','tobe'].map(v=>{const B=A.filter(x=>x.ver===v);if(!B.length)return '';const s=B.filter(x=>outcome(x.r)==='s').length;return '<span class="tag'+(s===B.length?' s':'')+'">'+VN[v]+' <span class="n">'+s+'/'+B.length+'</span></span>'}).join('');
+  // 참가자별: 결과 + 결과 없이 녹화만 있는 과업(결과 전송 전에 평가한 사람)
+  const have=new Set(L.map(x=>(x.name||'')+'|'+x.ver+'|'+x.task));const RO=new Map();
+  REC.forEach(r=>{if(HIDEQA&&/^QA-/i.test(r.code||''))return;const k=(r.code||'')+'|'+r.ver+'|'+r.task;if(have.has(k))return;const o=RO.get(k);if(!o||r.t>o.t)RO.set(k,r)});
+  const P=L.concat([...RO.values()].map(r=>({id:'rec:'+r.id,name:r.code,ver:r.ver,task:r.task,title:TT[r.task]||'',t:r.t,r:null,recOnly:r})));
+  names.splice(0,names.length,...new Set(P.map(x=>x.name)));
+  const last=n=>Math.max(...P.filter(x=>x.name===n).map(x=>x.t||0));
+  $('#people').innerHTML=names.length?names.sort((a,b)=>last(b)-last(a)).map(n=>{const A=P.filter(x=>x.name===n);const dv=((A.find(x=>x.r&&x.r.dev)||{}).r||{}).dev||'';
+    const sc=(A.every(x=>x.recOnly)?'<span class="tag n">녹화만 있음</span>':'')+['asis','tobe'].map(v=>{const B=A.filter(x=>x.ver===v&&!x.recOnly);if(!B.length)return '';const s=B.filter(x=>outcome(x.r)==='s').length;return '<span class="tag'+(s===B.length?' s':'')+'">'+VN[v]+' <span class="n">'+s+'/'+B.length+'</span></span>'}).join('');
     return '<details class="p"><summary><span class="nm">'+esc(n||'(이름 없음)')+'</span><span class="m"><span class="n">'+when(last(n))+'</span>'+(dv?' · '+esc(dv):'')+'</span><span class="sc">'+sc+'<i class="ar" aria-hidden="true"></i></span></summary><div class="pv">'+
       ['asis','tobe'].map(v=>{const B=A.filter(x=>x.ver===v).sort((a,b)=>tOrd(a.task)-tOrd(b.task));if(!B.length)return '';
         return '<div><h3>'+VN[v]+'</h3><div class="tw"><table><tr><th>과업</th><th>결과</th><th>시간(초)</th><th>누름</th><th>뒤로</th><th>헛누름</th><th>멈춤</th><th class="w">포기 사유 · 쉬움 · 의견</th><th>녹화 · 기록</th></tr>'+
-        B.map(x=>{const r=x.r||{},o=outcome(r),rec=findRec(x);const note=[r.reason?'사유: '+r.reason:'',r.seq?'쉬움 '+r.seq+'/5':'',r.comment?'“'+r.comment+'”':''].filter(Boolean).join(' · ');
+        B.map(x=>{if(x.recOnly){const rc=x.recOnly;return '<tr><td class="tk"><b>'+esc(x.task)+'</b><span>'+esc(x.title||'')+'</span></td><td><span class="tag n">결과 없음</span></td><td colspan="6" class="w"><span class="none">결과 전송 기능이 생기기 전에 평가해서 녹화만 남았어요. <span class="n">'+when(rc.t)+'</span></span></td><td><button class="lnk rv" data-rv="'+esc(rc.id)+'" data-h="'+esc((x.name||'')+' · '+VN[v]+' '+x.task)+'">▶ 녹화</button></td></tr>'}
+          const r=x.r||{},o=outcome(r),rec=findRec(x);const note=[r.reason?'사유: '+r.reason:'',r.seq?'쉬움 '+r.seq+'/5':'',r.comment?'“'+r.comment+'”':''].filter(Boolean).join(' · ');
           return '<tr><td class="tk"><b>'+esc(x.task)+'</b><span>'+esc(x.title||'')+'</span></td><td><span class="tag '+o+'">'+OL[o]+'</span>'+(r.verdict?'<div class="none" style="margin-top:3px">연구자 판정</div>':'')+'</td><td class="n">'+sec(r.ms)+'</td><td class="n">'+(r.taps??'')+'</td><td class="n">'+(r.backs??'')+'</td><td class="n">'+(r.miss??'')+'</td><td class="n">'+(r.stalls??'')+'</td><td class="w">'+(note?esc(note):'<span class="none">–</span>')+'</td><td>'+
             (rec?'<button class="lnk rv" data-rv="'+esc(rec.id)+'" data-h="'+esc((x.name||'')+' · '+VN[v]+' '+x.task)+'">▶ 녹화</button> ':'<span class="none">녹화 없음</span> ')+
             (r.log&&r.log.length?'<button class="lnk" data-lg="'+esc(x.id)+'">누른 기록 <span class="n">'+r.log.length+'</span></button>':'')+'</td></tr>'}).join('')+'</table></div></div>'}).join('')+
