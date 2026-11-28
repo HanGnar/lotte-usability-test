@@ -514,7 +514,7 @@ function startRun(){if(phase==='run')return;cover('load');
 function restart(){const was=phase==='run';cover('load');
   loadApp(S.ver,S.mode==='free'?ST[freeStart]:ST[startOf(T())],()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
-  pendingRun={status,auto:!!auto,sugg:status==='giveup'?'F':(auto?(L.backs===0&&L.restarts===0?'S':(L.backs<=2&&L.restarts===0?'P1':'P2')):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
+  pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
   phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
 function noticeBox(){const p=pendingRun,t=T();
   $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>과업 종료</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">확인</button></div></div>';
@@ -580,7 +580,7 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 
 function redo(id){const n=TASKS.findIndex(t=>t.id===id);if(n<0)return;S.i=n;phase='idle';L=null;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 /* ───── 결과 ───── */
-const VERD=['','S','P1','P2','F'];
+const VERD=['','성공','헤맴','실패'];
 function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
   $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];
   {const u=DB.sus&&DB.sus[rk()];$('#resSub').textContent='기록은 이 기기에 저장됩니다. CSV를 복사해 전달합니다.'+(u?' SUS '+u.score+'점 · 선호 '+(u.pref||'미응답'):'')}
@@ -594,7 +594,7 @@ function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks')
   document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
   $('#csv').value=csv();$('#copyMsg').textContent='';
   $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [중단], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
-   '<p class="mute"><b>S</b> 기준 충족, 헤맴 없음 · <b>P1</b> 뒤로 1~2회 후 충족 · <b>P2</b> 뒤로 3회 이상 또는 처음 상태로 1회 이상 후 충족 · <b>F</b> 기준 미충족, [중단], 진행자 도움</p>'+
+   '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [중단], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
    TASKS.map(t=>'<div class="cr"><b>'+t.id+' '+esc(t.title)+'</b> <span class="mute">제한 '+(t.lim/60)+'분</span><br>자동 종료: '+(typeof t.au==='string'?esc(t.au):'<br>· As-Is: '+esc(t.au.asis)+'<br>· To-Be: '+esc(t.au.tobe))+'<br>성공: '+esc(t.ok)+'<br><span class="mute">성공 아님: '+esc(t.no)+'</span></div>').join('')}
 
 
