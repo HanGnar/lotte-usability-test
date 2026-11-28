@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>롯데시네마 사용성 평가</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--paper:#f5f5f7;--line:#d2d2d7;--ink:#1d1d1f;--ink2:#424245;--mute:#6e6e73;--soft:#fff;--fill:#e8e8ed;--seg:#fff;--bar:rgba(255,255,255,.82);--btn:#1d1d1f;--onbtn:#fff;--accent:#0071e3;--onaccent:#fff;--ok:#0071e3;--okbg:rgba(0,113,227,.1);--bad:#1d1d1f;--badbg:#e8e8ed;--shadow:0 8px 30px rgba(0,0,0,.12);--ph:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--paper:#1d1d1f;--line:#424245;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--seg:#636366;--bar:rgba(29,29,31,.82);--btn:#f5f5f7;--onbtn:#000;--accent:#2997ff;--onaccent:#000;--ok:#2997ff;--okbg:rgba(41,151,255,.18);--bad:#f5f5f7;--badbg:#2c2c2e;--shadow:0 8px 30px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--paper:#1d1d1f;--line:#424245;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--seg:#636366;--bar:rgba(29,29,31,.82);--btn:#f5f5f7;--onbtn:#000;--accent:#2997ff;--onaccent:#000;--ok:#2997ff;--okbg:rgba(41,151,255,.18);--bad:#f5f5f7;--badbg:#2c2c2e;--shadow:0 8px 30px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html{touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:16px;margin-right:auto}
+.who{font-size:13px;color:var(--ink2);background:var(--soft);padding:5px 10px;border-radius:99px}
+.sw{display:inline-flex;padding:3px;border-radius:99px;background:var(--soft);gap:2px}
+.sw button{border:0;background:none;padding:7px 14px;border-radius:99px;font-size:14px;font-weight:500;color:var(--ink2)}
+.sw button.on{background:var(--btn);color:var(--onbtn)}
+.sw button:disabled{cursor:not-allowed}
+.sw.lock{opacity:.7}
+.lnk{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 13px;font-size:13px}
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:26px;line-height:1.3;margin:8px 0 8px}
+h2{font-size:20px;line-height:1.35;margin:4px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.65;margin:0 0 12px;font-size:15px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.mute{color:var(--mute);font-size:13px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.three div{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+.three b{display:block;margin-bottom:4px;font-size:15px}
+.scn{border-left:3px solid var(--line);padding:2px 0 2px 14px;font-size:15px;line-height:1.7;margin:0}
+label.l{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
+input[type=text],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.ver{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.ver label{display:block;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--paper)}
+.ver input{position:absolute;opacity:0;pointer-events:none}
+.ver label.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ver b{display:block;font-size:15px}.ver span{font-size:12.5px;color:var(--mute);line-height:1.45}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 16px;font-size:15px;font-weight:500}
+.btn.pri{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.btn.go{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:700}
+.btn.bad{color:var(--ink2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* 과업 화면 */
+.task{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:24px;max-width:1040px;margin:0 auto;padding:16px 16px 96px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kick{font-size:13px;color:var(--mute);margin-bottom:2px}
+.tx{font-size:16.5px;line-height:1.7;background:var(--soft);border-radius:12px;padding:14px;margin:6px 0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font-size:13px;min-width:44px}
+.chips button.on{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.chips button.fin::after{content:" ✓"}
+details{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+summary{cursor:pointer;padding:4px 0}
+.stage{display:flex;justify-content:center;min-width:0}
+.phw{position:relative;width:calc(430px*var(--k,1));height:calc(var(--hh,932px)*var(--k,1));border-radius:calc(44px*var(--k,1));background:var(--ph);box-shadow:var(--shadow);overflow:hidden;flex:none;border:calc(1px) solid var(--line)}
+.phw iframe{position:absolute;left:0;top:0;width:430px;height:932px;border:0;background:#fff;transform:scale(var(--k,1)) translateY(calc(var(--cr,0px)*-1));transform-origin:0 0}
+.cover{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:rgba(20,23,28,.78);color:#fff}
+.cover.on{display:flex}
+.cover p{color:#fff;margin:0;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.bar.on{display:flex}
+.bar .sp{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;min-width:70px}
+.cnt{display:none}
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,23,28,.55)}
+.ov.on{display:flex}
+.ov .box{width:100%;max-width:460px;max-height:100%;overflow:auto;background:var(--paper);border-radius:18px;padding:20px}
+.seq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}
+.seq button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:12px 0;font-size:16px}
+.seq button.on{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.seqlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:12px}
+/* 결과 */
+.rw{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;white-space:nowrap}
+td select{padding:6px;font-size:14px;border-radius:8px;width:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--soft)}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+#csv{font:12px/1.5 ui-monospace,Menlo,monospace;min-height:150px;white-space:pre;overflow:auto}
+.mt,.mob-only,.rc{display:none}
+.mt{align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;padding:6px 0;text-align:left;font-size:15px;font-weight:700}
+.mt span.l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt i{font-style:normal;color:var(--mute);font-size:12px}
+.mt .tm{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.rc{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px;margin:0 0 10px;font-size:14px;line-height:1.6}
+.rc h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px}
+.rc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
+.rc dt{color:var(--mute)}.rc dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.rc select{width:100%;padding:10px;font-size:16px}
+.endl{font-size:14px;margin:0 0 10px}
+.cr{font-size:14px;line-height:1.65;padding:10px 0;border-top:1px solid var(--line)}
+.nt{text-align:center;padding:8px 4px 4px}
+.nt .ck{width:60px;height:60px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;font-size:30px;font-weight:700;margin:0 auto 14px;animation:ntp .35s cubic-bezier(.2,.9,.3,1.2)}
+.nt h2{margin:0 0 8px}
+@keyframes ntp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.nt .ck{animation:none}}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 4px;letter-spacing:0}
+.lead{font-size:18px;color:var(--ink2);margin:0 0 20px}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin:16px 0 0}
+.btn.big{width:100%;padding:15px 22px;font-size:17px;margin-top:6px}
+.ver label{text-align:center;padding:13px 6px}
+.ver b{font-size:15px}
+.pfill{display:none;position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent);transition:width .6s cubic-bezier(.2,.8,.2,1);border-radius:0 3px 3px 0}
+body.t-task .pfill{display:block}
+.chips button.on{background:var(--accent);color:var(--onaccent)}
+.chips button.fin{background:var(--btn);color:var(--onbtn)}
+.chips button.fin.on{background:var(--accent);color:var(--onaccent)}
+.chips button{transition:background .25s,color .25s,transform .15s}
+.rs{margin:0}
+.rs>summary{font-size:14px;color:var(--mute);padding:10px 0;cursor:pointer}
+.thanks{text-align:center;padding:48px 0 28px}
+.thanks .ck{width:72px;height:72px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;font-size:36px;font-weight:700;margin:0 auto 18px;animation:ntp .45s cubic-bezier(.2,.9,.3,1.2)}
+body.t-start .sw,body.t-res .sw,body.t-res .who,body.t-res #bRes{display:none}
+/* 참가자 화면: 연구자 전용 요소 숨김 (#lab 에서만 표시) */
+body:not(.lab) #bPrev,body:not(.lab) #bNext,body:not(.lab) #bRe,body:not(.lab) #timer,body:not(.lab) #mtimer,body:not(.lab) #bRes,body:not(.lab) #bHome,body:not(.lab) #who,body:not(.lab) .sw{display:none}
+body:not(.lab) .chips{pointer-events:none}
+body:not(.lab) .ver label[data-m=free]{display:none}
+body:not(.lab) .ver{grid-template-columns:repeat(2,1fr)}
+.fixv #verPick{display:none}
+.redo{display:none;margin-top:8px;padding:8px 16px;font-size:14px}
+body.lab .redo{display:inline-flex}
+#bStart:disabled,#rOk:disabled{opacity:.35;cursor:not-allowed}
+.goal{display:none}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spn .8s linear infinite}
+@keyframes spn{to{transform:rotate(1turn)}}
+/* 움직임 */
+.btn,.chips button,.seq button,.ver label,.lnk{transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active,.chips button:active,.seq button:active,.ver label:active,.lnk:active{transform:scale(.96)}
+.ver label{transition:border-color .2s,background .2s,transform .15s}
+.seq button.on{animation:pop .22s}
+.view.on{animation:vin .4s cubic-bezier(.2,.8,.2,1)}
+.wrap>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.16s}.wrap>*:nth-child(5){animation-delay:.22s}.wrap>*:nth-child(6){animation-delay:.28s}
+.ov.on .box{animation:boxin .3s cubic-bezier(.2,.9,.3,1.1)}
+body.sheet .panel{animation:sheetin .32s cubic-bezier(.2,.8,.2,1)}
+.mt i{transition:transform .25s}
+.cover.on{animation:vin .25s}
+@keyframes vin{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:none}}
+@keyframes boxin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sheetin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 애플 스타일: 흰 바탕 · 연회색 카드 · 파랑 하나 · 알약 버튼 · 테두리 없음 */
+.top{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:-.02em}
+.who{background:var(--fill)}
+.sw{background:var(--fill)}
+.sw button.on{background:var(--seg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.lnk{border:0;background:var(--fill)}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.03em;margin:12px 0 10px}
+h2{font-size:24px;font-weight:600;letter-spacing:-.025em}
+h3{font-size:17px;font-weight:600}
+p{color:var(--ink2)}
+.wrap{padding-top:36px}
+.card,.panel{background:var(--paper);border:0;border-radius:20px}
+.card{padding:22px}
+.three div,.tx{background:var(--soft)}
+.scn{border-left:0;padding:0}
+input[type=text],textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.ver label{background:var(--soft);border:1.5px solid transparent;border-radius:14px}
+.ver label.on{border-color:var(--accent);box-shadow:none}
+.btn{border:0;background:var(--fill);color:var(--ink);border-radius:980px;padding:12px 22px;font-weight:500}
+.btn.pri{background:var(--accent);color:var(--onaccent)}
+.btn.go{background:var(--accent);color:var(--onaccent);font-weight:600}
+.btn.bad{color:var(--ink2)}
+.chips button{border:0;background:var(--fill)}
+.seq button{border:0;background:var(--fill);border-radius:12px}
+.phw{border:0}
+.cover{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bar{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.timer,.mt .tm{color:var(--ink)}
+.ov{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ov .box{border-radius:24px}
+.tw{border:0;background:var(--paper);border-radius:18px}
+.rc{border:0;background:var(--paper);border-radius:18px}
+th{font-weight:500}
+@media (max-width:860px){h1{font-size:28px}}
+@media (max-width:860px){
+ .three{grid-template-columns:1fr}
+ h1{font-size:22px}
+ .brand{flex-basis:100%}
+ .btn,.chips button,.lnk{min-height:44px}
+ .tw{display:none}.rc{display:block}
+ /* 폰 · 좁은 창: 앱을 화면 가득, 안내는 위에서 펼침, 아래 막대는 한 줄 */
+ body.t-task{overflow:hidden;overscroll-behavior:none;height:100%}
+ html:has(body.t-task){overflow:hidden;height:100%}
+ body.t-task .top{flex-wrap:nowrap;gap:8px;padding:6px 12px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+ body.t-task .brand,body.t-task .who,body.t-task #bHome,body.t-task #bRes{display:none}
+ body.t-task .mt{display:flex}
+ body.t-task .sw button{padding:6px 10px;font-size:13px;min-height:36px}
+ .task{display:block;padding:0;max-width:none}
+ .stage{display:flex;align-items:center;justify-content:center;height:var(--sh,auto);overflow:hidden;background:var(--ph)}
+ .phw{margin:0 auto;border-radius:0;border:0;box-shadow:none}
+ .panel{display:none;position:fixed;left:0;right:0;top:var(--th,52px);z-index:22;max-height:calc(var(--sh,60vh)*.78);overflow:auto;border-radius:0 0 22px 22px;border:0;box-shadow:var(--shadow);background:var(--paper);padding:14px 16px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ body.sheet .panel{display:block}
+ body.sheet .mt i{transform:rotate(180deg);display:inline-block}
+ .mob-only{display:flex}
+ .goal{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink2);font-size:13px;line-height:1.3;padding:9px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bar{flex-wrap:nowrap;gap:6px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+ .bar .btn{flex:1;min-width:0;padding:8px 6px;min-height:46px;font-size:14px;white-space:nowrap}
+ .bar .sp,.bar .cnt,.bar .timer{display:none}
+ #bPrev{order:1}#bGo{order:2;flex:2}#bNext{order:3}
+ #bRe{order:1}#bGive{order:2}
+ .ov{padding:10px}
+ .ov .box{padding:16px}
+ .seq button{padding:14px 0}
+ .rw{padding:16px 16px 40px}
+}
+
+.sum{font-size:19px;font-weight:600;line-height:1.45;margin:8px 0 10px;letter-spacing:-.01em}
+.full{margin:0 0 10px}.full summary{cursor:pointer;color:var(--ink2);font-size:14px}.full .tx{margin-top:8px}
+
+</style>
+</head>
+<body>
+<header class="top" id="top"><i class="pfill" id="pfill"></i>
+  <div class="brand">롯데시네마 사용성 평가</div>
+  <span class="who" id="who" hidden></span>
+  <button class="mt" id="mt" type="button" aria-expanded="false"><span class="l" id="mtl"></span><i>▼</i><span class="tm" id="mtimer"></span></button>
+  <div class="sw" id="sw" role="group" aria-label="앱 버전 바꾸기"><button data-v="asis">As-Is</button><button data-v="tobe">To-Be</button></div>
+  <button class="lnk" id="bRes" hidden>결과 보기</button>
+  <button class="lnk" id="bHome" hidden>처음으로</button>
+</header>
+
+<section class="view on" id="vStart"><div class="wrap">
+  <p class="eyebrow">사용성 평가</p>
+  <h1>롯데시네마 앱<br>사용성 평가</h1>
+  <p class="lead">과업 7개를 차례로 수행합니다.</p>
+  <div class="card">
+    <h3>Scenario</h3>
+    <p class="scn">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</p>
+  </div>
+  <div class="card">
+    <label class="l" for="code">참가자 코드</label>
+    <input type="text" id="code" placeholder="예: P1" maxlength="12" autocomplete="off" autocapitalize="characters">
+    <div class="ver" id="verPick">
+      <label data-m="asis"><input type="radio" name="vm"><b>As-Is</b></label>
+      <label data-m="tobe"><input type="radio" name="vm"><b>To-Be</b></label>
+      <label data-m="free"><input type="radio" name="vm"><b>자유 체험</b></label>
+    </div>
+    
+    <button class="btn go big" id="bStart" disabled>시작</button>
+  </div>
+  <p class="foot">세로 화면 사용 · 평가 중 새로고침 금지</p>
+</div></section>
+
+<section class="view" id="vTask"><div class="task">
+  <button class="goal" id="goal" type="button"></button>
+  <aside class="panel" id="panel"></aside>
+  <div class="stage" id="stage">
+    <div class="phw" id="phw">
+      <iframe id="app" title="롯데시네마 앱" sandbox="allow-same-origin allow-scripts allow-forms"></iframe>
+      <div class="cover" id="cover"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="view" id="vRes"><div class="rw">
+  <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>평가가 종료되었습니다</h1><p class="lead">참여에 감사드립니다.</p></div>
+  <details class="rs" id="rs"><summary>연구자용 결과</summary>
+  <h2 id="resTitle">결과</h2>
+  <p class="mute" id="resSub"></p>
+  <div id="rcards"></div>
+  <div class="tw"><table><thead><tr><th>과업</th><th>결과</th><th>시간</th><th>첫 입력</th><th>누름</th><th>뒤로</th><th>넘김</th><th>다시 시작</th><th>쉬움(1~5)</th><th>피드백</th><th>지나간 화면</th><th>연구자 판정</th></tr></thead><tbody id="resBody"></tbody></table></div>
+  <div class="card" id="crit"></div>
+  <div class="card">
+    <h3>CSV</h3>
+    <textarea id="csv" readonly spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="bCopy">CSV 복사</button><button class="btn bad" id="bClr">기록 지우기</button><span class="mute" id="copyMsg"></span></div>
+  </div>
+</details>
+</div></section>
+
+<div class="bar" id="bar">
+  <button class="btn" id="bPrev">이전 과업</button>
+  <button class="btn" id="bNext">다음 과업</button>
+  <span class="sp"></span>
+  <span class="timer" id="timer">0.0초</span>
+  <span class="cnt" id="cnt"></span>
+  <button class="btn go" id="bGo">시작</button>
+  <button class="btn" id="bRe">초기화</button>
+  <button class="btn bad" id="bGive">중단</button>
+</div>
+
+<div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);document.body.classList.add('t-start');
+/* 링크 주소의 #이름: #as-is · #to-be = 참가자용(버전 고정), #lab = 연구자용(전체 도구) */
+const HASH=(location.hash||'').slice(1).toLowerCase(),FIXV=HASH==='as-is'?'asis':(HASH==='to-be'?'tobe':null),LAB=HASH==='lab';
+document.body.classList.toggle('lab',LAB);document.body.classList.toggle('fixv',!!FIXV);
+addEventListener('hashchange',()=>location.reload());
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SAT="const A=P.schedOf('월드타워'),dt=Object.keys(A).sort().find(id=>new Date(id+'T00:00:00').getDay()===6&&id>window.DATA.today)||Object.keys(A).sort()[3];const L=A[dt]||[];const s=L.find(x=>x.spl==='SPLEX'&&x.s>='20:00'&&P.layoutOf(x))||L.find(x=>x.spl==='SPLEX'&&P.layoutOf(x))||L.find(x=>P.layoutOf(x));";
+// 과업별 시작 상태(앱 안에서 실행하는 JS 한 줄, P = 앱의 window.P). 두 버전 모두 같은 상태에서 시작함
+const ST={
+ home:'',
+ seat2:SAT+"P.openSession(s.id);setTimeout(()=>{const bs=[...document.querySelectorAll('#stage > section:last-child button')];bs[4]&&bs[4].click();bs[4]&&bs[4].click();setTimeout(()=>{const g=[...document.querySelectorAll('#stage > section:last-child button')].find(b=>b.textContent.trim()==='좌석 선택');g&&g.click()},250)},450)",
+ wt_page:"P.openTheater('월드타워',{tabbar:'ev'})",
+ bk_py:"P.openBooking({theater:'평촌(범계역)'})",
+ bk_wt:"P.openBooking({theater:'월드타워'})",
+ // 나란히 앉을 자리가 없는 회차: 같은 줄에서 한 자리씩 건너 팔린 상태로 만들어 인원 2명이 나란히 앉을 수 없게 함
+ noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});P.openSession(s.id)",
+ people:SAT+"P.openSession(s.id)"
+};
+const TASKS=[
+ {id:'T1',sum:'특별한 상영관에서 볼 영화 하나 고르기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 평소와 다른 관람 경험을 선물하려고 합니다. 일반 상영관이 아니라 특별한 상영관에서 즐길 만한 영화를 앱에서 찾아, 마음에 드는 영화 하나를 선택해 주세요.',goal:'특별한 상영관에서 즐길 영화 하나 선택',au:{asis:'영화 상세나 예매 시트, 영화별 예매에서 스페셜관 아이콘이 있는 영화 하나를 고르면 종료합니다.',tobe:'홈 스페셜관 칩이나 예매 시트, 영화별 예매 등에서 스페셜관 아이콘이 있거나 스페셜관 탭 목록에 있는 영화 하나를 고르면 종료합니다.'},dn:'특별상영관 영화 선택',end:'특별한 상영관에서 볼 영화를 하나 골랐으면 [중단]를 누르세요.',lim:180,ok:'스페셜관(특별상영관)에서 상영하는 영화 하나를 골라 영화 상세 또는 예매 화면에 들어감.',no:'일반 상영관 영화만 고름 · 고르지 못하고 중단.'},
+ {id:'T2',sum:'잠실 근처 영화관 2곳 이상 비교해 한 곳 고르기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 오후 8시 이후에 보려고 합니다. 잠실 근처에서 갈 수 있는 영화관을 두 곳 이상 확인하고, 상영 조건(시간, 남은 좌석)을 비교해서 가장 알맞은 영화관을 선택해 주세요.',goal:'잠실 근처 영화관 두 곳 이상 비교 후 한 곳 선택',au:'잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡) 2곳 이상을 비교 목록에 올린 뒤, 그중 한 곳의 토요일 20시 이후 회차를 고르면 종료.',dn:'영화관 비교 후 회차 선택',end:'영화관 한 곳을 정했으면 [중단]를 누르세요.',lim:240,ok:'잠실 근처 영화관 2곳 이상에서 토요일 20시 이후 회차(시간 · 남은 좌석)를 확인하고, 한 곳을 선택함.',no:'1곳만 확인하고 선택 · 비교 없이 선택 · 토요일 20시 이후 조건 없이 비교.'},
+ {id:'T3',sum:'특별관을 비교해 가장 몰입되는 곳 고르기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관에서 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:"특별관 소개 상세 또는 안내 레이어를 1회 이상 연 뒤 월드타워 특별관 회차를 고르면 종료합니다. 비교 여부와 선택 이유는 진행자가 확인합니다.",tobe:"특별관 종류 칩 · 정보 시트(또는 소개 상세 · 비교 표)를 1회 이상 사용한 뒤 월드타워 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다."},dn:'특별관 확인 후 회차 선택',end:'특별관 하나를 정하고 이유를 말했으면 [중단]를 누르세요.',lim:240,ok:'선택한 영화관의 특별관 2개 이상의 설명(스크린 · 음향 · 좌석)을 열어 보고, 하나를 선택한 뒤 이유를 말함.',no:'특별관 1개만 확인 · 이유를 말하지 못함(이 경우 P2 이하).'},
+ {id:'T4',sum:'평촌과 월드타워 중 토요일 저녁 회차가 많은 곳에서 시간 고르기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작하는 회차를 보려고 합니다. 평촌과 월드타워 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'토요일 20시 이후 회차가 더 많은 영화관의 회차 선택',au:{asis:"예매 시트에서 평촌 · 월드타워 슬롯을 번갈아 눌러 같은 토요일의 두 곳 회차를 모두 본 뒤, 20시 이후 시작 회차가 더 많은 곳(같으면 둘 다)의 20시 이후 시작 회차를 고르면 종료합니다.",tobe:"평촌 · 월드타워를 올리고 슬롯 전환 또는 나란히 보기로 같은 토요일의 두 곳 회차를 모두 본 뒤, 20시 이후 시작 회차가 더 많은 곳(같으면 둘 다)의 20시 이후 시작 회차를 고르면 종료합니다."},dn:'조건에 맞는 회차 선택',end:'영화관 한 곳과 시간 하나를 정했으면 [중단]를 누르세요.',lim:240,ok:'평촌 · 월드타워 두 곳의 토요일 20시 이후 시작 회차를 확인하고, 회차가 더 많은 곳의 조건에 맞는 회차 하나를 선택함. 회차 수 정답은 연구자가 사전에 확인해 둠.',no:'회차가 더 적은 곳 선택 · 20시 이전에 시작하는 회차 선택 · 두 곳 중 한 곳만 확인하고 선택.'},
+ {id:'T5',sum:'나란히 앉을 좌석 2석 고르기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'나란히 앉을 좌석 2석 선택',au:{asis:"시작한 영화와 같은 영화, 같은 토요일 20시 이후 회차의 좌석 화면에서 인원 2명에 좌석 2석을 고르면 종료합니다. 같은 회차의 떨어진 좌석이나 다른 회차 · 다른 영화관의 좌석도 인정합니다.",tobe:"시작한 영화와 같은 영화, 같은 토요일 20시 이후 회차의 좌석 화면에서 인원 2명에 좌석 2석을 고르면 종료합니다. 같은 회차의 떨어진 좌석, 다른 영화관 보기 목록의 회차, 예매 시트의 다른 회차도 인정합니다."},dn:'좌석 2석 선택',end:'앉을 좌석 2석을 골랐으면 [중단]를 누르세요.',lim:240,ok:'인원 2명, 영화, 시간대는 유지한 채 앉을 수 있는 좌석 2석을 골라 결제 직전 화면까지 감. 나란히 앉을 수 없으므로 다른 상영관 · 영화관 또는 떨어진 좌석을 고르는 것도 인정.',no:'인원을 1명으로 줄임 · 영화나 시간대를 바꿈 · 좌석을 고르지 못함.'},
+ {id:'T6',sum:'특별관 앞·뒤 자리 시야를 비교해 한 자리 고르기',title:'좌석 시야 비교',start:'people',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'화면이 편한 좌석 한 자리 선택',au:{asis:"스페셜관 소개 화면을 열었거나 같은 영화관의 다른 종류 특별관 회차 화면을 연 뒤, 시작한 영화관의 특별관 회차에서 인원 1명에 좌석 1석을 고르면 종료합니다. 앞 · 뒤 좌석을 비교했는지는 진행자가 확인합니다.",tobe:"좌석 시야 화면을 연 뒤, 시작한 영화관의 특별관 회차에서 인원 1명에 좌석 1석을 고르면 종료합니다. 앞 · 뒤 열과 다른 특별관을 모두 봤는지는 진행자가 확인합니다."},dn:'좌석 선택',end:'좌석 한 자리를 골랐으면 [중단]를 누르세요.',lim:180,ok:'앞쪽 · 뒤쪽 좌석, 같은 영화관 다른 특별관 좌석의 시야를 확인하고 한 자리를 선택함.',no:'시야를 확인하지 않고 선택 · 한 곳의 좌석만 보고 선택.'},
+ {id:'T7',sum:'같은 조건으로 다른 영화관을 골라 예매하기',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해 보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해 주세요.',goal:'같은 조건으로 다른 영화관을 골라 예매 완료',au:{asis:"시작한 영화관과 다른 영화관에서, 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차의 좌석 화면에서 시작 때와 같은 인원만큼 좌석을 고르고 [결제하기]를 누르면 종료합니다. 예매를 다시 열어 영화관 · 날짜 · 시간을 직접 골라 가는 경로만 있습니다. 가까운 영화관인지는 진행자가 확인합니다.",tobe:"시작한 영화관과 다른 영화관에서, 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차의 좌석 화면에서 시작 때와 같은 인원만큼 좌석을 고르고 [결제하기]를 누르면 종료합니다. 좌석 화면의 [같은 조건으로 다른 영화관 보기]로 가는 경로와 예매를 다시 열어 가는 경로를 모두 인정합니다. 가까운 영화관인지는 진행자가 확인합니다."},dn:'다른 영화관에서 예매 진행',end:'다른 영화관에서 좌석을 골라 결제하기를 눌렀으면 [중단]를 누르세요.',lim:240,ok:"다른 영화관의 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차에서, 시작 때와 같은 인원의 좌석을 고르고 결제하기를 누름.",no:"같은 영화관에서 결제 · 다른 영화 · 다른 날짜 · 시간대를 벗어난 회차 · 인원을 바꿈 · 좌석을 고르지 않고 결제하기."}
+];
+const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
+const VN={asis:'As-Is',tobe:'To-Be'};
+const KEY='lcu.v1';
+let DB={runs:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.runs)DB=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+let S={code:'',ver:'asis',mode:'eval',i:0,view:'start'};
+let phase='idle',L=null,APPOK=false,loadSeq=0,PICK=null,freeStart='home',pendingRun=null,seqPick=0;
+const rk=()=>S.code+'|'+S.ver;
+const RUNS=()=>DB.runs[rk()]||(DB.runs[rk()]={});
+const fmt=ms=>ms==null?'—':(ms/1000).toFixed(1)+'초';
+
+/* ───── 화면 전환 ───── */
+function show(v){S.view=v;['Start','Task','Res'].forEach(n=>$('#v'+n).classList.toggle('on','v'+n==='v'+({start:'Start',task:'Task',res:'Res'})[v]));
+  const inApp=v!=='start';$('#who').hidden=!inApp;$('#bHome').hidden=!inApp;$('#bRes').hidden=!(inApp&&S.mode==='eval');
+  $('#who').textContent=(S.mode==='free'?'자유 체험':'참가자 '+S.code);
+  document.body.classList.remove('t-start','t-task','t-res');document.body.classList.add('t-'+v);if(v==='task')sheet(true);else sheet(false);
+  syncSw();bar();window.scrollTo(0,0);setTimeout(fit,0);setTimeout(fit,250)}
+function sheet(on){document.body.classList.toggle('sheet',!!on);const m=$('#mt');if(m)m.setAttribute('aria-expanded',on?'true':'false');setTimeout(fit,0)}
+const MOB=()=>matchMedia('(max-width:860px)').matches;
+function syncSw(){const free=S.mode==='free'&&S.view==='task';
+  document.querySelectorAll('#sw button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.ver);b.disabled=!free});
+  $('#sw').classList.toggle('lock',!free);$('#sw').title=free?'':'자유 체험에서만 바꿀 수 있습니다.';
+  $('#bRes').disabled=phase==='run';$('#bHome').disabled=phase==='run'}
+
+/* ───── 시작 화면 ───── */
+let mode=null;
+const chk=()=>{$('#bStart').disabled=!(mode&&(mode==='free'||$('#code').value.trim()))};
+document.querySelectorAll('#verPick label').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();mode=l.dataset.m;document.querySelectorAll('#verPick label').forEach(x=>x.classList.toggle('on',x===l));chk()}));
+if(FIXV)mode=FIXV;
+$('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#bStart').disabled)$('#bStart').click()});
+try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
+chk();
+$('#bStart').onclick=()=>{
+  const code=$('#code').value.trim().slice(0,12);
+  if(!mode){$('#startErr').textContent='버전 선택 필요';return}
+  if(mode!=='free'&&!code){$('#startErr').textContent='참가자 코드 입력 필요';return}
+  try{localStorage.setItem('lcu.code',code)}catch(e){}
+  S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task'};
+  phase='idle';L=null;freeStart='home';
+  if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
+  show('task');panel();bar();loadApp(S.ver,'',()=>{cover();});cover('idle')};
+$('#bHome').onclick=()=>{if(phase==='run')return;phase='idle';L=null;show('start')};
+$('#bRes').onclick=()=>{if(phase==='run')return;results();show('res')};
+document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{if(S.mode!=='free'||b.dataset.v===S.ver)return;S.ver=b.dataset.v;syncSw();cover('load');loadApp(S.ver,ST[freeStart],()=>cover())});
+
+/* ───── 앱(iframe) 불러오기 · 기록 연결 ───── */
+function loadApp(ver,start,cb){
+  const f=$('#app'),my=++loadSeq;APPOK=false;
+  f.src=ver+'.html?r='+my;let n=0;
+  const w=setInterval(()=>{if(my!==loadSeq){clearInterval(w);return}
+    let cw=null,ok=false;try{cw=f.contentWindow;ok=!!(cw&&cw.location.search==='?r='+my&&cw.P&&cw.DATA&&cw.document.readyState!=='loading')}catch(e){}
+    if(ok){clearInterval(w);attach(cw);
+      if(start){try{new cw.Function('P',start)(cw.P)}catch(e){console.warn('시작 상태 오류',e)}}
+      APPOK=true;setTimeout(()=>{if(my===loadSeq)cb&&cb(true)},start?900:120)}
+    else if(++n>160){clearInterval(w);cb&&cb(false)}},50)}
+const BACKQ='.back,[aria-label="뒤로"],[data-go="back"]';
+function attach(cw){const d=cw.document;
+  d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T7'){const el=e.target.closest&&e.target.closest('button,.btn');
+      if(el&&/결제하기/.test(el.textContent||'')){L.c=L.c||{hits:0};if(h7_valid(snap(cw),cw,L.c))L.c.h7ok=1}}}catch(x){}},true);
+  d.addEventListener('pointerdown',e=>{if(phase!=='run'||!L)return;L.taps++;if(L.first==null)L.first=Math.round(performance.now()-L.t0);
+    try{if(e.target.closest&&e.target.closest(BACKQ))L.backs++}catch(x){}cnt()},true);
+  d.addEventListener('scroll',()=>{if(phase!=='run'||!L)return;const n=performance.now();if(n-L.lastScroll>600){L.scrolls++;cnt()}L.lastScroll=n},true);
+  d.addEventListener('input',()=>{if(phase==='run'&&L&&L.first==null)L.first=Math.round(performance.now()-L.t0)},true)}
+function screenName(cw){try{const d=cw.document,sh=d.querySelector('#sheet.on');
+  if(sh){return d.querySelector('#pTh.on,#pMv.on')?'예매 시트 · 영화관/영화 고르기':'예매 시트'}
+  const t=[...d.querySelectorAll('#stage > section')].pop();if(!t)return '홈';const h=t.querySelector('h2,.nav h2');
+  return (t.dataset.scr?t.dataset.scr+' · ':'')+(h?h.textContent.trim().slice(0,18):'홈')}catch(e){return ''}}
+function inApp(){try{const cw=$('#app').contentWindow;return !!(cw.location.pathname.endsWith(S.ver+'.html')&&cw.P)}catch(e){return false}}
+
+/* ───── 덮개(시작 전 · 불러오는 중 · 앱 밖) ───── */
+function cover(kind){const c=$('#cover');c.className='cover'+(kind?' on':'');c.innerHTML='';
+  const add=(t,btn,fn)=>{c.insertAdjacentHTML('beforeend','<p>'+t+'</p>');if(btn){const b=document.createElement('button');b.className='btn go';b.textContent=btn;b.onclick=fn;c.appendChild(b)}};
+  if(kind==='idle')S.mode==='eval'?add('시작을 누르면 시간 측정이 시작됩니다.','시작',startRun):add('앱을 직접 조작합니다.');
+  if(kind==='idle'&&S.mode==='free'){c.className='cover'}
+  if(kind==='load'){c.insertAdjacentHTML('beforeend','<i class="spin"></i>');add('불러오는 중')}
+  if(kind==='lost')add('앱 밖으로 이동했습니다.','초기화',restart)}
+
+
+/* ───── 자동 종료: 앱 화면의 값을 읽어 과업 기준을 채우면 종료 ───── */
+function snap(cw){const d=cw.document,B=cw.P.BK,secs=d.querySelectorAll('#stage > section'),top=secs[secs.length-1];
+  const o={B,sheet:!!d.querySelector('#sheet.on'),cls:top?top.className:'',txt:top?top.innerText.replace(/\s+/g,' '):'',ses:null,seat:false,sel:0,ppl:0,cards:[...d.querySelectorAll('#sheet.on button.card')].map(b=>b.dataset.ses)};
+  if(top){const t0=o.txt.match(/(\d\d:\d\d)~(\d\d:\d\d)/),on=top.querySelector('.sess button.on'),tm=(on&&on.innerText.replace(/\s+/g,'').match(/(\d\d:\d\d)~(\d\d:\d\d)/))||t0,dm=o.txt.match(/(\d{4})\.(\d\d)\.(\d\d)\(([월화수목금토일])\)·(\S+)/);
+    if(tm&&dm&&/dark/.test(o.cls)){const i=o.txt.indexOf(t0[0]);
+      const hm=o.txt.match(/·\S+ (\d+)관/);o.ses={hall:hm?hm[1]:'',start:tm[1],end:tm[2],dt:dm[1]+'-'+dm[2]+'-'+dm[3],dow:dm[4],th:dm[5],title:o.txt.slice(0,i).trim().replace(/\([^)]*\)$/,'')};
+      o.seat=!!top.querySelector('span.st');o.sel=top.querySelectorAll('span.st.sel').length;
+      const pm=o.txt.match(/인원 (.+?) 인원변경/);o.ppl=pm?[...pm[1].matchAll(/\d+/g)].reduce((a,m)=>a+ +m[0],0):0}}
+  return o}
+const rec=(cw,q)=>{try{const L=((cw.P.schedOf(q.th)||{})[q.dt]||[]).filter(x=>x.m===q.title&&x.s===q.start);return (q.hall&&L.find(x=>String(x.h)===q.hall))||L[0]||null}catch(e){return null}};
+const isSat=(dt,cw)=>!!dt&&new Date(dt+'T00:00:00').getDay()===6&&dt>=cw.DATA.today;
+const NEARJ=new Set(['월드타워','강동','건대입구','위례','도곡']);  // 월드타워 기준 6km 이내(To-Be 앱 데이터의 위도 · 경도)
+const nearJ=()=>NEARJ;
+const special=(cw,t)=>{const md=Object.values(cw.DATA.md||{}).filter(x=>t&&t.indexOf(x.title)>=0).sort((a,b)=>b.title.length-a.title.length)[0];return !!(md&&md.chips&&md.chips.length)};
+const h3_seen=(cw,c)=>{c.v=c.v||new Set();try{const d=cw.document,s=d.querySelectorAll('#stage > section'),t=s[s.length-1],pg=t&&t.dataset.page;
+  if(pg&&/^sp_[1-9]$/.test(pg))c.v.add(pg);
+  d.querySelectorAll('.splm').forEach(m=>c.v.add('L'+m.innerText.trim().slice(0,12)));
+  d.querySelectorAll('.spinf .hd b,.spinf [data-spc].on,.spinf .spcm .h b').forEach(e=>c.v.add('i'+e.innerText.trim()));
+  if(t&&pg==='sp_list'&&t.querySelector('.spcmp')){c.v.add('tbl')}}catch(e){}};
+const h3_ses=(o,cw)=>{if(!o.ses||o.ses.th.indexOf('월드타워')<0)return false;const r=rec(cw,o.ses);return !!(r&&r.spl)};
+const h4_cnt=(cw,th,dt)=>{try{return ((cw.P.schedOf(th)||{})[dt]||[]).filter(x=>x.s>='20:00'&&(dt!==cw.DATA.today||x.s>cw.DATA.now)).length}catch(e){return 0}};
+const h4_seen=(o,cw,c,tobe)=>{const B=o.B;c.h4seen=c.h4seen||new Set();
+  if(!o.sheet||B.panel||B.tab!=='theater'||!isSat(B.date,cw))return;
+  const L=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];
+  L.forEach(x=>{if(x)c.h4seen.add(B.date+'|'+x)})};
+const h4_ok=(o,cw,c,tobe)=>{h4_seen(o,cw,c,tobe);const q=o.ses;
+  if(!q||!isSat(q.dt,cw)||q.start<'20:00')return false;
+  const a=h4_cnt(cw,'평촌(범계역)',q.dt),b=h4_cnt(cw,'월드타워',q.dt),mine=q.th.indexOf('월드타워')>=0?b:(q.th.indexOf('평촌')>=0?a:-1);
+  if(!(mine>0&&mine>=Math.max(a,b)))return false;
+  return c.h4seen.has(q.dt+'|평촌(범계역)')&&c.h4seen.has(q.dt+'|월드타워')};
+const h7_min=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const h7_valid=(o,cw,c)=>{const q=o.ses,q0=c.init;if(!(q&&q0&&o.seat&&c.p0&&o.ppl===c.p0&&o.sel===c.p0))return false;
+  return q.th!==q0.th&&q.title===q0.title&&q.dt===q0.dt&&Math.abs(h7_min(q.start)-h7_min(q0.start))<=60};
+function h6_end(o,cw,c){if(!(o.ses&&o.seat&&o.ppl===1&&o.sel===1))return false;if(c.init&&o.ses.th!==c.init.th)return false;const r=rec(cw,o.ses);return !!(r&&r.spl)}
+const h1_n=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const h1_sp=(cw,tobe)=>{const s=new Set();Object.values(cw.DATA.md||{}).forEach(x=>{if(x.chips&&x.chips.length)s.add(h1_n(x.title))});if(tobe){try{Object.values((cw.DATA.spm||{}).types||{}).forEach(L=>L.forEach(r=>s.add(h1_n(r[0]))))}catch(e){}}return s};
+const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=secs[secs.length-1],e=t&&t.querySelector('.mdt');if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());return h1_n(c.textContent)};
+const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
+const DET={
+ T1:{asis:(o,cw)=>h1_det(o,cw,false),tobe:(o,cw)=>h1_det(o,cw,true)},
+ T2:(o,cw,c)=>{const N=nearJ(cw);c.seen=c.seen||new Set();o.B.slots.forEach(x=>{if(x&&N.has(x))c.seen.add(x)});
+   return c.seen.size>=2&&!!o.ses&&N.has(o.ses.th)&&o.ses.dow==='토'&&isSat(o.ses.dt,cw)&&o.ses.start>='20:00'},
+ T3:{asis:(o,cw,c)=>{h3_seen(cw,c);return c.v.size>=1&&h3_ses(o,cw)},
+   tobe:(o,cw,c)=>{h3_seen(cw,c);if(o.B.spk||cw.document.querySelector('.spinf.on'))c.v.add('k');return c.v.size>=1&&h3_ses(o,cw)}},
+ T4:{asis:(o,cw,c)=>h4_ok(o,cw,c,false),tobe:(o,cw,c)=>h4_ok(o,cw,c,true)},
+ T5:(()=>{const f=(o,cw,c)=>!!(o.ses&&o.seat&&c.init&&o.ses.title===c.init.title&&o.ses.dt===c.init.dt&&o.ses.start>='20:00'&&o.ppl===2&&o.sel===2);return {asis:f,tobe:f}})(),
+ T6:{asis:(o,cw,c)=>{const s=cw.document.querySelectorAll('#stage > section'),t=s[s.length-1],pg=t&&t.dataset.page||'';if(/^sp_\d+$/.test(pg))c.i6=1;
+     if(o.ses&&c.init){const r=rec(cw,o.ses),r0=rec(cw,c.init);if(r&&r.spl&&r0&&r0.spl&&r.spl!==r0.spl&&o.ses.th===c.init.th)c.i6=1}
+     return !!c.i6&&h6_end(o,cw,c)},
+      tobe:(o,cw,c)=>{if(/(^| )vwscr( |$)/.test(o.cls))c.v6=1;return !!c.v6&&h6_end(o,cw,c)}},
+ T7:(()=>{const f=(o,cw,c)=>{if(o.ppl>0&&!c.p0)c.p0=o.ppl;return !!c.h7ok};return {asis:f,tobe:f}})()
+};
+function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
+  const d=DET[T().id],f=typeof d==='function'?d:(d&&d[S.ver]);if(!f||!inApp())return;
+  try{const cw=$('#app').contentWindow,o=snap(cw);L.c=L.c||{hits:0};if(!L.c.init&&o.ses)L.c.init=o.ses;
+    if(f(o,cw,L.c,S.ver)){if(++L.c.hits>=3)finish('done',true)}else L.c.hits=0}catch(e){}}
+
+/* ───── 과업 진행 ───── */
+const T=()=>TASKS[S.i];
+// 과업 시작 상태: start 가 문자열이면 두 버전 공통, {asis:'..',tobe:'..'} 이면 버전별
+const startOf=t=>typeof t.start==='string'?t.start:t.start[S.ver];
+function startRun(){if(phase==='run')return;cover('load');
+  loadApp(S.ver,ST[startOf(T())],ok=>{L={t0:performance.now(),taps:0,backs:0,scrolls:0,restarts:0,first:null,path:[],lastScroll:0};phase='run';cover();bar();syncSw();panel();sheet(false)})}
+function restart(){const was=phase==='run';cover('load');
+  loadApp(S.ver,S.mode==='free'?ST[freeStart]:ST[startOf(T())],()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
+function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
+  pendingRun={status,auto:!!auto,sugg:status==='giveup'?'F':(auto?(L.backs===0&&L.restarts===0?'S':(L.backs<=2&&L.restarts===0?'P1':'P2')):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
+  phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
+function noticeBox(){const p=pendingRun,t=T();
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>과업 종료</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">확인</button></div></div>';
+  $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
+let ntTimer=0;
+function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRun,t=T();
+  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'중단'))+(LAB?' · '+fmt(p.ms):'')+'</p>'+
+  '<label class="l">쉬움 정도 (필수)</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
+  '<div class="seqlab"><span>1 매우 어려움</span><span>5 매우 쉬움</span></div>'+
+  '<label class="l" for="cm">이 과업의 피드백 (선택)</label><textarea id="cm" placeholder="불편했던 점, 헷갈린 점, 좋았던 점"></textarea>'+
+  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'저장 후 다음':'저장 후 결과')+'</button></div>';
+  $('#ov').classList.add('on');
+  document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#rOk').onclick=()=>{if(!seqPick)return;
+    const r=Object.assign({},pendingRun,{seq:seqPick,comment:$('#cm').value.trim().slice(0,300),verdict:''});
+    RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
+    if(S.i<TASKS.length-1){S.i++;panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}else{results();show('res')}}}
+function go(d){if(phase==='run'||phase==='rate')return;const n=S.i+d;if(n<0||n>=TASKS.length)return;S.i=n;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
+$('#bPrev').onclick=()=>go(-1);$('#bNext').onclick=()=>go(1);
+$('#mt').onclick=()=>{if(phase==='rate')return;sheet(!document.body.classList.contains('sheet'))};
+$('#bGo').onclick=startRun;$('#bRe').onclick=restart;
+let giveArm=0;$('#bGive').onclick=()=>{const b=$('#bGive');if(!giveArm){giveArm=1;b.textContent='한 번 더 눌러 중단';setTimeout(()=>{giveArm=0;b.textContent='중단'},3000);return}giveArm=0;b.textContent='중단';finish('giveup')};
+
+/* ───── 왼쪽 안내 · 아래 막대 ───── */
+function panel(){const p=$('#panel');
+  if(S.mode==='free'){$('#goal').textContent='자유 체험';$('#pfill').style.width='0';p.innerHTML='<div class="kick">자유 체험</div><h2>자유 체험</h2><p>기록하지 않습니다. 상단 스위치로 As-Is · To-Be를 전환합니다.</p>'+
+    '<label class="l" for="fs">시작 상태</label><select id="fs">'+FREE.map(f=>'<option value="'+f[0]+'"'+(f[0]===freeStart?' selected':'')+'>'+esc(f[1])+'</option>').join('')+'</select>'+
+    '<div class="row" style="margin-top:12px"><button class="btn pri" id="fgo">이 상태로 열기</button></div>';
+    $('#mtl').textContent='자유 체험';mobRow();
+    $('#fs').onchange=e=>{freeStart=e.target.value};$('#fgo').onclick=()=>{freeStart=$('#fs').value;sheet(false);cover('load');loadApp(S.ver,ST[freeStart],()=>cover())};return}
+  const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
+  p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+' · '+VN[S.ver]+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
+   '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
+   '<div class="sum">'+esc(t.sum)+'</div><details class="full"><summary>자세히 보기</summary><div class="tx">'+esc(t.text)+'</div></details>'+
+   '<details><summary>Scenario</summary><p class="scn" style="margin-top:6px">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</p></details>'+
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':'');
+  $('#goal').textContent=t.id+' · '+t.goal;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
+  const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
+function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'<button class="btn pri" id="pClose" style="margin-left:auto">접기</button></div>');
+  const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();$('#pClose').onclick=()=>sheet(false)}
+function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
+  if(!ev)return;const run=phase==='run';
+  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run;$('#timer').hidden=!run;$('#cnt').hidden=!run;
+  $('#bPrev').hidden=run;$('#bNext').hidden=run;$('#bPrev').disabled=run||phase==='rate'||S.i===0;$('#bNext').disabled=run||phase==='rate'||S.i===TASKS.length-1;
+  if(!run){$('#timer').textContent='0.0초';$('#mtimer').textContent='';$('#timer').classList.remove('over');$('#mtimer').classList.remove('over')}cnt()}
+function cnt(){if(L)$('#cnt').textContent='누름 '+L.taps+' · 뒤로 '+L.backs}
+setInterval(()=>{if(S.view!=='task')return;autoCheck();
+  if(phase==='run'&&L){const tt=fmt(performance.now()-L.t0);$('#timer').textContent=tt;$('#mtimer').textContent=tt;const ov=performance.now()-L.t0>T().lim*1000;if(ov)L.over=true;$('#timer').classList.toggle('over',ov);$('#mtimer').classList.toggle('over',ov);const s=screenName($('#app').contentWindow);if(s&&L.path[L.path.length-1]!==s)L.path.push(s)}
+  if(APPOK&&!$('#cover').classList.contains('on')&&!inApp())cover('lost')},200);
+
+/* ───── 폰 틀 크기 맞추기 ───── */
+function fit(){if(S.view!=='task')return;const st=$('#stage'),ph=$('#phw');
+  if(MOB()){const th=$('#top').offsetHeight,bh=($('#bar').classList.contains('on')?$('#bar').offsetHeight:0)+$('#goal').offsetHeight;
+    const CR=50,sh=Math.max(240,window.innerHeight-th-bh),k=Math.min(1.3,Math.max(.4,Math.min(innerWidth/430,sh/(932-CR))));
+    document.documentElement.style.setProperty('--th',th+'px');document.documentElement.style.setProperty('--sh',sh+'px');
+    ph.style.setProperty('--k',k.toFixed(3));ph.style.setProperty('--hh',(932-CR)+'px');ph.style.setProperty('--cr',CR+'px');return}
+  document.documentElement.style.removeProperty('--sh');ph.style.removeProperty('--hh');ph.style.removeProperty('--cr');
+  let k=Math.min(1,st.clientWidth/430);
+  if(innerWidth>860){const h=innerHeight-$('#top').offsetHeight-32-($('#bar').classList.contains('on')?$('#bar').offsetHeight:0);k=Math.min(k,h/932)}
+  ph.style.setProperty('--k',Math.max(.35,k).toFixed(3))}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+
+function redo(id){const n=TASKS.findIndex(t=>t.id===id);if(n<0)return;S.i=n;phase='idle';L=null;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
+/* ───── 결과 ───── */
+const VERD=['','S','P1','P2','F'];
+function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
+  $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];
+  $('#resSub').textContent='기록은 이 기기에 저장됩니다. CSV를 복사해 전달합니다.';
+  $('#resBody').innerHTML=TASKS.map(t=>{const x=r[t.id];
+    if(!x)return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td colspan="10" class="mute">아직 수행하지 않았습니다.</td><td></td></tr>';
+    return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></td><td>'+fmt(x.ms)+(x.over?' <span class="tag bad">초과</span>':'')+'</td><td>'+fmt(x.first)+'</td><td>'+x.taps+'</td><td>'+x.backs+'</td><td>'+x.scrolls+'</td><td>'+x.restarts+'</td><td>'+x.seq+'</td><td>'+esc(x.comment)+'</td><td>'+esc(x.path.join(' → '))+'</td><td>'+(x.sugg?'<div class="mute">제안 '+x.sugg+'</div>':'')+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v||'선택')+'</option>').join('')+'</select></td></tr>'}).join('');
+  $('#rcards').innerHTML=TASKS.map(t=>{const x=r[t.id];
+    if(!x)return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span></h3><span class="mute">아직 수행하지 않았습니다.</span> <button class="btn redo" data-r="'+t.id+'">수행</button></div>';
+    return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>쉬움</dt><dd>'+x.seq+' / 5</dd>'+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));
+  document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
+  $('#csv').value=csv();$('#copyMsg').textContent='';
+  $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [중단], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
+   '<p class="mute"><b>S</b> 기준 충족, 헤맴 없음 · <b>P1</b> 뒤로 1~2회 후 충족 · <b>P2</b> 뒤로 3회 이상 또는 처음 상태로 1회 이상 후 충족 · <b>F</b> 기준 미충족, [중단], 진행자 도움</p>'+
+   TASKS.map(t=>'<div class="cr"><b>'+t.id+' '+esc(t.title)+'</b> <span class="mute">제한 '+(t.lim/60)+'분</span><br>자동 종료: '+(typeof t.au==='string'?esc(t.au):'<br>· As-Is: '+esc(t.au.asis)+'<br>· To-Be: '+esc(t.au.tobe))+'<br>성공: '+esc(t.ok)+'<br><span class="mute">성공 아님: '+esc(t.no)+'</span></div>').join('')}
+function csv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',r=RUNS();
+  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','총시간(초)','첫입력(초)','누름','뒤로가기','넘김','다시시작','제한초과','쉬움(1-5)','피드백','지나간 화면','기기','일시'];
+  const rows=TASKS.filter(t=>r[t.id]).map(t=>{const x=r[t.id];return [S.code,VN[S.ver],t.id,t.title,x.auto?'자동 종료':(x.status==='done'?'완료':'중단'),x.sugg||'',x.verdict,(x.ms/1000).toFixed(1),x.first==null?'':(x.first/1000).toFixed(1),x.taps,x.backs,x.scrolls,x.restarts,x.over?'Y':'',x.seq,x.comment,x.path.join(' > '),x.dev,x.at].map(q).join(',')});
+  return [H.map(q).join(',')].concat(rows).join('\n')}
+$('#bCopy').onclick=()=>{const ta=$('#csv'),m=$('#copyMsg'),fb=()=>{ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}m.textContent=ok?'복사했습니다.':'복사가 제한되었습니다. 선택된 글을 직접 복사합니다.'};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(()=>{m.textContent='복사했습니다.'}).catch(fb)}else fb()}catch(e){fb()}};
+let clr=0;$('#bClr').onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{clr=0;b.textContent='기록 지우기'},3000);return}
+  clr=0;delete DB.runs[rk()];save();b.textContent='기록 지우기';results()};
+
+/* ───── 관리자 설정창: 'who' 글자를 5번 누르면 열림 · 과업 자유 이동 ───── */
+let admN=0,admT=0;
+$('#who').addEventListener('click',()=>{if(phase==='rate')return;clearTimeout(admT);admT=setTimeout(()=>{admN=0},1500);if(++admN>=5){admN=0;adminBox()}});
+function adminBox(){const r=RUNS();
+  $('#ovBox').innerHTML='<h2>관리자 설정</h2><p class="mute">과업을 선택하면 해당 과업의 시작 화면으로 이동합니다. 진행 중인 과업은 기록 없이 종료됩니다.</p><div class="chips" id="admChips">'+TASKS.map((x,k)=>'<button data-i="'+k+'" class="'+(k===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" id="admX">닫기</button></div>';
+  $('#ov').classList.add('on');$('#admX').onclick=()=>$('#ov').classList.remove('on');
+  document.querySelectorAll('#admChips button').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('on');phase='idle';L=null;S.i=+b.dataset.i;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
+window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
+})();
+
+</script>
+</body>
+</html>
