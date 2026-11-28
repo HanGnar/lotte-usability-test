@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>사전 질문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script>(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap";document.head.appendChild(l)}catch(e){}})()</script>
+<style>
+/* 사용성 평가 사이트(hangnar.github.io/lotte-usability-test)와 같은 체계:
+   흰 바탕 · 연회색 카드(20px) · 파랑 하나 · 알약 버튼 · 테두리 없음 · 760px 한 줄 · 860px 이하 모바일 */
+:root{
+  --bg:#fff; --paper:#f5f5f7; --line:#d2d2d7; --ink:#1d1d1f; --ink2:#424245; --mute:#6e6e73;
+  --soft:#fff; --fill:#e8e8ed; --bar:rgba(255,255,255,.82); --btn:#1d1d1f; --onbtn:#fff;
+  --accent:#0071e3; --onaccent:#fff; --okbg:rgba(0,113,227,.1); --warn:#d70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000; --paper:#1d1d1f; --line:#424245; --ink:#f5f5f7; --ink2:#d2d2d7; --mute:#86868b;
+  --soft:#2c2c2e; --fill:#2c2c2e; --bar:rgba(29,29,31,.82); --btn:#f5f5f7; --onbtn:#000;
+  --accent:#2997ff; --onaccent:#000; --okbg:rgba(41,151,255,.18); --warn:#ff6961; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000; --paper:#1d1d1f; --line:#424245; --ink:#f5f5f7; --ink2:#d2d2d7; --mute:#86868b;
+  --soft:#2c2c2e; --fill:#2c2c2e; --bar:rgba(29,29,31,.82); --btn:#f5f5f7; --onbtn:#000;
+  --accent:#2997ff; --onaccent:#000; --okbg:rgba(41,151,255,.18); --warn:#ff6961; color-scheme:dark}
+*{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;letter-spacing:-.011em;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 64px}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#form{display:flex;flex-direction:column;gap:20px}
+@media (max-width:600px){#form{gap:14px}}
+header{display:flex;flex-direction:column;gap:0;padding-bottom:8px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 4px}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.03em;margin:4px 0 10px;text-wrap:balance}
+.lead{font-size:18px;line-height:1.6;color:var(--ink2);margin:0 0 20px;text-wrap:pretty}
+.meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.meta label{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500}
+.meta input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;min-width:0}
+.meta input[type=text]{width:140px}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:500;color:var(--mute);
+  padding:12px 0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:4px;background:var(--fill);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;border-radius:0 3px 3px 0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.part{margin:40px 0 4px;display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.part b{font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.3}
+.part span{color:var(--mute);font-size:14px;line-height:1.5}
+.q{background:var(--paper);border-radius:20px;padding:24px 22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 0 0 0 transparent}
+.q.missing{box-shadow:0 0 0 2px var(--warn)}
+.qhead{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qtt{display:flex;align-items:baseline;gap:10px;margin:0;font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);letter-spacing:-.02em}
+.num{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}
+.qt{margin:0;min-width:0;font-size:15.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+.hint{margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
+.mod{font-size:12px;font-weight:500;color:var(--mute);background:var(--fill);border-radius:99px;padding:4px 11px;align-self:flex-start}
+body.hide-mod .mod{display:none}
+.shots{display:flex;gap:10px;flex-wrap:wrap}
+.shots img{display:block;width:calc(50% - 5px);max-width:240px;height:auto;aspect-ratio:430/932;border-radius:14px;background:var(--fill)}
+.ends{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:13.5px;font-weight:500;color:var(--ink2);margin-bottom:-6px}
+.ends span{max-width:48%}
+.ends span:last-child{text-align:right}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale button{border:0;background:var(--fill);color:var(--ink);border-radius:12px;padding:12px 0;font-size:16px;font-variant-numeric:tabular-nums;transition:transform .15s,background .2s}
+.scale button.on{background:var(--btn);color:var(--onbtn);animation:pop .22s}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;transition:border-color .2s,background .2s,transform .15s}
+.opt .mk{flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+.opt.on{border-color:var(--accent);background:var(--soft)}
+.opt.on .mk{border-color:var(--accent);box-shadow:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.opt.rk .rkn{border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.opt.rk.on .rkn{border-color:var(--accent);background:var(--accent);color:var(--onaccent);box-shadow:none;animation:pop .22s}
+.rkl{flex:1;min-width:0}
+.rkt{flex:none;font-size:13px;font-weight:600;color:var(--accent);animation:pop .22s}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fcard{flex-direction:column;align-items:stretch;gap:10px;padding:8px 8px 12px;font-size:13.5px;line-height:1.45}
+.fcard .ph{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:430/932;object-fit:contain;background:var(--fill);border-radius:10px}
+.fcard .ph.none{display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mute);font-size:28px}
+.fcard .fl{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.fcard .mk{width:18px;height:18px;margin-top:0}
+.extra{display:flex;flex-wrap:wrap;gap:6px}
+.extra .opt{padding:10px 14px;font-size:13.5px;color:var(--ink2);align-items:center}
+.extra .opt .mk{margin-top:0}
+.row{display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.rowt{font-size:15px;font-weight:500;color:var(--ink)}
+.ab{display:grid;gap:8px}
+.ab div{border-radius:12px;padding:12px 14px;background:var(--soft);font-size:15px}
+.ab b{color:var(--accent);margin-right:8px}
+.foot{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.btn{border:0;background:var(--fill);color:var(--ink);border-radius:980px;padding:15px 22px;font-size:17px;font-weight:500;width:100%;transition:transform .15s,background .2s}
+.btn.pri{background:var(--accent);color:var(--onaccent);font-weight:600}
+.btn.ghost{background:var(--fill);color:var(--ink)}
+.btn:active,.opt:active,.scale button:active{transform:scale(.97)}
+.notice{background:var(--paper);border-radius:20px;padding:18px 20px;font-size:15px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 2px var(--warn)}
+.notice .acts{display:flex;flex-wrap:wrap;gap:8px}
+.notice .acts button{flex:1;min-width:140px;padding:12px 16px;font-size:15px}
+.done{background:var(--paper);border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;gap:12px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--accent);display:grid;place-items:center;font-size:32px;font-weight:700;margin:0 auto 4px}
+.done h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.025em;text-align:center}
+.status{font-size:15px;text-align:center;color:var(--ink2)}
+.status.bad{color:var(--warn)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border-radius:12px;padding:14px;font:12.5px/1.6 ui-monospace,Menlo,monospace;margin:0;max-height:320px;overflow:auto}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:none}}
+@media (max-width:860px){
+  h1{font-size:28px}
+  .lead{font-size:16px}
+  .btn,.opt,.scale button{min-height:44px}
+  .scale button{padding:14px 0}
+}
+@media (max-width:600px){
+  body{padding-block:20px 40px}
+  .wrap{gap:12px}
+  header{padding-bottom:0}
+  .eyebrow{font-size:13px;margin-bottom:2px}
+  h1{font-size:24px;margin:2px 0 8px}
+  .lead{font-size:15px;line-height:1.6;margin-bottom:6px}
+  .progress{padding:10px 0;font-size:12px}
+  .part{margin:28px 0 2px;padding:0 2px}
+  .part b{font-size:20px}
+  .part span{font-size:13px}
+  .q{padding:20px 16px;border-radius:18px;gap:16px}
+  .qtt{font-size:16.5px;gap:8px}
+  .qt{font-size:15px;line-height:1.6}
+  .hint{font-size:12.5px}
+  .opts{gap:6px}
+  .opt{padding:12px;gap:10px;font-size:14.5px;border-radius:12px}
+  .extra .opt{font-size:13px;padding:8px 12px}
+  .ends{font-size:12px;margin-bottom:-8px}
+  .scale{gap:5px}
+  .scale button{border-radius:10px;font-size:15px}
+  .row{gap:10px;padding-top:16px}
+  .rowt{font-size:14px;line-height:1.5}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fcard:has(.ph.none){grid-column:1 / -1;flex-direction:row;align-items:center;padding:12px}
+  .fcard .ph.none{display:none}
+  .fcard{padding:5px 5px 9px;gap:8px;font-size:12px;line-height:1.4;border-radius:12px}
+  .fcard .ph{border-radius:8px}
+  .fcard .fl{gap:5px}
+  .fcard .mk{width:16px;height:16px}
+  .shots{gap:8px}
+  .shots img{width:calc(50% - 4px);border-radius:12px}
+  textarea{min-height:84px}
+  .btn{font-size:16px;padding:14px 20px}
+  .notice{padding:16px}
+  .done{padding:24px 16px}
+}
+@media (max-width:360px){
+  .fcard{font-size:11.5px}
+  .qtt{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">시작하기 전에</p>
+    <h1>사전 질문</h1>
+    <p class="lead">평소 영화 예매 경험을 알려 주세요. 정답은 없으니 해당하는 것을 하나씩 골라 주시면 돼요.</p>
+  </header>
+  <div class="progress"><span id="pcount">0 / 0</span><div class="bar"><i id="pbar"></i></div></div>
+  <form id="form" novalidate></form>
+  <div class="foot" id="foot">
+    <div class="notice" id="miss" hidden></div>
+    <button class="btn pri" type="button" id="submit">시작할게요</button>
+  </div>
+</div>
+
+<script>
+const Q = [
+  { id: 'p1', s: '롯데시네마 앱 예매 경험', type: 'single',
+    t: '롯데시네마 앱으로 영화를 예매해 본 적이 있나요? 지금까지 예매한 횟수를 골라 주세요.',
+    opts: ['한 번도 없어요', '1번', '2~9번', '10번 이상'] },
+  { id: 'p2', s: '최근 1년 롯데시네마 앱 예매', type: 'single',
+    t: '최근 1년 동안 롯데시네마 앱으로 영화를 예매한 횟수는 몇 번인가요?',
+    opts: ['0~2번', '3~9번', '10번 이상'] },
+  { id: 'p3', s: '스페셜관 이용 경험', type: 'single',
+    t: '스페셜관(샤롯데, 수퍼플렉스, 수퍼4D, 리클라이너, 광음시네마 등)에서 영화를 본 적이 있나요? 지금까지 본 횟수를 골라 주세요.',
+    opts: ['한 번도 없어요', '1번', '2~4번', '5번 이상'] },
+  { id: 'p4', s: '최근 1년 스페셜관 이용', type: 'single',
+    t: '최근 1년 동안 스페셜관에서 영화를 본 횟수는 몇 번인가요?',
+    opts: ['0~1번', '2~4번', '5번 이상'] },
+];
+
+const QS = Q.filter(q => q.id);
+let n = 0, sc = 0; QS.forEach(q => { if (q.sub) q.no = n + '-' + (++sc); else { q.no = String(++n); sc = 0; } });
+const KEY = 'lc-tobe-survey-draft';
+let A = {};
+A = {};
+const save = () => {};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function scaleHTML(id, cur, L, R, row, pts = 5) {
+  const r = row == null ? '' : ` data-row="${row}"`;
+  let h = `<div class="ends"><span>${esc(L)}</span><span>${esc(R)}</span></div><div class="scale" role="radiogroup" style="grid-template-columns:repeat(${pts},1fr)">`;
+  for (let i = 1; i <= pts; i++) h += `<button type="button" data-k="v" data-q="${id}"${r} data-v="${i}" class="${cur === i ? 'on' : ''}" aria-pressed="${cur === i}" aria-label="${i}점">${i}</button>`;
+  return h + '</div>';
+}
+function rankBtn(q, label, rank) {
+  return `<button type="button" class="opt rk ${rank ? 'on' : ''}" data-k="r" data-q="${q.id}" data-v="${esc(label)}" aria-pressed="${!!rank}"><span class="mk rkn">${rank || ''}</span><span class="rkl">${esc(label)}</span>${rank ? `<span class="rkt">${rank}위</span>` : ''}</button>`;
+}
+const vis = q => !q.showIf || A[q.showIf[0]] === q.showIf[1];
+function applyCond() { QS.filter(q => q.showIf).forEach(q => { const el = document.getElementById(q.id); if (el) el.hidden = !vis(q); }); }
+function optBtn(id, label, on, multi, cls = '', row) {
+  const r = row == null ? '' : ` data-row="${row}"`;
+  return `<button type="button" class="opt ${multi ? 'sq' : ''} ${on ? 'on' : ''} ${cls}" data-k="${multi ? 'm' : 's'}" data-q="${id}"${r} data-v="${esc(label)}" aria-pressed="${on}"><span class="mk"></span><span>${esc(label)}</span></button>`;
+}
+function body(q) {
+  const v = A[q.id];
+  let h = '';
+  if (q.type === 'scale') {
+    h += scaleHTML(q.id, v, q.L, q.R, null, q.pts || 5);
+    if (q.extra) h += '<div class="extra">' + q.extra.map(x => optBtn(q.id, x, v === x, false)).join('') + '</div>';
+  } else if (q.type === 'matrix') {
+    const m = v || {};
+    q.rows.forEach((rt, i) => {
+      h += `<div class="row"><div class="rowt">${'①②③④⑤⑥⑦⑧'[i]} ${esc(rt)}</div>${scaleHTML(q.id, m[i], q.L, q.R, i)}<div class="extra">${optBtn(q.id, q.extra, m[i] === q.extra, false, '', i)}</div></div>`;
+    });
+  } else if (q.type === 'rank') {
+    const arr = v || [], opts = q.other ? [...q.opts, '기타'] : q.opts;
+    h += '<div class="opts">' + opts.map(o => rankBtn(q, o, arr.indexOf(o) + 1)).join('') + '</div>';
+    if (q.other && arr.includes('기타')) h += `<input type="text" class="etc" id="${q.id}_etc" data-etc="${q.id}" placeholder="기타 — 직접 입력" value="${esc(A[q.id + '_etc'] || '')}">`;
+  } else if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    if (q.ab) h += `<div class="ab"><div><b>A</b>${esc(q.ab[0])}</div><div><b>B</b>${esc(q.ab[1])}</div></div>`;
+    const opts = q.other ? [...q.opts, '기타'] : q.opts;
+    if (q.grid) h += '<div class="fgrid">' + opts.map((o, i) => {
+      const on = multi ? (v || []).includes(o) : v === o, none = (q.excl || []).includes(o);
+      return `<button type="button" class="opt fcard ${multi ? 'sq' : ''} ${on ? 'on' : ''}" data-k="${multi ? 'm' : 's'}" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${on}">${none || !(q.imgs && q.imgs[i]) ? '<span class="ph none">–</span>' : '<img class="ph" src="img/' + q.imgs[i] + '.jpg" alt="' + esc(o) + ' 화면" width="258" height="559" decoding="async">'}<span class="fl"><span class="mk"></span><span>${esc(o)}</span></span></button>`;
+    }).join('') + '</div>';
+    else h += '<div class="opts">' + opts.map(o => optBtn(q.id, o, multi ? (v || []).includes(o) : v === o, multi)).join('') + '</div>';
+    const etcOn = multi ? (v || []).includes('기타') : v === '기타';
+    if (q.other && etcOn) h += `<input type="text" class="etc" id="${q.id}_etc" data-etc="${q.id}" placeholder="기타 — 직접 입력" value="${esc(A[q.id + '_etc'] || '')}">`;
+  } else if (q.type === 'text') {
+    h += `<textarea id="${q.id}_t" data-t="${q.id}" placeholder="${esc(q.ph || '')}">${esc(v || '')}</textarea>`;
+  }
+  return h;
+}
+function card(q) {
+  const hint = [q.h, q.type === 'multi' ? '중복 선택 가능' : ''].filter(Boolean).join(' · ');
+  return `<div class="qhead"><h3 class="qtt"><span class="num">${q.sub ? q.no : String(q.no).padStart(2, '0')}</span><span>${esc(q.s)}</span></h3><p class="qt">${esc(q.t)}</p>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`
+    + (q.img ? '<div class="shots">' + q.img.map(x => `<img src="img/${x}.jpg" alt="${esc(q.s)} 화면" width="258" height="559" decoding="async">`).join('') + '</div>' : '') + body(q);
+}
+const form = document.getElementById('form');
+function renderAll() {
+  form.innerHTML = Q.map(q => q.part
+    ? ''
+    : `<section class="q" id="${q.id}">${card(q)}</section>`).join('');
+  applyCond(); progress();
+}
+function sync(id) { const q = QS.find(x => x.id === id); const el = document.getElementById(id); el.innerHTML = card(q); el.classList.remove('missing'); }
+function answered(q) {
+  const v = A[q.id];
+  if (q.type === 'matrix') return !!v && q.rows.every((_, i) => v[i] != null);
+  if (q.type === 'multi' || q.type === 'rank') return Array.isArray(v) && v.length > 0;
+  return v != null && v !== '';
+}
+function progress() {
+  const req = QS.filter(q => !q.optional && vis(q));
+  const d = req.filter(answered).length;
+  document.getElementById('pcount').textContent = `${d} / ${req.length}`;
+  document.getElementById('pbar').style.width = (d / req.length * 100) + '%';
+}
+form.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const id = b.dataset.q, q = QS.find(x => x.id === id), k = b.dataset.k, row = b.dataset.row;
+  let val = k === 'v' ? +b.dataset.v : b.dataset.v;
+  if (q.type === 'matrix') { A[id] = A[id] || {}; A[id][row] = A[id][row] === val ? undefined : val; if (A[id][row] === undefined) delete A[id][row]; }
+  else if (k === 'm') {
+    let arr = A[id] || [];
+    if (arr.includes(val)) arr = arr.filter(x => x !== val);
+    else if ((q.excl || []).includes(val)) arr = [val];
+    else arr = [...arr.filter(x => !(q.excl || []).includes(x)), val];
+    A[id] = arr;
+  } else if (k === 'r') {
+    let arr = A[id] || [];
+    if (arr.includes(val)) arr = arr.filter(x => x !== val);
+    else if ((q.excl || []).includes(val)) arr = [val];
+    else { arr = arr.filter(x => !(q.excl || []).includes(x)); if (arr.length < (q.max || 3)) arr.push(val); }
+    A[id] = arr;
+  } else { A[id] = A[id] === val ? null : val; }
+  save(); sync(id); applyCond(); progress();
+});
+form.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.etc) A[t.dataset.etc + '_etc'] = t.value;
+  if (t.dataset.t) A[t.dataset.t] = t.value;
+  save(); progress();
+});
+
+
+function fmt(q) {
+  const v = A[q.id];
+  if (q.type === 'matrix') return '\n' + q.rows.map((r, i) => `   ${'①②③④⑤⑥⑦⑧'[i]} ${r}: ${v && v[i] != null ? v[i] : '-'}`).join('\n');
+  if (!vis(q)) return ' (해당 없음)';
+  let s = Array.isArray(v) ? (q.type === 'rank' ? v.map((x, i) => `${i + 1}위 ${x}`).join(' / ') : v.join(', ')) : (v == null || v === '' ? '-' : String(v));
+  if (q.other && A[q.id + '_etc'] && (Array.isArray(v) ? v.includes('기타') : v === '기타')) s += ` (기타: ${A[q.id + '_etc']})`;
+  return ' ' + s;
+}
+function summaryText() {
+  return [`제출: ${new Date().toLocaleString('ko-KR')}`, '']
+    .concat(QS.map(q => `${q.no}. ${q.s}:${fmt(q)}`)).join('\n');
+}
+
+const miss = document.getElementById('miss');
+document.getElementById('submit').addEventListener('click', () => {
+  const left = QS.filter(q => !answered(q));
+  if (left.length) {
+    left.forEach(q => document.getElementById(q.id).classList.add('missing'));
+    miss.hidden = false;
+    miss.innerHTML = `<div>아직 답하지 않은 질문이 있어요: ${left.map(q => q.no + '번').join(', ')}</div><div class="acts"><button type="button" class="btn pri" id="goto">빈 질문으로 이동</button></div>`;
+    document.getElementById('goto').onclick = () => document.getElementById(left[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const btn = document.getElementById('submit'); btn.disabled = true; btn.textContent = '불러오는 중…';
+  const a = {}; QS.forEach(q => { a[q.id] = A[q.id]; });
+  try { parent.postMessage({ lcu: 'pre', a: a, at: new Date().toISOString() }, '*'); } catch (e) {}
+});
+renderAll();
+</script>
+</body>
+</html>

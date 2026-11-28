@@ -452,7 +452,9 @@ $('#bStart').onclick=()=>{
   S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};
   phase='idle';L=null;freeStart='home';
   if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
-  show('task');panel();bar();loadApp(S.ver,'',()=>{cover();});cover('idle')};
+  if(FLOW&&S.mode==='eval'&&!(DB.pre&&DB.pre[code]))return svStart('pre');
+  beginTasks()};
+function beginTasks(){show('task');panel();bar();loadApp(S.ver,'',()=>{cover();});cover('idle')}
 $('#bHome').onclick=()=>{if(phase==='run')return;phase='idle';L=null;show('start')};
 $('#bRes').onclick=()=>{if(phase==='run')return;results();show('res')};
 document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{if(S.mode!=='free'||b.dataset.v===S.ver)return;S.ver=b.dataset.v;syncSw();cover('load');loadApp(S.ver,ST[freeStart],()=>cover())});
@@ -685,12 +687,17 @@ function endVer(){afterSus()}
 function afterSus(){if(FLOW&&S.ver==='asis')return transBox();if(FLOW)return svStart();flushQ();results();show('res')}
 /* 사후 설문: To-Be 끝에 설문 화면(iframe)을 띄우고, 제출하면 과업 결과와 설문을 함께 서버로 보냄. 설문을 끝내야 저장됨 */
 const SVEPOCH=Date.parse('2026-11-29T05:00:00+09:00');
-function svStart(){S.view='sv';show('sv');const f=$('#svf');f.src='survey.html?'+Date.now();window.scrollTo(0,0)}
-window.addEventListener('message',e=>{const d=e.data;if(!d||d.lcu!=='survey'||e.source!==$('#svf').contentWindow)return;
+function svStart(pg){S.view='sv';show('sv');const f=$('#svf');f.src=(pg||'survey')+'.html?'+Date.now();window.scrollTo(0,0)}
+/* 사전 질문 4개(기준표: 기본 기능 사용경험·빈도, 특수 기능 사용경험·빈도)로 라이트/미디엄/헤비 구분: 4개 중 3개 이상이 같은 단계면 그 단계, 아니면 미디엄 */
+const PREOPT={p1:['한 번도 없어요','1번','2~9번','10번 이상'],p2:['0~2번','3~9번','10번 이상'],p3:['한 번도 없어요','1번','2~4번','5번 이상'],p4:['0~1번','2~4번','5번 이상']},PRELV={p1:[0,0,1,2],p2:[0,1,2],p3:[0,0,1,2],p4:[0,1,2]};
+function preType(a){const lv=Object.keys(PREOPT).map(k=>PRELV[k][PREOPT[k].indexOf(a[k])]);const h=lv.filter(x=>x===2).length,l=lv.filter(x=>x===0).length;return h>=3?'헤비':l>=3?'라이트':'미디엄'}
+window.addEventListener('message',e=>{const d=e.data;if(!d||e.source!==$('#svf').contentWindow)return;
+  if(d.lcu==='pre'){DB.pre=DB.pre||{};DB.pre[S.code]={a:d.a||{},type:preType(d.a||{}),at:d.at||new Date().toISOString()};save();beginTasks();return}
+  if(d.lcu!=='survey')return;
   DB.sv=DB.sv||{};DB.sv[S.code]={a:d.a||{},at:d.at||new Date().toISOString(),sent:0};save();flushQ();sendSurveys();results();show('res')});
 async function postSv(items){try{const r=await fetch(REC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'survey',items})});const j=await r.json();return !!(j&&j.ok)}catch(e){return false}}
 async function sendSurveys(){if(!REC_ENDPOINT||!DB.sv)return;const names=Object.keys(DB.sv).filter(n=>DB.sv[n]&&!DB.sv[n].sent);if(!names.length)return;
-  const items=names.map(n=>({rid:n+'|survey',name:n,ver:'tobe',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:DB.sv[n].a,at:DB.sv[n].at}));
+  const items=[];names.forEach(n=>{items.push({rid:n+'|survey',name:n,ver:'tobe',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:DB.sv[n].a,at:DB.sv[n].at});const pr=DB.pre&&DB.pre[n];if(pr)items.push({rid:n+'|pre',name:n,ver:'pre',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:Object.assign({},pr.a,{type:pr.type}),at:pr.at})});
   if(await postSv(items)){names.forEach(n=>{DB.sv[n].sent=1});save()}}
 function transBox(){
   $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>개선된 앱으로 같은 과제를 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">개선된 앱 시작할게요</button></div></div>';
