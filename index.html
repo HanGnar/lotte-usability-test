@@ -266,9 +266,9 @@ th{font-weight:500}
 <section class="view on" id="vStart"><div class="wrap">
   <p class="eyebrow">사용성 평가</p>
   <h1>롯데시네마 앱<br>사용성 평가</h1>
-  <p class="lead">과업 7개를 차례로 수행합니다.</p>
+  <p class="lead">과업을 차례로 수행합니다.</p>
   <div class="card">
-    <h3>Scenario</h3>
+    <h3>시나리오</h3>
     <p class="scn">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</p>
   </div>
   <div class="card">
@@ -476,7 +476,7 @@ function inApp(){try{const cw=$('#app').contentWindow;return !!(cw.location.path
 /* ───── 덮개(시작 전 · 불러오는 중 · 앱 밖) ───── */
 function cover(kind){const c=$('#cover');c.className='cover'+(kind?' on':'');c.innerHTML='';
   const add=(t,btn,fn)=>{c.insertAdjacentHTML('beforeend','<p>'+t+'</p>');if(btn){const b=document.createElement('button');b.className='btn go';b.textContent=btn;b.onclick=fn;c.appendChild(b)}};
-  if(kind==='idle')S.mode==='eval'?add('시작을 누르면 시간 측정이 시작됩니다.','시작',startRun):add('앱을 직접 조작합니다.');
+  if(kind==='idle')S.mode==='eval'?add('시작을 누르면 과업이 시작됩니다.','시작',startRun):add('앱을 직접 조작합니다.');
   if(kind==='idle'&&S.mode==='free'){c.className='cover'}
   if(kind==='load'){c.insertAdjacentHTML('beforeend','<i class="spin"></i>');add('불러오는 중')}
   if(kind==='lost')add('앱 밖으로 이동했습니다.','초기화',restart)}
@@ -557,11 +557,11 @@ function noticeBox(){const p=pendingRun,t=T();
   clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
 let ntTimer=0;
 function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'중단'))+(LAB?' · '+fmt(p.ms):'')+'</p>'+
-  '<label class="l">쉬움 정도 (필수)</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
+  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'중단')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
+  '<label class="l">이 과업은 얼마나 쉬웠나요? (필수)</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
   '<div class="seqlab"><span>1 매우 어려움</span><span>5 매우 쉬움</span></div>'+
   '<label class="l" for="cm">이 과업의 피드백 (선택)</label><textarea id="cm" placeholder="불편했던 점, 헷갈린 점, 좋았던 점"></textarea>'+
-  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'저장 후 다음':'저장 후 결과')+'</button></div>';
+  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'저장 후 다음':'저장 후 마치기')+'</button></div>';
   $('#ov').classList.add('on');
   document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#rOk').onclick=()=>{if(!seqPick)return;
@@ -582,7 +582,7 @@ function panel(){const p=$('#panel');
     $('#mtl').textContent='자유 체험';mobRow();
     $('#fs').onchange=e=>{freeStart=e.target.value};$('#fgo').onclick=()=>{freeStart=$('#fs').value;sheet(false);cover('load');loadApp(S.ver,ST[freeStart],()=>cover())};return}
   const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
-  p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+' · '+VN[S.ver]+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
+  p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
    '<div class="sum">'+esc(t.sum)+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</div>'+
    (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':'');
@@ -640,9 +640,9 @@ function susBox(){const a=Array(10).fill(0);let pref='';
   $('#ovBox').innerHTML='<h2>마무리 질문</h2><p class="mute">방금 사용한 앱에 대해 답해 주세요.</p>'+
    SUSQ.map((q,i)=>'<div class="sq"><p>'+(i+1)+'. '+esc(q)+'</p><div class="seq" data-q="'+i+'">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div></div>').join('')+
    '<div class="seqlab"><span>1 전혀 그렇지 않다</span><span>5 매우 그렇다</span></div>'+
-   '<label class="l">다른 버전(As-Is · To-Be)도 사용해 보셨다면, 어느 쪽이 더 나았나요? (선택)</label><div class="seq pf" id="pf" style="grid-template-columns:repeat(3,1fr)"><button data-p="이 버전">이 버전</button><button data-p="다른 버전">다른 버전</button><button data-p="비슷함">비슷함</button></div>'+
+   '<label class="l">이전에 다른 버전의 앱도 사용해 보셨다면, 이 앱과 비교해 어느 쪽이 더 나았나요? (선택)</label><div class="seq pf" id="pf" style="grid-template-columns:repeat(3,1fr)"><button data-p="이 버전">이 앱</button><button data-p="다른 버전">다른 앱</button><button data-p="비슷함">비슷함</button></div>'+
    '<label class="l" for="pw">이유 (선택)</label><textarea id="pw" placeholder="그렇게 느낀 이유"></textarea>'+
-   '<div class="row" style="margin-top:14px"><button class="btn pri big" id="sOk" disabled>저장 후 결과</button></div>';
+   '<div class="row" style="margin-top:14px"><button class="btn pri big" id="sOk" disabled>저장 후 마치기</button></div>';
   $('#ov').classList.add('on');$('#ovBox').scrollTop=0;
   document.querySelectorAll('.seq[data-q] button').forEach(b=>b.onclick=()=>{const g=b.parentNode;a[+g.dataset.q]=+b.dataset.n;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#sOk').disabled=a.some(v=>!v)});
   document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{pref=pref===b.dataset.p?'':b.dataset.p;document.querySelectorAll('#pf button').forEach(x=>x.classList.toggle('on',x.dataset.p===pref))});
