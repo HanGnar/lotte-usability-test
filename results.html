@@ -204,6 +204,11 @@ section{padding-block:18px}
     <div class="card chart" id="cTm"></div>
   </section>
 
+  <section class="wrap" id="tySec" hidden>
+    <div class="sh"><h2 class="t2">유형별 성공률</h2><p class="t5">사전 질문 기준</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="card chart" id="cTy"></div>
+  </section>
+
   <section class="wrap">
     <div class="sh"><h2 class="t2">막힌 화면</h2><p class="t5">멈춤(5초+) · 헛누름 · 되돌림이 많은 화면</p></div>
     <div class="card tw"><table class="bt" id="stuck"></table></div>
@@ -329,6 +334,8 @@ const SQ = [
 ];
 
 let SV=[];
+const PQ=[{id:'p1',s:'롯데시네마 앱 예매 경험'},{id:'p2',s:'최근 1년 앱 예매'},{id:'p3',s:'스페셜관 이용 경험'},{id:'p4',s:'최근 1년 스페셜관 이용'}];
+const TY=['라이트','미디엄','헤비'];
 let KEY=LS.get('lcu.rk')||'',RES=[],REC=[],PEOPLE=[];
 
 async function getJSON(q){const r=await fetch(EP+'?k='+encodeURIComponent(KEY)+q,{cache:'no-store'});return r.json()}
@@ -354,10 +361,10 @@ const when=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'.'+S
 
 function render(){
   const L=latest();
-  const byName=new Map();const add=n=>{if(!byName.has(n))byName.set(n,{name:n,res:[],rec:[],sv:null,t:0});return byName.get(n)};
+  const byName=new Map();const add=n=>{if(!byName.has(n))byName.set(n,{name:n,res:[],rec:[],sv:null,pre:null,t:0});return byName.get(n)};
   L.forEach(x=>{const p=add(x.name);p.res.push(x);p.t=Math.max(p.t,x.t||0)});
   REC.forEach(r=>{const p=add(r.code);p.rec.push(r);p.t=Math.max(p.t,r.t||0)});
-  SV.forEach(x=>{const p=add(x.name);p.sv=x;p.t=Math.max(p.t,x.t||0)});
+  SV.forEach(x=>{const p=add(x.name);if(x.ver==='pre')p.pre=x;else p.sv=x;p.t=Math.max(p.t,x.t||0)});
   PEOPLE=[...byName.values()].sort((a,b)=>b.t-a.t);
   const withRes=PEOPLE.filter(p=>p.res.length).length;
   const und=L.filter(x=>outcome(x.r)==='n').length;$('#meta').textContent='결과 '+withRes+'명'+(PEOPLE.length-withRes?' · 녹화만 '+(PEOPLE.length-withRes)+'명':'')+(und?' · 미판정 '+und+'건':'')+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
@@ -385,6 +392,14 @@ function render(){
     $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+s.t+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">아직 결과가 없어요</p>'};
   chart('#cSr','sr');chart('#cTm','tm');
 
+  // 유형별 성공률(사전 질문 type)
+  const typeOf=n=>{const p=PEOPLE.find(q=>q.name===n);return p&&p.pre&&p.pre.a?p.pre.a.type:''};
+  const hasTy=PEOPLE.some(p=>p.pre&&p.pre.a&&p.pre.a.type);$('#tySec').hidden=!hasTy;
+  if(hasTy)$('#cTy').innerHTML=TY.map(ty=>{const ppl=PEOPLE.filter(p=>p.pre&&p.pre.a&&p.pre.a.type===ty).length;
+    const one=v=>{const A=L.filter(x=>x.ver===v&&typeOf(x.name)===ty&&outcome(x.r)!=='n');if(!A.length)return '<div class="bar"><div class="track"></div><span class="n2 na">–</span></div>';const sr=Math.round(A.filter(x=>outcome(x.r)==='s').length/A.length*100);
+      return '<div class="bar" data-tip="'+esc(ty+' · '+VN[v]+' · 과업 '+A.length+'건')+'"><div class="track"><div class="fill '+v+'" style="width:'+sr+'%"></div></div><span class="n2">'+sr+'%</span></div>'};
+    return '<div class="crow"><div class="clab"><span class="t3">'+ty+'</span><span class="t5">'+ppl+'명</span></div><div class="bars">'+one('asis')+one('tobe')+'</div></div>'}).join('');
+
   // 막힌 화면: 클릭 기록(log)에서 화면별 멈춤 · 헛누름 · 되돌림을 셈
   const isBack=tg=>/^(뒤로|뒤로가기|이전|back)$/i.test(String(tg||'').trim());
   const ST=new Map();L.forEach(x=>{(x.r&&x.r.log||[]).forEach(l=>{const k=l.scr||'(알 수 없음)';if(!ST.has(k))ST.set(k,{asis:{g:0,m:0,b:0},tobe:{g:0,m:0,b:0}});const o=ST.get(k)[x.ver];if(!o)return;if(l.gap)o.g++;if(l.miss)o.m++;if(isBack(l.tg))o.b++})});
@@ -410,8 +425,8 @@ function render(){
   $('#pcnt').textContent=PEOPLE.length+'명';
   const vs=(p,v)=>{const B=p.res.filter(x=>x.ver===v);if(!B.length)return '<span class="t5">–</span>';const s=B.filter(x=>outcome(x.r)==='s').length,u=B.filter(x=>outcome(x.r)==='n').length;return '<span class="n2">'+s+'</span><span class="t5"> / '+B.length+(u?' · 미판정 '+u:'')+'</span>'};
   const tot=p=>{const m=p.res.reduce((a,x)=>a+((x.r&&x.r.ms)||0),0);return m?'<span class="n2">'+Math.round(m/1000)+'</span><span class="t5"> 초</span>':'<span class="t5">–</span>'};
-  $('#pt').innerHTML='<thead><tr><th class="t5">이름</th><th class="t5 hide-m">일시</th><th class="t5">As-Is 성공</th><th class="t5">To-Be 성공</th><th class="t5 hide-m">총 시간</th><th class="t5 hide-m">녹화</th><th class="t5 hide-m">설문</th><th></th></tr></thead><tbody>'+
-    (PEOPLE.length?PEOPLE.map((p,i)=>'<tr data-p="'+i+'"><td class="t3">'+esc(p.name||'(이름 없음)')+(p.res.length?(p.res.some(x=>x.r&&x.r.src==='rec')?' <span class="pill o">녹화 기반</span>':''):' <span class="pill o">녹화만</span>')+'</td><td class="t5 hide-m">'+when(p.t)+'</td><td>'+vs(p,'asis')+'</td><td>'+vs(p,'tobe')+'</td><td class="hide-m">'+tot(p)+'</td><td class="hide-m t4">'+(p.rec.length?p.rec.length+'개':'<span class="t5">–</span>')+'</td><td class="hide-m t4">'+(p.sv?'응답':'<span class="t5">–</span>')+'</td><td class="go"><button class="xbtn" data-del="'+i+'" aria-label="'+esc(p.name)+' 삭제">×</button></td></tr>').join(''):'<tr><td colspan="8" class="t5 empty">아직 참가자가 없어요</td></tr>')+'</tbody>';
+  $('#pt').innerHTML='<thead><tr><th class="t5">이름</th><th class="t5">유형</th><th class="t5 hide-m">일시</th><th class="t5">As-Is 성공</th><th class="t5">To-Be 성공</th><th class="t5 hide-m">총 시간</th><th class="t5 hide-m">녹화</th><th class="t5 hide-m">설문</th><th></th></tr></thead><tbody>'+
+    (PEOPLE.length?PEOPLE.map((p,i)=>'<tr data-p="'+i+'"><td class="t3">'+esc(p.name||'(이름 없음)')+(p.res.length?(p.res.some(x=>x.r&&x.r.src==='rec')?' <span class="pill o">녹화 기반</span>':''):' <span class="pill o">녹화만</span>')+'</td><td class="t4">'+(p.pre&&p.pre.a&&p.pre.a.type?esc(p.pre.a.type):'<span class="t5">–</span>')+'</td><td class="t5 hide-m">'+when(p.t)+'</td><td>'+vs(p,'asis')+'</td><td>'+vs(p,'tobe')+'</td><td class="hide-m">'+tot(p)+'</td><td class="hide-m t4">'+(p.rec.length?p.rec.length+'개':'<span class="t5">–</span>')+'</td><td class="hide-m t4">'+(p.sv?'응답':'<span class="t5">–</span>')+'</td><td class="go"><button class="xbtn" data-del="'+i+'" aria-label="'+esc(p.name)+' 삭제">×</button></td></tr>').join(''):'<tr><td colspan="9" class="t5 empty">아직 참가자가 없어요</td></tr>')+'</tbody>';
   renderSurvey();
   document.querySelectorAll('#pt tbody tr[data-p]').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('role','button');tr.onclick=e=>{if(e.target.closest('[data-del]'))return;openP(+tr.dataset.p)};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(+tr.dataset.p)}}});
 }
@@ -428,6 +443,7 @@ function openP(i){const p=PEOPLE[i];if(!p)return;
       tasks.map(t=>{const x=p.res.find(y=>y.ver===v&&y.task===t),r=(x&&x.r)||null,o=outcome(r),rc=recOf(v,t);
         const why=r&&r.status==='giveup'?' <span class="t5">'+(/시간 초과/.test(r.reason||'')?'시간 초과':'포기')+'</span>':'';
         return '<tr><td><span class="t3">'+t+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="seg3" role="group" aria-label="판정">'+['s','h','f'].map(k=>'<button class="'+k+(o===k?' on':'')+'" data-vd="'+k+'" data-id="'+esc(x.id)+'">'+OL[k]+'</button>').join('')+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps+minX(r,t,v):'–')+'</td><td class="num t4">'+(r&&r.backs!=null?r.backs:'–')+'</td><td class="num t4">'+(r&&r.stalls!=null?r.stalls:'–')+'</td><td class="num t4">'+(r&&r.miss!=null?r.miss:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+t)+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'+subRow(r,t,v)}).join('')+'</table></div>'}).join('');
+  if(p.pre)$('#sdBody').insertAdjacentHTML('afterbegin','<h4 class="t3">사전 질문 · '+esc((p.pre.a||{}).type||'')+'</h4>'+PQ.map(q=>{const v=(p.pre.a||{})[q.id];return v?'<div class="sva"><span class="t5">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
   if(p.sv)$('#sdBody').insertAdjacentHTML('beforeend','<h4 class="t3">사후 설문</h4>'+SQ.filter(q=>q.id).map(q=>{const v=ansText(q,p.sv.a||{});return v?'<div class="sva"><span class="t5" style="white-space:normal">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
   $('#sdDel').dataset.del=i;
   $('#dim').classList.add('on');$('#side').classList.add('on');$('#side').setAttribute('aria-hidden','false')}
@@ -474,9 +490,9 @@ function ansText(q,a){const v=a[q.id],etc=a[q.id+'_etc'];if(v==null||v===''||(Ar
   if(Array.isArray(v))return v.join(' · ')+(etc?' · 기타: '+etc:'');
   if(q.type==='scale'&&typeof v==='number')return v+' / 7';
   return String(v)+(etc?' · '+etc:'')}
-function renderSurvey(){const N=SV.length;$('#svSec').hidden=!N;if(!N)return;$('#svCnt').textContent=N+'명 응답';
+function renderSurvey(){const SV2=SV.filter(x=>x.ver!=='pre');const N=SV2.length;$('#svSec').hidden=!N;if(!N)return;$('#svCnt').textContent=N+'명 응답';
   const ob=(lab,n,tot,suf)=>'<div class="ob"><span class="t4" title="'+esc(lab)+'">'+esc(lab)+'</span><div class="track"><div class="fill tobe" style="width:'+(tot?n/tot*100:0).toFixed(1)+'%"></div></div><span class="n2">'+n+(suf||'')+'</span></div>';
-  $('#svBox').innerHTML=SQ.filter(q=>q.id).map(q=>{const A=SV.map(x=>(x.a||{})[q.id]).filter(v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length));const etc=SV.map(x=>(x.a||{})[q.id+'_etc']).filter(Boolean);
+  $('#svBox').innerHTML=SQ.filter(q=>q.id).map(q=>{const A=SV2.map(x=>(x.a||{})[q.id]).filter(v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length));const etc=SV2.map(x=>(x.a||{})[q.id+'_etc']).filter(Boolean);
     let body='',meta=A.length+'명';
     if(q.type==='scale'){const nums=A.filter(v=>typeof v==='number');const c=[1,2,3,4,5,6,7].map(k=>nums.filter(v=>v===k).length),mx=Math.max(1,...c),ex=A.filter(v=>typeof v!=='number');
       meta='평균 '+(nums.length?(nums.reduce((p,c)=>p+c,0)/nums.length).toFixed(1):'–')+' / 7 · '+nums.length+'명';
@@ -485,7 +501,7 @@ function renderSurvey(){const N=SV.length;$('#svSec').hidden=!N;if(!N)return;$('
     else if(q.type==='rank'){const sc=o=>A.reduce((p,v)=>{const i=Array.isArray(v)?v.indexOf(o):-1;return p+(i>=0?3-i:0)},0);const opts=(q.opts||[]).map(o=>({o,s:sc(o)})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...opts.map(x=>x.s));
       meta='1위 3점 · 2위 2점 · 3위 1점 · '+A.length+'명';body=opts.map(x=>ob(x.o,x.s,mx,'점')).join('')}
     else if(q.type==='matrix'){meta=A.length+'명 · 평균 / 7';body=(q.rows||[]).map((r,i)=>{const nums=A.map(v=>v&&v[i]).filter(v=>typeof v==='number');const m=nums.length?nums.reduce((p,c)=>p+c,0)/nums.length:0;return '<div class="ob"><span class="t4" title="'+esc(r)+'">'+esc(r.split(' (')[0])+'</span><div class="track"><div class="fill tobe" style="width:'+(m/7*100).toFixed(1)+'%"></div></div><span class="n2">'+(nums.length?m.toFixed(1):'–')+'</span></div>'}).join('')}
-    else if(q.type==='text'){body='<div class="txl">'+SV.filter(x=>(x.a||{})[q.id]).map(x=>'<div><span class="t5">'+esc(x.name)+'</span><span class="t4">'+esc(x.a[q.id])+'</span></div>').join('')+'</div>';if(!A.length)body='<p class="t5">응답 없음</p>'}
+    else if(q.type==='text'){body='<div class="txl">'+SV2.filter(x=>(x.a||{})[q.id]).map(x=>'<div><span class="t5">'+esc(x.name)+'</span><span class="t4">'+esc(x.a[q.id])+'</span></div>').join('')+'</div>';if(!A.length)body='<p class="t5">응답 없음</p>'}
     if(etc.length&&q.type!=='text')body+='<div class="txl" style="margin-top:6px">'+etc.map(e=>'<div><span class="t5">기타</span><span class="t4">'+esc(e)+'</span></div>').join('')+'</div>';
     return '<div class="sq"><div class="qh"><span class="t3 ell">'+esc(q.s)+'</span><span class="t5">'+meta+'</span></div>'+body+'</div>'}).join('')}
 let RP=null,TM=0,SPD=1;
