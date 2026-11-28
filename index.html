@@ -453,14 +453,14 @@ function replayEv(ev,id,bad){
     const tot=rp.getMetaData().totalTime;tm=setInterval(()=>{try{$('#rvT').textContent=(rp.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},300)
   }catch(e){$('#rvT').textContent='재생 오류: '+e.message}}
 /* 녹화 전송: 주소(REC_ENDPOINT)가 비어 있으면 아무것도 보내지 않음. 주소는 연구자가 정해 이 상수에 넣음 */
-const REC_ENDPOINT='';
+const REC_ENDPOINT='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const rkey=()=>{try{return localStorage.getItem('lcu.rk')||''}catch(e){return ''}};
 function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev})}).catch(()=>{})}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
   try{localStorage.setItem('lcu.rk',k)}catch(e){}
   m.textContent='불러오는 중…';box.innerHTML='';
   try{const r=await fetch(REC_ENDPOINT+'?k='+encodeURIComponent(k)+'&list=1'),J=await r.json();
-    if(!J||!J.ok){m.textContent=(J&&J.err==='key')?'키가 맞지 않습니다.':'목록을 받지 못했습니다.';return}const L=J.items||[];
+    if(!J||!J.ok){m.textContent=(J&&J.err==='key')?'키가 맞지 않습니다.':'목록을 받지 못했습니다.';return}const L=(J.items||[]).filter(x=>(x.n==null||x.n>=3));
     m.textContent=L.length+'건';
     box.innerHTML='<table class="lg"><tr><th>참가자</th><th>버전</th><th>과업</th><th>시각</th><th></th></tr>'+L.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.ver)+'</td><td>'+esc(x.task)+'</td><td>'+esc(new Date(x.t).toLocaleString('ko-KR'))+'</td><td><button class="btn" data-rid="'+esc(x.id)+'" data-rl="'+esc(x.code+' '+x.task)+'">재생</button></td></tr>').join('')+'</table>';
     box.querySelectorAll('[data-rid]').forEach(b=>b.onclick=async()=>{m.textContent='녹화를 받는 중…';try{const r2=await fetch(REC_ENDPOINT+'?k='+encodeURIComponent(k)+'&id='+encodeURIComponent(b.dataset.rid)),d=await r2.json();m.textContent=L.length+'건';if(!d||!d.ev)throw 0;replayEv(d.ev,b.dataset.rl)}catch(e){m.textContent='녹화를 받지 못했습니다.'}})
