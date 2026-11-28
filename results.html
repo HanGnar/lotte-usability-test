@@ -92,7 +92,8 @@ section{padding-block:18px}
 .side .body{overflow:auto;padding:4px 20px 28px}
 .side h4{margin:18px 0 8px}
 .dt{width:100%;border-collapse:collapse}
-.dt th,.dt td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dt th,.dt td{padding:10px 8px 6px;text-align:left;border-bottom:0;white-space:nowrap}
+.dt tr.hd th{border-bottom:1px solid var(--line2);padding-bottom:8px}
 .dt th{font-weight:400}
 .dt .num{text-align:right;font-variant-numeric:tabular-nums}
 .lnk{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-size:14px;font-weight:500}
@@ -100,6 +101,23 @@ section{padding-block:18px}
 .lgrow td{background:var(--paper)}
 .lg{width:100%;border-collapse:collapse}
 .lg td{padding:4px 6px;border:0;white-space:nowrap}
+/* 막힌 화면 표 · 기능 · 경로 */
+.bt{width:100%;border-collapse:collapse}
+.bt th,.bt td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.bt tr:last-child td{border-bottom:0}
+.bt th{font-weight:400}
+.bt tr.g th{border-bottom:0;padding-bottom:0}.bt th.grp{text-align:center;font-weight:600}.bt th.grp.tb{color:var(--accent)}.bt .gl{border-left:1px solid var(--line)}.bt tr.g th[rowspan]{vertical-align:bottom;border-bottom:1px solid var(--line);padding-bottom:11px}
+.bt .num{text-align:right;font-variant-numeric:tabular-nums}
+.bt td.scr{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.heat{display:inline-block;min-width:28px;padding:2px 8px;border-radius:99px;text-align:center}
+.heat.h1{background:var(--fill)}.heat.h2{background:var(--okbg);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center}
+.chips .c{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--fill);font-size:12.5px;white-space:nowrap}
+.chips .c.ft{background:var(--okbg);color:var(--accent);font-weight:600}
+.chips .ar{color:var(--mute);font-size:12px;padding:0 2px}
+.subrow td{padding:2px 8px 12px!important;border-bottom:1px solid var(--line2)}
+.subrow .k{display:inline-block;width:44px}
+.lg td.b{color:var(--accent);font-weight:600}
 /* 녹화 재생 */
 .ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:var(--dim)}
 .ov.on{display:flex}
@@ -123,6 +141,7 @@ section{padding-block:18px}
   .side{top:auto;height:92dvh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}
   .side .body{padding:4px 14px 24px}
   .hide-m{display:none}
+  .bt th,.bt td{padding:10px 8px}.bt td.scr{max-width:110px}
   .pt th,.pt td{padding:12px 10px}.pt td.t3{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 }
 /* rrweb 1.1.3 재생기 스타일 */
@@ -155,6 +174,21 @@ section{padding-block:18px}
   <section class="wrap">
     <div class="sh"><h2 class="t2">과업별 시간</h2><p class="t5">중앙값</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cTm"></div>
+  </section>
+
+  <section class="wrap">
+    <div class="sh"><h2 class="t2">막힌 화면</h2><p class="t5">멈춤(5초+) · 헛누름 · 되돌림이 많은 화면</p></div>
+    <div class="card tw"><table class="bt" id="stuck"></table></div>
+  </section>
+
+  <section class="wrap" id="featSec">
+    <div class="sh"><h2 class="t2">신규 기능 사용</h2><p class="t5">To-Be · 써 본 참가자 비율</p></div>
+    <div class="card chart" id="cFt"></div>
+  </section>
+
+  <section class="wrap" id="easySec">
+    <div class="sh"><h2 class="t2">체감 쉬움</h2><p class="t5">1 매우 어려움 – 5 매우 쉬움 · 평균</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="card chart" id="cEz"></div>
   </section>
 
   <section class="wrap" style="padding-bottom:48px">
@@ -233,15 +267,36 @@ function render(){
 
   // 과업별 막대
   const tasks=[...new Set(L.map(x=>x.task))].sort((a,b)=>tOrd(a)-tOrd(b));
-  const stat=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);if(!A.length)return null;const c={s:0,h:0,f:0};A.forEach(x=>{const o=outcome(x.r);if(c[o]!=null)c[o]++});return {n:A.length,c,sr:Math.round(c.s/A.length*100),tm:med(A.map(x=>x.r&&x.r.ms))}};
+  const stat=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);if(!A.length)return null;const c={s:0,h:0,f:0};A.forEach(x=>{const o=outcome(x.r);if(c[o]!=null)c[o]++});return {n:A.length,c,sr:Math.round(c.s/A.length*100),tm:med(A.map(x=>x.r&&x.r.ms)),g:A.reduce((p,x)=>p+((x.r&&x.r.stalls)||0),0),m:A.reduce((p,x)=>p+((x.r&&x.r.miss)||0),0)}};
   const chart=(id,kind)=>{const R=tasks.map(t=>({t,a:stat(t,'asis'),b:stat(t,'tobe')}));
     const max=kind==='sr'?100:Math.max(1,...R.flatMap(s=>[s.a&&s.a.tm,s.b&&s.b.tm]).filter(Boolean).map(x=>x/1000));
     const one=(s,v)=>{const o=v==='asis'?s.a:s.b;if(!o)return '<div class="bar"><div class="track"></div><span class="n2 na">'+(v==='asis'&&s.t==='T6'?'없음':'–')+'</span></div>';
       const x=kind==='sr'?o.sr:(o.tm==null?0:o.tm/1000);const lab=kind==='sr'?o.sr+'%':(o.tm==null?'–':sec(o.tm)+'초');
-      const tip=VN[v]+' '+s.t+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초');
+      const tip=VN[v]+' '+s.t+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초')+' · 멈춤 '+o.g+' · 헛누름 '+o.m;
       return '<div class="bar" data-tip="'+esc(tip)+'"><div class="track"><div class="fill '+v+'" style="width:'+Math.max(0,Math.min(100,x/max*100)).toFixed(1)+'%"></div></div><span class="n2">'+lab+'</span></div>'};
     $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+s.t+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">아직 결과가 없어요</p>'};
   chart('#cSr','sr');chart('#cTm','tm');
+
+  // 막힌 화면: 클릭 기록(log)에서 화면별 멈춤 · 헛누름 · 되돌림을 셈
+  const isBack=tg=>/^(뒤로|뒤로가기|이전|back)$/i.test(String(tg||'').trim());
+  const ST=new Map();L.forEach(x=>{(x.r&&x.r.log||[]).forEach(l=>{const k=l.scr||'(알 수 없음)';if(!ST.has(k))ST.set(k,{asis:{g:0,m:0,b:0},tobe:{g:0,m:0,b:0}});const o=ST.get(k)[x.ver];if(!o)return;if(l.gap)o.g++;if(l.miss)o.m++;if(isBack(l.tg))o.b++})});
+  const sum3=o=>o.g+o.m+o.b;const SR=[...ST.entries()].map(([k,v])=>({k,v,n:sum3(v.asis)+sum3(v.tobe)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,8);
+  const hc=n=>'<span class="heat n2 '+(n>=3?'h2':n?'h1':'')+'">'+(n||'·')+'</span>';
+  $('#stuck').innerHTML=SR.length?'<tr class="g"><th class="t5" rowspan="2">화면</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb" colspan="3">To-Be</th></tr><tr><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th><th class="t5 num gl">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th></tr>'+
+    SR.map(r=>'<tr><td class="t4 scr" title="'+esc(r.k)+'">'+esc(r.k)+'</td><td class="num">'+hc(r.v.asis.g)+'</td><td class="num">'+hc(r.v.asis.m)+'</td><td class="num">'+hc(r.v.asis.b)+'</td><td class="num gl">'+hc(r.v.tobe.g)+'</td><td class="num">'+hc(r.v.tobe.m)+'</td><td class="num">'+hc(r.v.tobe.b)+'</td></tr>').join(''):'<tr><td class="t5 empty">아직 기록이 없어요</td></tr>';
+
+  // 신규 기능 사용(To-Be): 참가자 단위
+  const FT=['나란히 보기','다른 영화관 보기','좌석 시야','특별관 비교표','특별관 정보'];
+  const tbP=[...new Set(L.filter(x=>x.ver==='tobe').map(x=>x.name))];
+  const used=f=>tbP.filter(n=>L.some(x=>x.name===n&&x.ver==='tobe'&&(x.r&&x.r.feat||[]).includes(f))).length;
+  $('#featSec').hidden=!tbP.length;
+  $('#cFt').innerHTML=FT.map(f=>{const u=used(f),pc=tbP.length?Math.round(u/tbP.length*100):0;return '<div class="crow"><div class="clab"><span class="t3 ell">'+f+'</span></div><div class="bars"><div class="bar" data-tip="'+esc(f+' · '+u+'명 / '+tbP.length+'명')+'"><div class="track"><div class="fill tobe" style="width:'+pc+'%"></div></div><span class="n2">'+u+'<span class="t5"> / '+tbP.length+'</span></span></div></div></div>'}).join('');
+
+  // 체감 쉬움(과업마다 1–5)
+  const ez=(t,v)=>{const a=L.filter(x=>x.task===t&&x.ver===v&&x.r&&typeof x.r.seq==='number').map(x=>x.r.seq);return a.length?{m:a.reduce((p,c)=>p+c,0)/a.length,n:a.length}:null};
+  const hasEz=L.some(x=>x.r&&typeof x.r.seq==='number');$('#easySec').hidden=!hasEz;
+  if(hasEz)$('#cEz').innerHTML=tasks.map(t=>{const one=v=>{const o=ez(t,v);if(!o)return '<div class="bar"><div class="track"></div><span class="n2 na">–</span></div>';return '<div class="bar" data-tip="'+esc(VN[v]+' '+t+' · '+o.n+'명 응답')+'"><div class="track"><div class="fill '+v+'" style="width:'+(o.m/5*100).toFixed(1)+'%"></div></div><span class="n2">'+o.m.toFixed(1)+'</span></div>'};
+    return '<div class="crow"><div class="clab"><span class="t3">'+t+'</span><span class="t5 ell">'+esc(TT[t]||'')+'</span></div><div class="bars">'+one('asis')+one('tobe')+'</div></div>'}).join('');
 
   // 참가자 표
   $('#pcnt').textContent=PEOPLE.length+'명';
@@ -260,19 +315,26 @@ function openP(i){const p=PEOPLE[i];if(!p)return;
   $('#sdBody').innerHTML=['asis','tobe'].map(v=>{
     const tasks=[...new Set(p.res.filter(x=>x.ver===v).map(x=>x.task).concat(p.rec.filter(r=>r.ver===v).map(r=>r.task)))].sort((a,b)=>tOrd(a)-tOrd(b));
     if(!tasks.length)return '';
-    return '<h4 class="t3">'+VN[v]+'</h4><div class="tw"><table class="dt"><tr><th class="t5">과업</th><th class="t5">결과</th><th class="t5 num">시간</th><th class="t5 num">누름</th><th class="t5 num">뒤로</th><th class="t5">녹화</th></tr>'+
+    return '<h4 class="t3">'+VN[v]+'</h4><div class="tw"><table class="dt"><tr class="hd"><th class="t5">과업</th><th class="t5">결과</th><th class="t5 num">시간</th><th class="t5 num">누름</th><th class="t5 num">뒤로</th><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5">녹화</th></tr>'+
       tasks.map(t=>{const x=p.res.find(y=>y.ver===v&&y.task===t),r=(x&&x.r)||null,o=outcome(r),rc=recOf(v,t);
         const why=r&&r.status==='giveup'?' <span class="t5">'+(/시간 초과/.test(r.reason||'')?'시간 초과':'포기')+'</span>':'';
-        return '<tr><td><span class="t3">'+t+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="pill '+o+'">'+OL[o]+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps:'–')+'</td><td class="num t4">'+(r&&r.backs!=null?r.backs:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+t)+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'}).join('')+'</table></div>'}).join('');
+        return '<tr><td><span class="t3">'+t+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="pill '+o+'">'+OL[o]+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps+minX(r,t,v):'–')+'</td><td class="num t4">'+(r&&r.backs!=null?r.backs:'–')+'</td><td class="num t4">'+(r&&r.stalls!=null?r.stalls:'–')+'</td><td class="num t4">'+(r&&r.miss!=null?r.miss:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+t)+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'+subRow(r,t,v)}).join('')+'</table></div>'}).join('');
   $('#dim').classList.add('on');$('#side').classList.add('on');$('#side').setAttribute('aria-hidden','false')}
+function minX(r,t,v){const a=latest().filter(x=>x.task===t&&x.ver===v&&outcome(x.r)==='s'&&x.r&&x.r.taps).map(x=>x.r.taps);if(!a.length||!r.taps)return '';const m=Math.min(...a);return m&&r.taps>m?' <span class="t5">×'+(r.taps/m).toFixed(1)+'</span>':''}
+function subRow(r,t,v){if(!r)return '';const parts=[];
+  if(r.path&&r.path.length)parts.push('<span class="t5 k">경로</span><span class="chips">'+r.path.map(p=>'<span class="c">'+esc(p)+'</span>').join('<span class="ar">›</span>')+'</span>');
+  if(r.feat&&r.feat.length)parts.push('<span class="t5 k">기능</span><span class="chips">'+r.feat.map(f=>'<span class="c ft">'+esc(f)+'</span>').join('')+'</span>');
+  const fb=[typeof r.seq==='number'?'쉬움 '+r.seq+'/5':'',r.comment?'“'+r.comment+'”':'',r.reason&&!/^시간 초과/.test(r.reason)?'포기 사유: '+r.reason:(r.reason&&/\/ /.test(r.reason)?r.reason.replace(/^시간 초과\(100초\) \/ /,'어려웠던 곳: '):'')].filter(Boolean).join(' · ');
+  if(fb)parts.push('<span class="t5 k">의견</span><span class="t4">'+esc(fb)+'</span>');
+  return parts.length?'<tr class="subrow"><td colspan="8">'+parts.map(x=>'<div style="display:flex;gap:6px;align-items:baseline;margin-top:4px">'+x+'</div>').join('')+'</td></tr>':''}
 function closeP(){$('#dim').classList.remove('on');$('#side').classList.remove('on');$('#side').setAttribute('aria-hidden','true')}
 $('#sdX').onclick=closeP;$('#dim').onclick=closeP;
 
 document.addEventListener('click',e=>{
   const lg=e.target.closest('[data-lg]');
-  if(lg){const x=RES.find(y=>y.id===lg.dataset.lg);const row=lg.closest('tr');const nx=row.nextElementSibling;if(nx&&nx.classList.contains('lgrow')){nx.remove();return}
-    const r=(x&&x.r)||{};const el=document.createElement('tr');el.className='lgrow';
-    el.innerHTML='<td colspan="6"><table class="lg">'+(r.log||[]).map(l=>'<tr><td class="t5">'+((l.t||0)/1000).toFixed(1)+'초</td><td class="t4">'+esc(l.tg)+'</td><td class="t5">'+esc(l.scr)+(l.miss?' · 헛누름':'')+(l.gap?' · 멈춤 '+l.gap+'초':'')+'</td></tr>').join('')+'</table></td>';row.after(el);return}
+  if(lg){const x=RES.find(y=>y.id===lg.dataset.lg);const row=lg.closest('tr');const ex=[row.nextElementSibling,row.nextElementSibling&&row.nextElementSibling.nextElementSibling].find(n=>n&&n.classList.contains('lgrow'));if(ex){ex.remove();return}
+    let row2=row.nextElementSibling&&row.nextElementSibling.classList.contains('subrow')?row.nextElementSibling:row;const r=(x&&x.r)||{};const el=document.createElement('tr');el.className='lgrow';const isBk=tg=>/^(뒤로|뒤로가기|이전|back)$/i.test(String(tg||'').trim());
+    el.innerHTML='<td colspan="8"><table class="lg">'+(r.log||[]).map(l=>'<tr><td class="t5">'+((l.t||0)/1000).toFixed(1)+'초</td><td class="t4'+(isBk(l.tg)?' b':'')+'">'+esc(l.tg)+(isBk(l.tg)?' (되돌림)':'')+'</td><td class="t5">'+esc(l.scr)+(l.miss?' · 헛누름':'')+(l.gap?' · 멈춤 '+l.gap+'초':'')+'</td></tr>').join('')+'</table></td>';row2.after(el);return}
   const rv=e.target.closest('[data-rv]');if(rv)play(rv.dataset.rv,rv.dataset.h);
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ov').classList.contains('on'))closeRv();else if($('#side').classList.contains('on'))closeP()});
