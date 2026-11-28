@@ -242,6 +242,91 @@ th{font-weight:500}
 .sq .seq{margin:0}
 #ovBox{max-height:88vh;overflow:auto}
 
+/* rrweb 재생 */
+.replayer-wrapper {
+  position: relative;
+}
+.replayer-mouse {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transition: left 0.05s linear, top 0.05s linear;
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-image: url('data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9JzMwMHB4JyB3aWR0aD0nMzAwcHgnICBmaWxsPSIjMDAwMDAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGRhdGEtbmFtZT0iTGF5ZXIgMSIgdmlld0JveD0iMCAwIDUwIDUwIiB4PSIwcHgiIHk9IjBweCI+PHRpdGxlPkRlc2lnbl90bnA8L3RpdGxlPjxwYXRoIGQ9Ik00OC43MSw0Mi45MUwzNC4wOCwyOC4yOSw0NC4zMywxOEExLDEsMCwwLDAsNDQsMTYuMzlMMi4zNSwxLjA2QTEsMSwwLDAsMCwxLjA2LDIuMzVMMTYuMzksNDRhMSwxLDAsMCwwLDEuNjUuMzZMMjguMjksMzQuMDgsNDIuOTEsNDguNzFhMSwxLDAsMCwwLDEuNDEsMGw0LjM4LTQuMzhBMSwxLDAsMCwwLDQ4LjcxLDQyLjkxWm0tNS4wOSwzLjY3TDI5LDMyYTEsMSwwLDAsMC0xLjQxLDBsLTkuODUsOS44NUwzLjY5LDMuNjlsMzguMTIsMTRMMzIsMjcuNThBMSwxLDAsMCwwLDMyLDI5TDQ2LjU5LDQzLjYyWiI+PC9wYXRoPjwvc3ZnPg==');
+  border-color: transparent;  /* otherwise we transition from black when .touch-device class is added */
+}
+.replayer-mouse::after {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: rgb(73, 80, 246);
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  opacity: 0.3;
+}
+.replayer-mouse.active::after {
+  animation: click 0.2s ease-in-out 1;
+}
+.replayer-mouse.touch-device {
+  background-image: none;  /* there's no passive cursor on touch-only screens */
+  width: 70px;
+  height: 70px;
+  border-width: 4px;
+  border-style: solid;
+  border-radius: 100%;
+  margin-left: -37px;
+  margin-top: -37px;
+  border-color: rgba(73, 80, 246, 0);
+  transition: left 0s linear, top 0s linear, border-color 0.2s ease-in-out;
+}
+.replayer-mouse.touch-device.touch-active {
+  border-color: rgba(73, 80, 246, 1);
+  transition: left 0.25s linear, top 0.25s linear, border-color 0.2s ease-in-out;
+}
+.replayer-mouse.touch-device::after {
+  opacity: 0;  /* there's no passive cursor on touch-only screens */
+}
+.replayer-mouse.touch-device.active::after {
+  animation: touch-click 0.2s ease-in-out 1;
+}
+.replayer-mouse-tail {
+  position: absolute;
+  pointer-events: none;
+}
+
+@keyframes click {
+  0% {
+    opacity: 0.3;
+    width: 20px;
+    height: 20px;
+  }
+  50% {
+    opacity: 0.5;
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@keyframes touch-click {
+  0% {
+    opacity: 0;
+    width: 20px;
+    height: 20px;
+  }
+  50% {
+    opacity: 0.5;
+    width: 10px;
+    height: 10px;
+  }
+}
+
+.rv{width:340px;height:736px;margin:10px auto;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;position:relative}
+.rv .replayer-wrapper{transform-origin:0 0;position:absolute;left:0;top:0}
+.rvb{display:flex;gap:8px;justify-content:center;margin:8px 0}
+
 </style>
 </head>
 <body>
@@ -321,6 +406,7 @@ th{font-weight:500}
 
 <div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
 
+<script src="rrweb.min.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);document.body.classList.add('t-start');
@@ -342,13 +428,13 @@ const ST={
  people:SAT+"P.openSession(s.id)"
 };
 const ALLT=[
- {id:'T1',sum:'숀 더 쉽 영화를 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 중단.'},
- {id:'T2',sum:'잠실 근처 영화관 두 곳 이상 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:'선택한 영화관 중 잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡)이 한 곳이라도 있으면 종료합니다. 두 곳 이상 확인했는지는 진행자가 확인합니다.',dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'선택한 영화관 중 한 곳이라도 잠실 근처 영화관임.',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 중단.'},
- {id:'T3',sum:'특별관을 비교해 가장 몰입되는 곳 고르기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'GNB 메뉴의 스페셜관(소개 · 비교)을 1회 이상 연 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'특별관 설명을 확인하고 특별관 회차를 선택한 뒤 이유를 말함.',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
- {id:'T4',sum:'두 영화관을 비교해 알맞은 회차 고르기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
- {id:'T5',sum:'나란히 앉을 좌석 고르기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 고르는 경우도 같습니다(To-Be는 [같은 조건으로 다른 영화관 보기] 포함).',dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 중단.'},
- {id:'T6',sum:'앞·뒤·다른 특별관 시야를 비교해 한 자리 고르기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인하면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 중단.'},
- {id:'T7',sum:'같은 조건으로 다른 영화관 골라 예매하기',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해주세요.',goal:'다른 영화관에서 같은 조건으로 예매',au:{asis:'좌석 화면에서 뒤로 가 다른 영화관에서 같은 영화 또는 비슷한 시간대(±1시간) 회차를 고르고, 좌석 화면에서 예매 버튼(결제하기)을 누르면 종료합니다. 가까운 영화관인지는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 [같은 조건으로 다른 영화관 보기]로 다른 영화관 회차를 고르고 예매 버튼(결제하기)을 누르면 종료합니다.'},dn:'다른 영화관에서 예매 진행',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'다른 영화관에서 같은 영화 또는 비슷한 시간대 회차로 예매 버튼을 누름.',no:'같은 영화관에서 예매 · 영화와 시간대 모두 다른 회차 · 예매 버튼 미선택.'},
+ {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 중단.'},
+ {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:'선택한 영화관 중 잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡)이 한 곳이라도 있으면 종료합니다. 두 곳 이상 확인했는지는 진행자가 확인합니다.',dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'선택한 영화관 중 한 곳이라도 잠실 근처 영화관임.',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 중단.'},
+ {id:'T3',sum:'선택한 영화관들의 특별관별 정보 비교해보기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'GNB 메뉴의 스페셜관(소개 · 비교)을 1회 이상 연 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'특별관 설명을 확인하고 특별관 회차를 선택한 뒤 이유를 말함.',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
+ {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 고르는 경우도 같습니다(To-Be는 [같은 조건으로 다른 영화관 보기] 포함).',dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 중단.'},
+ {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인하면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 중단.'},
+ {id:'T7',sum:'영화, 시간, 날짜 조건을 유지하며 다른 영화관의 영화 선택',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해주세요.',goal:'다른 영화관에서 같은 조건으로 예매',au:{asis:'좌석 화면에서 뒤로 가 다른 영화관에서 같은 영화 또는 비슷한 시간대(±1시간) 회차를 고르고, 좌석 화면에서 예매 버튼(결제하기)을 누르면 종료합니다. 가까운 영화관인지는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 [같은 조건으로 다른 영화관 보기]로 다른 영화관 회차를 고르고 예매 버튼(결제하기)을 누르면 종료합니다.'},dn:'다른 영화관에서 예매 진행',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'다른 영화관에서 같은 영화 또는 비슷한 시간대 회차로 예매 버튼을 누름.',no:'같은 영화관에서 예매 · 영화와 시간대 모두 다른 회차 · 예매 버튼 미선택.'},
 ];
 let TASKS=ALLT;
 const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
@@ -415,7 +501,30 @@ function attach(cw){const d=cw.document;
   d.addEventListener('pointerdown',e=>{if(phase!=='run'||!L)return;L.taps++;if(L.first==null)L.first=Math.round(performance.now()-L.t0);tapLog(e,cw);
     try{if(e.target.closest&&e.target.closest(BACKQ))L.backs++}catch(x){}cnt()},true);
   d.addEventListener('scroll',()=>{if(phase!=='run'||!L)return;const n=performance.now();if(n-L.lastScroll>600){L.scrolls++;cnt()}L.lastScroll=n},true);
-  d.addEventListener('input',()=>{if(phase==='run'&&L&&L.first==null)L.first=Math.round(performance.now()-L.t0)},true)}
+  d.addEventListener('input',()=>{if(phase==='run'&&L&&L.first==null)L.first=Math.round(performance.now()-L.t0)},true);rrStart(cw)}
+
+
+/* ───── 화면 녹화(rrweb): 동의한 경우만. 앱 화면 변화와 누른 위치를 저장하고 결과 화면에서 영상처럼 재생 ───── */
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('lcu.rr',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idbPut=(k,v)=>idb().then(d=>new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})).catch(()=>false);
+const idbGet=k=>idb().then(d=>new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})).catch(()=>null);
+function rrStart(cw){if(!S.rec)return;try{const d=cw.document,sc=d.createElement('script');sc.src='rrweb.min.js';
+  sc.onload=()=>{try{if(!cw.rrweb)return;cw.rrweb.record({emit:ev=>{if(phase==='run'&&L){(L.rr=L.rr||[]).push(ev)}},maskAllInputs:true,sampling:{mousemove:false,scroll:150,input:'last'}})}catch(e){}};
+  d.head.appendChild(sc)}catch(e){}}
+function rrSnap(){try{const cw=$('#app').contentWindow;if(S.rec&&cw.rrweb&&cw.rrweb.record&&cw.rrweb.record.takeFullSnapshot)cw.rrweb.record.takeFullSnapshot(true)}catch(e){}}
+async function replayVid(id){const ev=await idbGet(rk()+'|'+id);
+  if(!ev||ev.length<2){$('#ovBox').innerHTML='<h2>'+esc(id)+' 화면 재생</h2><p class="mute">저장된 녹화가 없습니다.</p><div class="row" style="justify-content:center"><button class="btn" id="rvX">닫기</button></div>';$('#ov').classList.add('on');$('#rvX').onclick=()=>$('#ov').classList.remove('on');return}
+  $('#ovBox').innerHTML='<h2>'+esc(id)+' 화면 재생</h2><div class="rv" id="rv"></div><p class="mute" id="rvT" style="text-align:center"></p><div class="rvb"><button class="btn" id="rvP">일시정지</button><button class="btn" id="rv1">1배속</button><button class="btn" id="rv2">2배속</button><button class="btn" id="rvX">닫기</button></div>';
+  $('#ov').classList.add('on');let rp=null,tm=0;
+  const close=()=>{clearInterval(tm);try{rp&&rp.pause()}catch(e){}$('#ov').classList.remove('on')};$('#rvX').onclick=close;
+  try{rp=new rrweb.Replayer(ev,{root:$('#rv'),skipInactive:true,mouseTail:{strokeStyle:'#0071e3'}});
+    const w=$('#rv').querySelector('.replayer-wrapper'),fit=()=>{const iw=+(w.style.width.replace('px',''))||430,ih=+(w.style.height.replace('px',''))||932,k=Math.min(340/iw,736/ih);w.style.transform='scale('+k+')'};
+    setTimeout(fit,50);rp.on('resize',()=>setTimeout(fit,0));rp.play();let on=true;
+    $('#rvP').onclick=()=>{if(on){rp.pause();$('#rvP').textContent='재생'}else{rp.play();$('#rvP').textContent='일시정지'}on=!on};
+    $('#rv1').onclick=()=>rp.setConfig({speed:1});$('#rv2').onclick=()=>rp.setConfig({speed:2});
+    const tot=rp.getMetaData().totalTime;tm=setInterval(()=>{try{$('#rvT').textContent=(rp.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},300)
+  }catch(e){$('#rvT').textContent='재생 오류: '+e.message}}
+async function saveVid(id){const ev=await idbGet(rk()+'|'+id);if(!ev)return;const u=URL.createObjectURL(new Blob([JSON.stringify(ev)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='rec_'+S.code+'_'+S.ver+'_'+id+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 
 /* ───── 클릭 기록 · 정지 · 헛누름 · 신규 기능 ───── */
 const CLK='button,a,label,input,select,textarea,[role=button],[data-go],[data-ptmv],[data-hp],[data-spk],[data-spinfo],[data-cmp],[data-vr],[data-ses],.card,.pc,span.st';
@@ -511,13 +620,13 @@ const T=()=>TASKS[S.i];
 const startOf=t=>typeof t.start==='string'?t.start:t.start[S.ver];
 let CONT=false;
 function startRun(){if(phase==='run')return;cover('load');
-  const go2=ok=>{L={t0:performance.now(),taps:0,backs:0,scrolls:0,restarts:0,first:null,path:[],lastScroll:0,log:[],stalls:0,miss:0,feat:new Set(),lastT:0};phase='run';cover();bar();syncSw();panel();sheet(false)};
+  const go2=ok=>{L={t0:performance.now(),taps:0,backs:0,scrolls:0,restarts:0,first:null,path:[],lastScroll:0,log:[],stalls:0,miss:0,feat:new Set(),lastT:0};phase='run';cover();bar();syncSw();panel();sheet(false);rrSnap()};
   if(CONT&&S.mode==='eval'&&S.i>0){go2(true)}else loadApp(S.ver,ST[startOf(T())],go2)}
 function restart(){const was=phase==='run';cover('load');
   loadApp(S.ver,S.mode==='free'?ST[freeStart]:ST[startOf(T())],()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
-  phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
+  pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
 function noticeBox(){const p=pendingRun,t=T();
   $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>과업 종료</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">확인</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
@@ -533,7 +642,7 @@ function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRu
   document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#rOk').onclick=()=>{if(!seqPick)return;
     const r=Object.assign({},pendingRun,{seq:seqPick,comment:$('#cm').value.trim().slice(0,300),verdict:''});
-    RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
+    const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid)idbPut(rk()+'|'+t.id,rr);RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
     if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else{if(DB.sus&&DB.sus[rk()]){results();show('res')}else susBox()}}}
 function go(d){if(phase==='run'||phase==='rate')return;const n=S.i+d;if(n<0||n>=TASKS.length)return;S.i=n;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 $('#bPrev').onclick=()=>go(-1);$('#bNext').onclick=()=>go(1);
@@ -592,7 +701,7 @@ function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks')
   $('#rcards').innerHTML=TASKS.map(t=>{const x=r[t.id];
     if(!x)return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span></h3><span class="mute">아직 수행하지 않았습니다.</span> <button class="btn redo" data-r="'+t.id+'">수행</button></div>';
     return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+x.seq+' / 5</dd>'+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>replayVid(b.dataset.rv));document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>saveVid(b.dataset.rs));
   document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
   $('#csv').value=csv();$('#copyMsg').textContent='';
   $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [중단], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
@@ -615,7 +724,7 @@ function susBox(){const a=Array(10).fill(0);let pref='';
   document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{pref=pref===b.dataset.p?'':b.dataset.p;document.querySelectorAll('#pf button').forEach(x=>x.classList.toggle('on',x.dataset.p===pref))});
   $('#sOk').onclick=()=>{if(a.some(v=>!v))return;DB.sus=DB.sus||{};DB.sus[rk()]={a:a.slice(),score:susScore(a),pref,why:$('#pw').value.trim().slice(0,300),at:new Date().toISOString()};save();$('#ov').classList.remove('on');results();show('res')}}
 function logBox(x,t){if(!x.log||!x.log.length)return '';
-  return '<details style="margin:6px 0"><summary class="mute">클릭 기록 '+x.log.length+'건'+(x.rec?' · 위치 있음':'')+'</summary><table class="lg"><tr><th>시각</th><th>누른 것</th><th>화면</th><th>표시</th></tr>'+x.log.map(l=>'<tr><td>'+(l.t/1000).toFixed(1)+'초</td><td>'+esc(l.tg)+'</td><td>'+esc(l.scr)+'</td><td>'+(l.gap?'정지 '+l.gap+'초 ':'')+(l.miss?'헛누름 ':'')+(l.f?esc(l.f):'')+'</td></tr>').join('')+'</table>'+(x.rec?'<button class="btn" data-rp="'+t.id+'">누른 위치 재생</button>':'')+'</details>'}
+  return '<details style="margin:6px 0"><summary class="mute">클릭 기록 '+x.log.length+'건'+(x.rec?' · 위치 있음':'')+'</summary><table class="lg"><tr><th>시각</th><th>누른 것</th><th>화면</th><th>표시</th></tr>'+x.log.map(l=>'<tr><td>'+(l.t/1000).toFixed(1)+'초</td><td>'+esc(l.tg)+'</td><td>'+esc(l.scr)+'</td><td>'+(l.gap?'정지 '+l.gap+'초 ':'')+(l.miss?'헛누름 ':'')+(l.f?esc(l.f):'')+'</td></tr>').join('')+'</table>'+(x.rec?'<button class="btn" data-rp="'+t.id+'">누른 위치 재생</button>':'')+'</details>'+(x.vid?'<div class="rvb" style="justify-content:flex-start"><button class="btn go" data-rv="'+t.id+'">화면 녹화 재생</button><button class="btn" data-rs="'+t.id+'">파일 저장</button></div>':'')}
 function replayBox(id){const x=RUNS()[id];if(!x||!x.log)return;const pts=x.log.filter(l=>l.x!=null);
   $('#ovBox').innerHTML='<h2>'+esc(id)+' 누른 위치 재생</h2><p class="mute" id="rpInfo">재생 중</p><div class="rp" id="rp"></div><div class="row" style="justify-content:center"><button class="btn" id="rpX">닫기</button></div>';
   $('#ov').classList.add('on');let stop=false;$('#rpX').onclick=()=>{stop=true;$('#ov').classList.remove('on')};
