@@ -253,6 +253,9 @@ th{font-weight:500}
 
 .rcr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rci{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px}.rci b{overflow-wrap:anywhere}.rcr .btn{flex:none}
 
+body:not(.lab) #verPick{display:none}
+#gr{width:100%;min-height:80px}
+
 </style>
 </head>
 <body>
@@ -307,6 +310,7 @@ th{font-weight:500}
   <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>평가가 종료되었습니다</h1><p class="lead">참여에 감사드립니다.</p></div>
   <details class="rs" id="rs"><summary>연구자용 결과</summary>
   <h2 id="resTitle">결과</h2>
+  <div class="rvb" id="verSw" style="justify-content:flex-start"></div>
   <p class="mute" id="resSub"></p>
   <div class="card" id="recCard" hidden><h3>녹화 모음</h3><input type="password" id="rcKey" placeholder="키" autocomplete="off"><button class="btn" id="rcGo" style="margin-top:8px">목록 불러오기</button><p class="mute" id="rcMsg"></p><div id="rcList"></div></div>
   <label class="btn" style="display:inline-block;cursor:pointer;margin:6px 0">녹화 파일 열기<input type="file" id="rvFile" accept=".json,application/json" hidden></label>
@@ -329,7 +333,7 @@ th{font-weight:500}
   <span class="cnt" id="cnt"></span>
   <button class="btn go" id="bGo">시작</button>
   <button class="btn" id="bRe">초기화</button>
-  <button class="btn bad" id="bGive">중단</button>
+  <button class="btn bad" id="bGive">포기</button>
 </div>
 
 <div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
@@ -340,7 +344,7 @@ th{font-weight:500}
 const $=s=>document.querySelector(s);document.body.classList.add('t-start');
 /* 링크 주소의 #이름: #as-is · #to-be = 참가자용(버전 고정), #lab = 연구자용(전체 도구) */
 const HASH=(location.hash||'').slice(1).toLowerCase(),FIXV=HASH==='as-is'?'asis':(HASH==='to-be'?'tobe':null),LAB=HASH==='lab';
-document.body.classList.toggle('lab',LAB);document.body.classList.toggle('fixv',!!FIXV);
+document.body.classList.toggle('lab',LAB);document.body.classList.toggle('fixv',!LAB);const FLOW=!LAB;
 addEventListener('hashchange',()=>location.reload());
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SAT="const A=P.schedOf('월드타워'),dt=Object.keys(A).sort().find(id=>new Date(id+'T00:00:00').getDay()===6&&id>window.DATA.today)||Object.keys(A).sort()[3];const L=A[dt]||[];let s=L.find(x=>x.spl==='SPLEX'&&x.s>='20:00'&&P.layoutOf(x))||L.find(x=>x.spl==='SPLEX'&&P.layoutOf(x))||L.find(x=>P.layoutOf(x));";
@@ -356,13 +360,12 @@ const ST={
  people:SAT+"P.openSession(s.id)"
 };
 const ALLT=[
- {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 중단.'},
- {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'선택한 영화관 중 잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡)이 한 곳이라도 있으면 종료합니다. 두 곳 이상 확인했는지는 진행자가 확인합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'As-Is는 선택한 영화관 중 한 곳이라도 잠실 근처. To-Be는 선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 중단.'},
- {id:'T3',sum:'선택한 영화관들의 특별관별 정보 비교해보기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'하단 메뉴의 [스페셜관]을 누르면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'하단 메뉴의 스페셜관(As-Is) 또는 스페셜 뱃지·정보(To-Be)로 특별관 정보를 확인함.',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
- {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
- {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 고르는 경우도 같습니다(To-Be는 [같은 조건으로 다른 영화관 보기] 포함).',dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 중단.'},
- {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인하면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 중단.'},
- {id:'T7',sum:'영화, 시간, 날짜 조건을 유지하며 다른 영화관의 영화 선택',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해주세요.',goal:'다른 영화관에서 같은 조건으로 예매',au:{asis:'좌석 화면에서 뒤로 가 같은 날짜의 다른 영화관에서 같은 영화 또는 비슷한 시간대(±1시간) 회차를 고르고, 좌석 화면에서 예매 버튼(결제하기)을 누르면 종료합니다. 가까운 영화관인지는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 [같은 조건으로 다른 영화관 보기]로 다른 영화관 회차를 고르고 예매 버튼(결제하기)을 누르면 종료합니다.'},dn:'다른 영화관에서 예매 진행',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'다른 영화관에서 같은 영화 또는 비슷한 시간대 회차로 예매 버튼을 누름.',no:'같은 영화관에서 예매 · 영화와 시간대 모두 다른 회차 · 예매 버튼 미선택.'},
+ {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
+ {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'선택한 영화관 중 잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡)이 한 곳이라도 있으면 종료합니다. 두 곳 이상 확인했는지는 진행자가 확인합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'As-Is는 선택한 영화관 중 한 곳이라도 잠실 근처. To-Be는 선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 포기.'},
+ {id:'T3',sum:'선택한 영화관들의 특별관별 정보 비교해보기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'하단 메뉴의 [스페셜관]을 누르면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'하단 메뉴의 스페셜관(As-Is) 또는 스페셜 뱃지·정보(To-Be)로 특별관 정보를 확인함.',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
+ {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
+ {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인한 다음, 좌석이 선택된 상태에서 결제하기를 누르면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
 ];
 let TASKS=ALLT;
 const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
@@ -394,7 +397,7 @@ function syncSw(){const free=S.mode==='free'&&S.view==='task';
 let mode=null;
 const chk=()=>{$('#bStart').disabled=!(mode&&(mode==='free'||$('#code').value.trim()))};
 document.querySelectorAll('#verPick label').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();mode=l.dataset.m;document.querySelectorAll('#verPick label').forEach(x=>x.classList.toggle('on',x===l));chk()}));
-if(FIXV)mode=FIXV;
+if(FLOW)mode='asis';
 $('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#bStart').disabled)$('#bStart').click()});
 try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
 chk();
@@ -425,8 +428,10 @@ const BACKQ='.back,[aria-label="뒤로"],[data-go="back"]';
 function attach(cw){const d=cw.document;
   d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T3'&&e.target.closest&&e.target.closest('[aria-label="스페셜관"]')){L.c=L.c||{hits:0};L.c.mn=1}}catch(x){}
   try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
-  try{if(phase==='run'&&L&&T().id==='T7'){const el=e.target.closest&&e.target.closest('button,.btn');
-      if(el&&/결제하기|예매하기/.test(el.textContent||'')){L.c=L.c||{hits:0};if(h7_valid(snap(cw),cw,L.c))L.c.h7ok=1}}}catch(x){}},true);
+  try{if(phase==='run'&&L){const id=T().id,el=e.target.closest&&e.target.closest('button,.btn');
+    if(el&&/결제하기|예매하기/.test(el.textContent||'')){const o=snap(cw);L.c=L.c||{hits:0};
+      if(id==='T5'&&S.ver==='asis'&&o.seat&&o.ppl===2&&o.sel===2)L.c.h5ok=1;
+      if(id==='T6'&&L.c.v6o&&o.seat&&o.sel>=1)L.c.h6ok=1}}}catch(x){}},true);
   d.addEventListener('pointerdown',e=>{if(phase!=='run'||!L)return;L.taps++;if(L.first==null)L.first=Math.round(performance.now()-L.t0);tapLog(e,cw);
     try{if(e.target.closest&&e.target.closest(BACKQ))L.backs++}catch(x){}cnt()},true);
   d.addEventListener('scroll',()=>{if(phase!=='run'||!L)return;const n=performance.now();if(n-L.lastScroll>600){L.scrolls++;cnt()}L.lastScroll=n},true);
@@ -547,7 +552,7 @@ const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=
 const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
 const h1_book=(o,cw)=>{const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
 const h4_nm=x=>String(x).replace(/\(.*$/,'').trim();
-const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();if(o.sheet&&!B.panel&&B.tab==='theater'){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)c.h4s.add(h4_nm(x))})}
+const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)c.h4s.add(h4_nm(x))})}
   const q=o.ses;return !!q&&c.h4s.size>=2&&c.h4s.has(h4_nm(q.th))};
 const DET={
  T1:(o,cw)=>h1_book(o,cw),
@@ -555,8 +560,8 @@ const DET={
  T3:{asis:(o,cw,c)=>{try{const t=[...cw.document.querySelectorAll('#stage > section')].pop();if(c.mn||(t&&t.dataset.page==='sp_list'))return true}catch(e){}return false},
    tobe:(o,cw,c)=>{h3_seen(cw,c);if(o.B.spk||cw.document.querySelector('.spinf.on'))c.v.add('k');return c.v.size>=1&&h3_ses(o,cw)}},
  T4:{asis:(o,cw,c)=>h4n(o,cw,c,false),tobe:(o,cw,c)=>h4n(o,cw,c,true)},
- T5:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2),
- T6:{asis:()=>false,tobe:(o,cw,c)=>!!c.v6o},
+ T5:{asis:(o,cw,c)=>!!c.h5ok,tobe:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2)},
+ T6:{asis:()=>false,tobe:(o,cw,c)=>!!c.h6ok},
  T7:(()=>{const f=(o,cw,c)=>{if(o.ppl>0&&!c.p0)c.p0=o.ppl;return !!c.h7ok};return {asis:f,tobe:f}})()
 };
 function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
@@ -573,7 +578,7 @@ let CARRY={};
 const JQ=v=>JSON.stringify(v);
 const MOVIE_T='숀 더 쉽: 공포의 털보 괴물';
 function bkCode(withDate){const sl=(CARRY.slots||[]).filter(Boolean),L=sl.length?sl.slice(0,3):['월드타워','강동'];
-  let js="P.openBooking({theater:"+JQ(L[0])+",movie:"+JQ(MOVIE_T)+"});"+L.slice(1).map((x,i)=>"try{P.BK.slots["+(i+1)+"]="+JQ(x)+"}catch(e){}").join('');
+  let js="P.openBooking({movie:"+JQ(MOVIE_T)+"});try{P.BK.slots="+JQ([L[0],L[1]||null,L[2]||null])+";P.BK.active=0}catch(e){}";
   if(withDate)js+="try{const A=P.schedOf("+JQ(L[0])+"),ds=Object.keys(A).sort(),dt=ds.find(id=>new Date(id+'T00:00:00').getDay()===6&&id>DATA.today);if(dt){P.BK.date=dt}}catch(e){}";
   return js+"try{P.renderBK&&P.renderBK()}catch(e){}"}
 function startCode(t){const k=startOf(t);let js=ST[k]||'';
@@ -589,29 +594,42 @@ function restart(){const was=phase==='run';cover('load');
   loadApp(S.ver,S.mode==='free'?ST[freeStart]:startCode(T()),()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
-  pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
+  pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();status==='giveup'?commitRun({seq:null,comment:'',reason:GIVER}):(auto?noticeBox():rateBox())}
 function noticeBox(){const p=pendingRun,t=T();
   $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>과업 종료</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">확인</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
 let ntTimer=0;
 function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'중단')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
+  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'포기')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
   '<label class="l">이 과업은 얼마나 쉬웠나요? (필수)</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
   '<div class="seqlab"><span>1 매우 어려움</span><span>5 매우 쉬움</span></div>'+
   '<label class="l" for="cm">이 과업의 피드백 (선택)</label><textarea id="cm" placeholder="불편했던 점, 헷갈린 점, 좋았던 점"></textarea>'+
   '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'저장 후 다음':'저장 후 마치기')+'</button></div>';
   $('#ov').classList.add('on');
   document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
-  $('#rOk').onclick=()=>{if(!seqPick)return;
-    const r=Object.assign({},pendingRun,{seq:seqPick,comment:$('#cm').value.trim().slice(0,300),verdict:''});
-    const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
-    if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else{if(DB.sus&&DB.sus[rk()]){results();show('res')}else susBox()}}}
+  $('#rOk').onclick=()=>{if(!seqPick)return;commitRun({seq:seqPick,comment:$('#cm').value.trim().slice(0,300)})}}
+let GIVER='';
+function commitRun(extra){const t=T();
+  const r=Object.assign({},pendingRun,extra,{verdict:''});
+  const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
+  if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else endVer()}
+function endVer(){if(DB.sus&&DB.sus[rk()])return afterSus();susBox()}
+function afterSus(){if(FLOW&&S.ver==='asis')return transBox();results();show('res')}
+function transBox(){
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>첫 번째 앱 평가가 끝났습니다</h2><p>이어서 개선된 앱으로 같은 과업을 수행합니다.<br>준비가 되면 아래 버튼을 눌러 주세요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="trGo">이어서 시작</button></div></div>';
+  $('#ov').classList.add('on');
+  $('#trGo').onclick=()=>{$('#ov').classList.remove('on');S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};CONT=false;phase='idle';L=null;S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp('tobe','',()=>{})}}
+function giveBox(){
+  $('#ovBox').innerHTML='<h2>이 과업을 포기하시나요?</h2><p class="mute">포기한 이유를 한 번만 적어 주세요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐습니다"></textarea><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="gNo">계속하기</button><button class="btn bad" id="gYes">포기하고 다음</button></div>';
+  $('#ov').classList.add('on');
+  $('#gNo').onclick=()=>$('#ov').classList.remove('on');
+  $('#gYes').onclick=()=>{GIVER=$('#gr').value.trim().slice(0,100);$('#ov').classList.remove('on');finish('giveup')}}
 function go(d){if(phase==='run'||phase==='rate')return;const n=S.i+d;if(n<0||n>=TASKS.length)return;S.i=n;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 $('#bPrev').onclick=()=>go(-1);$('#bNext').onclick=()=>go(1);
 $('#mt').onclick=()=>{if(phase==='rate')return;sheet(!document.body.classList.contains('sheet'))};
 $('#bGo').onclick=startRun;$('#bRe').onclick=restart;
-let giveArm=0;$('#bGive').onclick=()=>{const b=$('#bGive');if(!giveArm){giveArm=1;b.textContent='한 번 더 눌러 중단';setTimeout(()=>{giveArm=0;b.textContent='중단'},3000);return}giveArm=0;b.textContent='중단';finish('giveup')};
+$('#bGive').onclick=()=>{if(phase==='run')giveBox()};
 
 /* ───── 왼쪽 안내 · 아래 막대 ───── */
 function panel(){const p=$('#panel');
@@ -656,19 +674,19 @@ function redo(id){const n=TASKS.findIndex(t=>t.id===id);if(n<0)return;S.i=n;phas
 /* ───── 결과 ───── */
 const VERD=['','성공','헤맴','실패'];
 function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
-  $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];
+  $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];{const vs=$('#verSw');if(vs){vs.innerHTML=['asis','tobe'].map(v=>'<button class="btn'+(S.ver===v?' go':'')+'" data-vs2="'+v+'">'+VN[v]+'</button>').join('');vs.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ver=b.dataset.vs2;TASKS=ALLT.filter(t=>t.skip!==S.ver);results()})}}
   {const u=DB.sus&&DB.sus[rk()];$('#resSub').textContent='기록은 이 기기에 저장됩니다. CSV를 복사해 전달합니다.'+(u?' SUS '+u.score+'점 · 선호 '+(u.pref||'미응답'):'')}
   $('#resBody').innerHTML=TASKS.map(t=>{const x=r[t.id];
     if(!x)return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td colspan="10" class="mute">아직 수행하지 않았습니다.</td><td></td></tr>';
-    return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></td><td>'+fmt(x.ms)+(x.over?' <span class="tag bad">초과</span>':'')+'</td><td>'+fmt(x.first)+'</td><td>'+x.taps+'</td><td>'+x.backs+'</td><td>'+x.scrolls+'</td><td>'+x.restarts+'</td><td>'+(x.stalls||0)+'</td><td>'+(x.miss||0)+'</td><td>'+esc((x.feat||[]).join(', '))+'</td><td>'+x.seq+'</td><td>'+esc(x.comment)+'</td><td>'+esc(x.path.join(' → '))+'</td><td>'+(x.sugg?'<div class="mute">제안 '+x.sugg+'</div>':'')+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v||'선택')+'</option>').join('')+'</select></td></tr>'}).join('');
+    return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'포기'))+'</span></td><td>'+fmt(x.ms)+(x.over?' <span class="tag bad">초과</span>':'')+'</td><td>'+fmt(x.first)+'</td><td>'+x.taps+'</td><td>'+x.backs+'</td><td>'+x.scrolls+'</td><td>'+x.restarts+'</td><td>'+(x.stalls||0)+'</td><td>'+(x.miss||0)+'</td><td>'+esc((x.feat||[]).join(', '))+'</td><td>'+(x.seq==null?'—':x.seq)+'</td><td>'+esc(x.comment)+'</td><td>'+esc(x.path.join(' → '))+'</td><td>'+(x.sugg?'<div class="mute">제안 '+x.sugg+'</div>':'')+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v||'선택')+'</option>').join('')+'</select></td></tr>'}).join('');
   $('#rcards').innerHTML=TASKS.map(t=>{const x=r[t.id];
     if(!x)return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span></h3><span class="mute">아직 수행하지 않았습니다.</span> <button class="btn redo" data-r="'+t.id+'">수행</button></div>';
-    return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+x.seq+' / 5</dd>'+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
+    return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'포기'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+(x.seq==null?'—':x.seq+' / 5')+'</dd>'+(x.reason?'<dt>포기 사유</dt><dd>'+esc(x.reason)+'</dd>':'')+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>replayVid(b.dataset.rv));document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>saveVid(b.dataset.rs));
   document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
   $('#csv').value=csv();$('#copyMsg').textContent='';{const fi=$('#rvFile');if(fi)fi.onchange=()=>{openRecFile(fi.files[0]);fi.value=''}}
-  $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [중단], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
-   '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [중단], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
+  $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [포기], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
+   '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [포기], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
    TASKS.map(t=>'<div class="cr"><b>'+t.id+' '+esc(t.title)+'</b> <span class="mute">제한 '+(t.lim/60)+'분</span><br>자동 종료: '+(typeof t.au==='string'?esc(t.au):'<br>· As-Is: '+esc(t.au.asis)+'<br>· To-Be: '+esc(t.au.tobe))+'<br>성공: '+esc(t.ok)+'<br><span class="mute">성공 아님: '+esc(t.no)+'</span></div>').join('')}
 
 
@@ -679,13 +697,12 @@ function susBox(){const a=Array(10).fill(0);let pref='';
   $('#ovBox').innerHTML='<h2>마무리 질문</h2><p class="mute">방금 사용한 앱에 대해 답해 주세요.</p>'+
    SUSQ.map((q,i)=>'<div class="sq"><p>'+(i+1)+'. '+esc(q)+'</p><div class="seq" data-q="'+i+'">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div></div>').join('')+
    '<div class="seqlab"><span>1 전혀 그렇지 않다</span><span>5 매우 그렇다</span></div>'+
-   '<label class="l">이전에 다른 버전의 앱도 사용해 보셨다면, 이 앱과 비교해 어느 쪽이 더 나았나요? (선택)</label><div class="seq pf" id="pf" style="grid-template-columns:repeat(3,1fr)"><button data-p="이 버전">이 앱</button><button data-p="다른 버전">다른 앱</button><button data-p="비슷함">비슷함</button></div>'+
-   '<label class="l" for="pw">이유 (선택)</label><textarea id="pw" placeholder="그렇게 느낀 이유"></textarea>'+
-   '<div class="row" style="margin-top:14px"><button class="btn pri big" id="sOk" disabled>저장 후 마치기</button></div>';
+   ((FLOW&&S.ver==='asis')?'':('<label class="l">먼저 사용한 앱과 방금 사용한 앱 중 어느 쪽이 더 나았나요? (선택)</label><div class="seq pf" id="pf" style="grid-template-columns:repeat(3,1fr)"><button data-p="먼저 사용한 앱">먼저 사용한 앱</button><button data-p="방금 사용한 앱">방금 사용한 앱</button><button data-p="비슷함">비슷함</button></div>'+'<label class="l" for="pw">이유 (선택)</label><textarea id="pw" placeholder="그렇게 느낀 이유"></textarea>'))+
+   '<div class="row" style="margin-top:14px"><button class="btn pri big" id="sOk" disabled>'+((FLOW&&S.ver==='asis')?'저장 후 다음 앱으로':'저장 후 마치기')+'</button></div>';
   $('#ov').classList.add('on');$('#ovBox').scrollTop=0;
   document.querySelectorAll('.seq[data-q] button').forEach(b=>b.onclick=()=>{const g=b.parentNode;a[+g.dataset.q]=+b.dataset.n;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#sOk').disabled=a.some(v=>!v)});
   document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{pref=pref===b.dataset.p?'':b.dataset.p;document.querySelectorAll('#pf button').forEach(x=>x.classList.toggle('on',x.dataset.p===pref))});
-  $('#sOk').onclick=()=>{if(a.some(v=>!v))return;DB.sus=DB.sus||{};DB.sus[rk()]={a:a.slice(),score:susScore(a),pref,why:$('#pw').value.trim().slice(0,300),at:new Date().toISOString()};save();$('#ov').classList.remove('on');results();show('res')}}
+  $('#sOk').onclick=()=>{if(a.some(v=>!v))return;DB.sus=DB.sus||{};DB.sus[rk()]={a:a.slice(),score:susScore(a),pref,why:$('#pw')?$('#pw').value.trim().slice(0,300):'',at:new Date().toISOString()};save();$('#ov').classList.remove('on');afterSus()}}
 function logBox(x,t){if(!x.log||!x.log.length)return '';
   return '<details style="margin:6px 0"><summary class="mute">클릭 기록 '+x.log.length+'건'+(x.rec?' · 위치 있음':'')+'</summary><table class="lg"><tr><th>시각</th><th>누른 것</th><th>화면</th><th>표시</th></tr>'+x.log.map(l=>'<tr><td>'+(l.t/1000).toFixed(1)+'초</td><td>'+esc(l.tg)+'</td><td>'+esc(l.scr)+'</td><td>'+(l.gap?'정지 '+l.gap+'초 ':'')+(l.miss?'헛누름 ':'')+(l.f?esc(l.f):'')+'</td></tr>').join('')+'</table>'+(x.rec?'<button class="btn" data-rp="'+t.id+'">누른 위치 재생</button>':'')+'</details>'+(x.vid?'<div class="rvb" style="justify-content:flex-start"><button class="btn go" data-rv="'+t.id+'">화면 녹화 재생</button><button class="btn" data-rs="'+t.id+'">파일 저장</button></div>':'')}
 function replayBox(id){const x=RUNS()[id];if(!x||!x.log)return;const pts=x.log.filter(l=>l.x!=null);
@@ -697,10 +714,10 @@ function replayBox(id){const x=RUNS()[id];if(!x||!x.log)return;const pts=x.log.f
     const d=document.createElement('i');d.className='now';d.style.left=(l.x/Math.max(W,l.x)*260)+'px';d.style.top=(l.y/H*563)+'px';box.appendChild(d);
     $('#rpInfo').textContent=(l.t/1000).toFixed(1)+'초 · '+l.tg+' · '+l.scr;
     const nx=pts[k];setTimeout(step,nx?Math.min(1400,Math.max(350,(nx.t-l.t)/2)):0)};step()}
-function csv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',r=RUNS();
-  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','총시간(초)','첫입력(초)','누름','뒤로가기','넘김','다시시작','정지(5초+)','헛누름','신규기능','녹화동의','클릭기록','제한초과','쉬움(1-5)','피드백','지나간 화면','기기','일시'];
-  const rows=TASKS.filter(t=>r[t.id]).map(t=>{const x=r[t.id];return [S.code,VN[S.ver],t.id,t.title,x.auto?'자동 종료':(x.status==='done'?'완료':'중단'),x.sugg||'',x.verdict,(x.ms/1000).toFixed(1),x.first==null?'':(x.first/1000).toFixed(1),x.taps,x.backs,x.scrolls,x.restarts,x.stalls||0,x.miss||0,(x.feat||[]).join('/'),x.rec?'Y':'N',(x.log||[]).map(l=>(l.t/1000).toFixed(1)+'s '+l.tg+'@'+l.scr).join(' | '),x.over?'Y':'',x.seq,x.comment,x.path.join(' > '),x.dev,x.at].map(q).join(',')});
-  const u=DB.sus&&DB.sus[rk()];if(u)rows.push(['#SUS',VN[S.ver],S.code,u.score,'선호',u.pref,'이유',u.why,'문항',u.a.join('/')].map(q).join(','));return [H.map(q).join(',')].concat(rows).join('\n')}
+function csv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','총시간(초)','첫입력(초)','누름','뒤로가기','넘김','다시시작','정지(5초+)','헛누름','신규기능','녹화동의','클릭기록','제한초과','쉬움(1-5)','피드백','포기 사유','지나간 화면','기기','일시'];
+  const rows=[];['asis','tobe'].forEach(v=>{const r=DB.runs[S.code+'|'+v]||{};ALLT.filter(t=>t.skip!==v&&r[t.id]).forEach(t=>{const x=r[t.id];rows.push([S.code,VN[v],t.id,t.title,x.auto?'자동 종료':(x.status==='done'?'완료':'포기'),x.sugg||'',x.verdict,(x.ms/1000).toFixed(1),x.first==null?'':(x.first/1000).toFixed(1),x.taps,x.backs,x.scrolls,x.restarts,x.stalls||0,x.miss||0,(x.feat||[]).join('/'),x.rec?'Y':'N',(x.log||[]).map(l=>(l.t/1000).toFixed(1)+'s '+l.tg+'@'+l.scr).join(' | '),x.over?'Y':'',x.seq,x.comment,x.reason||'',x.path.join(' > '),x.dev,x.at].map(q).join(','))});
+  const u=DB.sus&&DB.sus[S.code+'|'+v];if(u)rows.push(['#SUS',VN[v],S.code,u.score,'선호',u.pref,'이유',u.why,'문항',u.a.join('/')].map(q).join(','))});return [H.map(q).join(',')].concat(rows).join('\n')}
 $('#bCopy').onclick=()=>{const ta=$('#csv'),m=$('#copyMsg'),fb=()=>{ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}m.textContent=ok?'복사했습니다.':'복사가 제한되었습니다. 선택된 글을 직접 복사합니다.'};
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(()=>{m.textContent='복사했습니다.'}).catch(fb)}else fb()}catch(e){fb()}};
 let clr=0;$('#bClr').onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{clr=0;b.textContent='기록 지우기'},3000);return}
@@ -710,8 +727,8 @@ let clr=0;$('#bClr').onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textConten
 let admN=0,admT=0;
 $('#who').addEventListener('click',()=>{if(phase==='rate')return;clearTimeout(admT);admT=setTimeout(()=>{admN=0},1500);if(++admN>=5){admN=0;adminBox()}});
 function adminBox(){const r=RUNS();
-  $('#ovBox').innerHTML='<h2>관리자 설정</h2><p class="mute">과업을 선택하면 해당 과업의 시작 화면으로 이동합니다. 진행 중인 과업은 기록 없이 종료됩니다.</p><div class="chips" id="admChips">'+TASKS.map((x,k)=>'<button data-i="'+k+'" class="'+(k===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" id="admX">닫기</button></div>';
-  $('#ov').classList.add('on');$('#admX').onclick=()=>$('#ov').classList.remove('on');
+  $('#ovBox').innerHTML='<h2>관리자 설정</h2><p class="mute">과업을 선택하면 해당 과업의 시작 화면으로 이동합니다. 진행 중인 과업은 기록 없이 종료됩니다.</p><div class="chips" id="admChips">'+TASKS.map((x,k)=>'<button data-i="'+k+'" class="'+(k===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div><div class="chips" id="admV" style="margin-top:10px"><button data-v="asis" class="'+(S.ver==='asis'?'on':'')+'">As-Is</button><button data-v="tobe" class="'+(S.ver==='tobe'?'on':'')+'">To-Be</button></div><div class="row" style="margin-top:14px"><button class="btn" id="admX">닫기</button></div>';
+  $('#ov').classList.add('on');$('#admX').onclick=()=>$('#ov').classList.remove('on');document.querySelectorAll('#admV button').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('on');phase='idle';L=null;CONT=false;CARRY={};S.ver=b.dataset.v;TASKS=ALLT.filter(t=>t.skip!==S.ver);S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})});
   document.querySelectorAll('#admChips button').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('on');phase='idle';L=null;CONT=false;S.i=+b.dataset.i;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
 })();
