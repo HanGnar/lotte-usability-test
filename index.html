@@ -363,9 +363,7 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
   <div class="tw"><table><thead><tr><th>과업</th><th>결과</th><th>시간</th><th>첫 입력</th><th>누름</th><th>뒤로</th><th>넘김</th><th>다시 시작</th><th>정지</th><th>헛누름</th><th>신규 기능</th><th>쉬움(1~5)</th><th>피드백</th><th>지나간 화면</th><th>연구자 판정</th></tr></thead><tbody id="resBody"></tbody></table></div>
   <div class="card" id="crit"></div>
   <div class="card">
-    <h3>CSV</h3>
-    <textarea id="csv" readonly spellcheck="false"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="bCopy">CSV 복사</button><button class="btn bad" id="bClr">기록 지우기</button><span class="mute" id="copyMsg"></span></div>
+    <div class="row"><button class="btn bad" id="bClr">기록 지우기</button><span class="mute" id="copyMsg"></span></div>
   </div>
 </details>
 </div></section>
@@ -509,12 +507,23 @@ function replayEv(ev,id,bad){
 /* 녹화 전송: 주소(REC_ENDPOINT)가 비어 있으면 아무것도 보내지 않음. 주소는 연구자가 정해 이 상수에 넣음 */
 const REC_ENDPOINT='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const rkey=()=>{try{return localStorage.getItem('lcu.rk')||''}catch(e){return ''}};
-function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const q=Object.assign({},r);delete q._rr;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
+function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const q=Object.assign({},r);delete q._rr;delete q.sent;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
   qsend(JSON.stringify({app:'lcu',kind:'result',name:S.code,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q}))}catch(e){}}
 /* 기록은 참가자가 모든 과업을 끝낼 때까지 모아 두었다가(Q) 마지막에 한꺼번에 보냄. 중간에 그만두면 아무것도 서버에 남지 않음 */
 let Q=[],QDONE=false;
 const qsend=body=>{const go=()=>{try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}catch(e){}};QDONE?go():Q.push(go)};
-function flushQ(){QDONE=true;const a=Q;Q=[];a.forEach(f=>f())}
+function flushQ(){QDONE=true;const a=Q;Q=[];a.forEach(f=>f());try{['asis','tobe'].forEach(v=>Object.values(DB.runs[S.code+'|'+v]||{}).forEach(x=>{x.sent=1}));save()}catch(e){}}
+/* 이 기기에 남은 결과 중 서버에 안 간 것을 다음 접속 때 보냄(모든 과업을 끝낸 참가자 것만, 보낸 것은 sent로 표시) */
+function resync(){if(!REC_ENDPOINT)return;try{let ch=false;
+  for(const k of Object.keys(DB.runs)){const i=k.lastIndexOf('|'),nm=k.slice(0,i),v=k.slice(i+1),r=DB.runs[k];
+    if(!r||(v!=='asis'&&v!=='tobe'))continue;
+    const ok=['asis','tobe'].every(vv=>{const q=DB.runs[nm+'|'+vv]||{};return ALLT.filter(t=>t.skip!==vv).every(t=>q[t.id])});
+    if(!ok)continue;
+    for(const t of ALLT.filter(t=>t.skip!==v)){const x=r[t.id];if(!x||x.sent)continue;
+      const q=Object.assign({},x);delete q.sent;delete q._rr;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
+      try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'result',name:nm,ver:v,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q})}).catch(()=>{});x.sent=1;ch=true}catch(e){}}}
+  if(ch)save()}catch(e){}}
+setTimeout(resync,1500);
 function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{qsend(JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev}))}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
   try{localStorage.setItem('lcu.rk',k)}catch(e){}
@@ -732,7 +741,7 @@ function redo(id){const n=TASKS.findIndex(t=>t.id===id);if(n<0)return;S.i=n;phas
 const VERD=['','성공','헤맴','실패'];
 function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
   $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];{const vs=$('#verSw');if(vs){vs.innerHTML=['asis','tobe'].map(v=>'<button class="btn'+(S.ver===v?' go':'')+'" data-vs2="'+v+'">'+VN[v]+'</button>').join('');vs.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ver=b.dataset.vs2;TASKS=ALLT.filter(t=>t.skip!==S.ver);results()})}}
-  {const u=DB.sus&&DB.sus[rk()];$('#resSub').textContent='기록은 이 기기에 저장됩니다. CSV를 복사해 전달합니다.'+(u?' SUS '+u.score+'점 · 선호 '+(u.pref||'미응답'):'')}
+  {const u=DB.sus&&DB.sus[rk()];$('#resSub').textContent='기록은 이 기기에 저장됩니다.'+(u?' SUS '+u.score+'점 · 선호 '+(u.pref||'미응답'):'')}
   $('#resBody').innerHTML=TASKS.map(t=>{const x=r[t.id];
     if(!x)return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td colspan="10" class="mute">아직 수행하지 않았습니다.</td><td></td></tr>';
     return '<tr><td>'+t.id+' '+esc(t.title)+'</td><td><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'포기'))+'</span></td><td>'+fmt(x.ms)+(x.over?' <span class="tag bad">초과</span>':'')+'</td><td>'+fmt(x.first)+'</td><td>'+x.taps+'</td><td>'+x.backs+'</td><td>'+x.scrolls+'</td><td>'+x.restarts+'</td><td>'+(x.stalls||0)+'</td><td>'+(x.miss||0)+'</td><td>'+esc((x.feat||[]).join(', '))+'</td><td>'+(x.seq==null?'—':x.seq)+'</td><td>'+esc(x.comment)+'</td><td>'+esc(x.path.join(' → '))+'</td><td>'+(x.sugg?'<div class="mute">제안 '+x.sugg+'</div>':'')+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v||'선택')+'</option>').join('')+'</select></td></tr>'}).join('');
@@ -740,8 +749,8 @@ function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks')
     if(!x)return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span></h3><span class="mute">아직 수행하지 않았습니다.</span> <button class="btn redo" data-r="'+t.id+'">수행</button></div>';
     return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'포기'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+(x.seq==null?'—':x.seq+' / 5')+'</dd>'+(x.reason?'<dt>포기 사유</dt><dd>'+esc(x.reason)+'</dd>':'')+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>replayVid(b.dataset.rv));document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>saveVid(b.dataset.rs));
-  document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();{const tt=ALLT.find(x=>x.id===s.dataset.t);if(tt)sendResult(tt,S.ver,RUNS()[s.dataset.t])}$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
-  $('#csv').value=csv();$('#copyMsg').textContent='';{const fi=$('#rvFile');if(fi)fi.onchange=()=>{openRecFile(fi.files[0]);fi.value=''}}
+  document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();{const tt=ALLT.find(x=>x.id===s.dataset.t);if(tt)sendResult(tt,S.ver,RUNS()[s.dataset.t])}document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
+  $('#copyMsg').textContent='';{const fi=$('#rvFile');if(fi)fi.onchange=()=>{openRecFile(fi.files[0]);fi.value=''}}
   $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [포기], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
    '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [포기], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
    TASKS.map(t=>'<div class="cr"><b>'+t.id+' '+esc(t.title)+'</b> <span class="mute">제한 '+(t.lim/60)+'분</span><br>자동 종료: '+(typeof t.au==='string'?esc(t.au):'<br>· As-Is: '+esc(t.au.asis)+'<br>· To-Be: '+esc(t.au.tobe))+'<br>성공: '+esc(t.ok)+'<br><span class="mute">성공 아님: '+esc(t.no)+'</span></div>').join('')}
@@ -771,12 +780,6 @@ function replayBox(id){const x=RUNS()[id];if(!x||!x.log)return;const pts=x.log.f
     const d=document.createElement('i');d.className='now';d.style.left=(l.x/Math.max(W,l.x)*260)+'px';d.style.top=(l.y/H*563)+'px';box.appendChild(d);
     $('#rpInfo').textContent=(l.t/1000).toFixed(1)+'초 · '+l.tg+' · '+l.scr;
     const nx=pts[k];setTimeout(step,nx?Math.min(1400,Math.max(350,(nx.t-l.t)/2)):0)};step()}
-function csv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','총시간(초)','첫입력(초)','누름','뒤로가기','넘김','다시시작','정지(5초+)','헛누름','신규기능','녹화동의','클릭기록','제한초과','쉬움(1-5)','피드백','포기 사유','지나간 화면','기기','일시'];
-  const rows=[];['asis','tobe'].forEach(v=>{const r=DB.runs[S.code+'|'+v]||{};ALLT.filter(t=>t.skip!==v&&r[t.id]).forEach(t=>{const x=r[t.id];rows.push([S.code,VN[v],t.id,t.title,x.auto?'자동 종료':(x.status==='done'?'완료':'포기'),x.sugg||'',x.verdict,(x.ms/1000).toFixed(1),x.first==null?'':(x.first/1000).toFixed(1),x.taps,x.backs,x.scrolls,x.restarts,x.stalls||0,x.miss||0,(x.feat||[]).join('/'),x.rec?'Y':'N',(x.log||[]).map(l=>(l.t/1000).toFixed(1)+'s '+l.tg+'@'+l.scr).join(' | '),x.over?'Y':'',x.seq,x.comment,x.reason||'',x.path.join(' > '),x.dev,x.at].map(q).join(','))});
-  const u=DB.sus&&DB.sus[S.code+'|'+v];if(u)rows.push(['#SUS',VN[v],S.code,u.score,'선호',u.pref,'이유',u.why,'문항',u.a.join('/')].map(q).join(','))});return [H.map(q).join(',')].concat(rows).join('\n')}
-$('#bCopy').onclick=()=>{const ta=$('#csv'),m=$('#copyMsg'),fb=()=>{ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}m.textContent=ok?'복사했습니다.':'복사가 제한되었습니다. 선택된 글을 직접 복사합니다.'};
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(()=>{m.textContent='복사했습니다.'}).catch(fb)}else fb()}catch(e){fb()}};
 let clr=0;$('#bClr').onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{clr=0;b.textContent='기록 지우기'},3000);return}
   clr=0;delete DB.runs[rk()];save();b.textContent='기록 지우기';results()};
 
