@@ -126,7 +126,7 @@ body.t-task .pfill{display:block}
 .thanks .ck{width:72px;height:72px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;font-size:36px;font-weight:700;margin:0 auto 18px;animation:ntp .45s cubic-bezier(.2,.9,.3,1.2)}
 body.t-start .sw,body.t-res .sw,body.t-res .who,body.t-res #bRes{display:none}
 /* 참가자 화면: 연구자 전용 요소 숨김 (#lab 에서만 표시) */
-body:not(.lab) #bPrev,body:not(.lab) #bNext,body:not(.lab) #bRe,body:not(.lab) #timer,body:not(.lab) #mtimer,body:not(.lab) #bRes,body:not(.lab) #bHome,body:not(.lab) #who,body:not(.lab) .sw{display:none}
+body:not(.lab) #bPrev,body:not(.lab) #bNext,body:not(.lab) #bRe,body:not(.lab) #mtimer,body:not(.lab) #bRes,body:not(.lab) #bHome,body:not(.lab) #who,body:not(.lab) .sw{display:none}
 body:not(.lab) .chips{pointer-events:none}
 body:not(.lab) .ver label[data-m=free]{display:none}
 body:not(.lab) .ver{grid-template-columns:repeat(2,1fr)}
@@ -277,6 +277,11 @@ body:not(.lab) #verPick{display:none}
 .gnav .gq{display:none}
 @media(max-width:860px){.gnav .gq:not([hidden]){display:block}}
 
+.gtm{display:none;align-self:center;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:var(--ink2);padding:0 10px}
+@media(max-width:860px){.gnav .gtm:not([hidden]){display:block}}
+.gtm.low,.timer.low{color:#d70015}
+body:not(.lab) #timer{font-size:16px;min-width:0}
+
 </style>
 </head>
 <body>
@@ -317,7 +322,7 @@ body:not(.lab) #verPick{display:none}
 </div></section>
 
 <section class="view" id="vTask"><div class="task">
-  <div id="dim"></div><div class="gnav" id="gnav"><button class="goal" id="goal" type="button"></button><button class="gq" id="gGive" type="button" hidden>포기하기</button></div>
+  <div id="dim"></div><div class="gnav" id="gnav"><button class="goal" id="goal" type="button"></button><span class="gtm" id="gTm" hidden></span><button class="gq" id="gGive" type="button" hidden>포기하기</button></div>
   <aside class="panel" id="panel"></aside>
   <div class="stage" id="stage">
     <div class="phw" id="phw">
@@ -382,12 +387,12 @@ const ST={
 };
 const SUMOF=t=>typeof t.sum==='object'?(t.sum[S.ver]||t.sum.tobe):t.sum;
 const ALLT=[
- {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
- {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 포기.'},
- {id:'T3',sum:{asis:'선택한 영화관들의 특별관별 정보 비교해보기',tobe:'선택한 영화관들의 특별관별 정보를 비교한 뒤 회차 선택하기'},title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
- {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
- {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
- {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인한 다음, 좌석이 선택된 상태에서 결제하기를 누르면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
+ {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
+ {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 포기.'},
+ {id:'T3',sum:{asis:'선택한 영화관들의 특별관별 정보 비교해보기',tobe:'선택한 영화관들의 특별관별 정보를 비교한 뒤 회차 선택하기'},title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
+ {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
+ {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인한 다음, 좌석이 선택된 상태에서 결제하기를 누르면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
 ];
 let TASKS=ALLT;
 const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
@@ -675,12 +680,12 @@ function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div cla
   const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();}
 function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
   if(!ev)return;const run=phase==='run';
-  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run||MOB();$('#gGive').hidden=!run;$('#timer').hidden=!run;$('#cnt').hidden=!run;
+  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run||MOB();$('#gGive').hidden=!run;$('#gTm').hidden=!run||LAB;$('#timer').hidden=!run;$('#cnt').hidden=!run;
   $('#bPrev').hidden=run;$('#bNext').hidden=run;$('#bPrev').disabled=run||phase==='rate'||S.i===0;$('#bNext').disabled=run||phase==='rate'||S.i===TASKS.length-1;
   if(!run){$('#timer').textContent='0.0초';$('#mtimer').textContent='';$('#timer').classList.remove('over');$('#mtimer').classList.remove('over')}cnt()}
 function cnt(){if(L)$('#cnt').textContent='누름 '+L.taps+' · 뒤로 '+L.backs}
 setInterval(()=>{if(S.view!=='task')return;autoCheck();
-  if(phase==='run'&&L){const tt=fmt(performance.now()-L.t0);$('#timer').textContent=tt;$('#mtimer').textContent=tt;const ov=performance.now()-L.t0>T().lim*1000;if(ov)L.over=true;$('#timer').classList.toggle('over',ov);$('#mtimer').classList.toggle('over',ov);const s=screenName($('#app').contentWindow);if(s&&L.path[L.path.length-1]!==s)L.path.push(s)}
+  if(phase==='run'&&L){const tt=fmt(performance.now()-L.t0);$('#timer').textContent=tt;$('#mtimer').textContent=tt;const el=performance.now()-L.t0,ov=el>T().lim*1000;if(ov)L.over=true;if(!LAB){const rem=Math.max(0,Math.ceil(T().lim-el/1000)),r2=rem+'초';$('#timer').textContent=r2;$('#gTm').textContent=r2;$('#gTm').classList.toggle('low',rem<=10);$('#timer').classList.toggle('low',rem<=10)}if(ov&&!L.tout){L.tout=1;GIVER='시간 초과('+T().lim+'초)';$('#ov').classList.remove('on');finish('giveup');return}$('#timer').classList.toggle('over',ov);$('#mtimer').classList.toggle('over',ov);const s=screenName($('#app').contentWindow);if(s&&L.path[L.path.length-1]!==s)L.path.push(s)}
   if(APPOK&&!$('#cover').classList.contains('on')&&!inApp())cover('lost')},200);
 
 /* ───── 폰 틀 크기 맞추기 ───── */
