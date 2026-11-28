@@ -251,6 +251,8 @@ th{font-weight:500}
 
 @media(max-width:860px){.goal{font-size:15px;font-weight:600;color:var(--ink);padding-top:9px;padding-bottom:9px}}
 
+.rcr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rci{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px}.rci b{overflow-wrap:anywhere}.rcr .btn{flex:none}
+
 </style>
 </head>
 <body>
@@ -460,9 +462,10 @@ async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey'
   try{localStorage.setItem('lcu.rk',k)}catch(e){}
   m.textContent='불러오는 중…';box.innerHTML='';
   try{const r=await fetch(REC_ENDPOINT+'?k='+encodeURIComponent(k)+'&list=1'),J=await r.json();
-    if(!J||!J.ok){m.textContent=(J&&J.err==='key')?'키가 맞지 않습니다.':'목록을 받지 못했습니다.';return}const L=(J.items||[]).filter(x=>(x.n==null||x.n>=3));
+    if(!J||!J.ok){m.textContent=(J&&J.err==='key')?'키가 맞지 않습니다.':'목록을 받지 못했습니다.';return}const L=(J.items||[]).filter(x=>(x.n==null||x.n>=3)&&!/^QA-/i.test(String(x.code||'')));
     m.textContent=L.length+'건';
-    box.innerHTML='<table class="lg"><tr><th>참가자</th><th>버전</th><th>과업</th><th>시각</th><th></th></tr>'+L.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.ver)+'</td><td>'+esc(x.task)+'</td><td>'+esc(new Date(x.t).toLocaleString('ko-KR'))+'</td><td><button class="btn" data-rid="'+esc(x.id)+'" data-rl="'+esc(x.code+' '+x.task)+'">재생</button></td></tr>').join('')+'</table>';
+    const fm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'.'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())},VV={asis:'As-Is',tobe:'To-Be'};
+    box.innerHTML=L.map(x=>'<div class="rcr"><div class="rci"><b>'+esc(x.code)+' · '+esc(VV[x.ver]||x.ver)+' · '+esc(x.task)+'</b><span class="mute">'+esc(fm(x.t))+'</span></div><button class="btn" data-rid="'+esc(x.id)+'" data-rl="'+esc(x.code+' '+x.task)+'">재생</button></div>').join('');
     box.querySelectorAll('[data-rid]').forEach(b=>b.onclick=async()=>{m.textContent='녹화를 받는 중…';try{const r2=await fetch(REC_ENDPOINT+'?k='+encodeURIComponent(k)+'&id='+encodeURIComponent(b.dataset.rid)),d=await r2.json();m.textContent=L.length+'건';if(!d||!d.ev)throw 0;replayEv(d.ev,b.dataset.rl)}catch(e){m.textContent='녹화를 받지 못했습니다.'}})
   }catch(e){m.textContent='불러오지 못했습니다.'}}
 function recInit(){const c=$('#recCard');if(!c)return;c.hidden=!REC_ENDPOINT;if(!REC_ENDPOINT)return;
