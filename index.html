@@ -243,86 +243,8 @@ th{font-weight:500}
 #ovBox{max-height:88vh;overflow:auto}
 
 /* rrweb 재생 */
-.replayer-wrapper {
-  position: relative;
-}
-.replayer-mouse {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  transition: left 0.05s linear, top 0.05s linear;
-  background-size: contain;
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-image: url('data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9JzMwMHB4JyB3aWR0aD0nMzAwcHgnICBmaWxsPSIjMDAwMDAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGRhdGEtbmFtZT0iTGF5ZXIgMSIgdmlld0JveD0iMCAwIDUwIDUwIiB4PSIwcHgiIHk9IjBweCI+PHRpdGxlPkRlc2lnbl90bnA8L3RpdGxlPjxwYXRoIGQ9Ik00OC43MSw0Mi45MUwzNC4wOCwyOC4yOSw0NC4zMywxOEExLDEsMCwwLDAsNDQsMTYuMzlMMi4zNSwxLjA2QTEsMSwwLDAsMCwxLjA2LDIuMzVMMTYuMzksNDRhMSwxLDAsMCwwLDEuNjUuMzZMMjguMjksMzQuMDgsNDIuOTEsNDguNzFhMSwxLDAsMCwwLDEuNDEsMGw0LjM4LTQuMzhBMSwxLDAsMCwwLDQ4LjcxLDQyLjkxWm0tNS4wOSwzLjY3TDI5LDMyYTEsMSwwLDAsMC0xLjQxLDBsLTkuODUsOS44NUwzLjY5LDMuNjlsMzguMTIsMTRMMzIsMjcuNThBMSwxLDAsMCwwLDMyLDI5TDQ2LjU5LDQzLjYyWiI+PC9wYXRoPjwvc3ZnPg==');
-  border-color: transparent;  /* otherwise we transition from black when .touch-device class is added */
-}
-.replayer-mouse::after {
-  content: '';
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  background: rgb(73, 80, 246);
-  border-radius: 100%;
-  transform: translate(-50%, -50%);
-  opacity: 0.3;
-}
-.replayer-mouse.active::after {
-  animation: click 0.2s ease-in-out 1;
-}
-.replayer-mouse.touch-device {
-  background-image: none;  /* there's no passive cursor on touch-only screens */
-  width: 70px;
-  height: 70px;
-  border-width: 4px;
-  border-style: solid;
-  border-radius: 100%;
-  margin-left: -37px;
-  margin-top: -37px;
-  border-color: rgba(73, 80, 246, 0);
-  transition: left 0s linear, top 0s linear, border-color 0.2s ease-in-out;
-}
-.replayer-mouse.touch-device.touch-active {
-  border-color: rgba(73, 80, 246, 1);
-  transition: left 0.25s linear, top 0.25s linear, border-color 0.2s ease-in-out;
-}
-.replayer-mouse.touch-device::after {
-  opacity: 0;  /* there's no passive cursor on touch-only screens */
-}
-.replayer-mouse.touch-device.active::after {
-  animation: touch-click 0.2s ease-in-out 1;
-}
-.replayer-mouse-tail {
-  position: absolute;
-  pointer-events: none;
-}
-
-@keyframes click {
-  0% {
-    opacity: 0.3;
-    width: 20px;
-    height: 20px;
-  }
-  50% {
-    opacity: 0.5;
-    width: 10px;
-    height: 10px;
-  }
-}
-
-@keyframes touch-click {
-  0% {
-    opacity: 0;
-    width: 20px;
-    height: 20px;
-  }
-  50% {
-    opacity: 0.5;
-    width: 10px;
-    height: 10px;
-  }
-}
-
+.replayer-wrapper{position:relative}.replayer-mouse{position:absolute;width:20px;height:20px;transition:left .05s linear,top .05s linear;background-size:contain;background-position:50%;background-repeat:no-repeat;background-image:url("data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjMwMCIgd2lkdGg9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBkYXRhLW5hbWU9IkxheWVyIDEiIHZpZXdCb3g9IjAgMCA1MCA1MCI+PHBhdGggZD0iTTQ4LjcxIDQyLjkxTDM0LjA4IDI4LjI5IDQ0LjMzIDE4YTEgMSAwIDAwLS4zMy0xLjYxTDIuMzUgMS4wNmExIDEgMCAwMC0xLjI5IDEuMjlMMTYuMzkgNDRhMSAxIDAgMDAxLjY1LjM2bDEwLjI1LTEwLjI4IDE0LjYyIDE0LjYzYTEgMSAwIDAwMS40MSAwbDQuMzgtNC4zOGExIDEgMCAwMC4wMS0xLjQyem0tNS4wOSAzLjY3TDI5IDMyYTEgMSAwIDAwLTEuNDEgMGwtOS44NSA5Ljg1TDMuNjkgMy42OWwzOC4xMiAxNEwzMiAyNy41OEExIDEgMCAwMDMyIDI5bDE0LjU5IDE0LjYyeiIvPjwvc3ZnPg==");border-color:transparent}.replayer-mouse:after{content:"";display:inline-block;width:20px;height:20px;background:#4950f6;border-radius:100%;transform:translate(-50%,-50%);opacity:.3}.replayer-mouse.active:after{animation:click .2s ease-in-out 1}.replayer-mouse.touch-device{background-image:none;width:70px;height:70px;border-radius:100%;margin-left:-37px;margin-top:-37px;border:4px solid rgba(73,80,246,0);transition:left 0s linear,top 0s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device.touch-active{border-color:#4950f6;transition:left .25s linear,top .25s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device:after{opacity:0}.replayer-mouse.touch-device.active:after{animation:touch-click .2s ease-in-out 1}.replayer-mouse-tail{position:absolute;pointer-events:none}@keyframes click{0%{opacity:.3;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}@keyframes touch-click{0%{opacity:0;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}
+/*# sourceMappingURL=rrweb.min.css.map */
 .rv{width:340px;height:736px;margin:10px auto;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;position:relative}
 .rv .replayer-wrapper{transform-origin:0 0;position:absolute;left:0;top:0}
 .rvb{display:flex;gap:8px;justify-content:center;margin:8px 0}
@@ -360,8 +282,8 @@ th{font-weight:500}
     <div class="rec" id="recBox">
       <p class="rec-t">기록 안내</p>
       <ul class="rec-l"><li>수행 시간, 지나간 화면, 누른 횟수와 시각을 기록합니다.</li><li>평가 대상은 앱이며, 참가자가 아닙니다.</li><li>참가자 코드로만 저장하며 연구 목적으로만 사용합니다.</li></ul>
-      <label class="chk"><input type="checkbox" id="recOn"><span>누른 위치 녹화에 동의합니다 (선택)</span></label>
-      <p class="mute rec-n">동의하지 않아도 평가는 그대로 진행되며, 위치를 제외한 항목은 기록됩니다.</p>
+      <label class="chk"><input type="checkbox" id="recOn"><span>화면 녹화에 동의합니다 (선택)</span></label>
+      <p class="mute rec-n">화면 녹화는 앱 화면의 변화와 누른 위치를 영상처럼 저장합니다. 동의하지 않아도 평가는 그대로 진행되며, 나머지 항목은 모두 기록됩니다.</p>
     </div>
     <button class="btn go big" id="bStart" disabled>시작</button>
   </div>
