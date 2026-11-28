@@ -446,7 +446,7 @@ $('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e
 try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
 chk();
 $('#bStart').onclick=()=>{
-  Q=[];QDONE=false;
+  Q=[];RQ=[];QDONE=false;
   const code=$('#code').value.trim().slice(0,12);
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 이름을 적어 주세요';return}
@@ -507,22 +507,25 @@ function replayEv(ev,id,bad){
 /* 녹화 전송: 주소(REC_ENDPOINT)가 비어 있으면 아무것도 보내지 않음. 주소는 연구자가 정해 이 상수에 넣음 */
 const REC_ENDPOINT='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const rkey=()=>{try{return localStorage.getItem('lcu.rk')||''}catch(e){return ''}};
-function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const q=Object.assign({},r);delete q._rr;delete q.sent;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
-  qsend(JSON.stringify({app:'lcu',kind:'result',name:S.code,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q}))}catch(e){}}
+/* 결과는 묶음으로 보내고 서버가 ok:true라고 답할 때만 sent 표시. 실패하면 다음에 열 때 다시 보냄. rid(고정값)로 서버가 중복을 막음 */
+let RQ=[];
+const resItem=(nm,ver,t,r)=>{const q=Object.assign({},r);delete q._rr;delete q.sent;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
+  return {rid:nm+'|'+ver+'|'+t.id+'|'+(q.at||'')+'|'+(q.verdict||''),name:nm,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q}};
+async function postRes(items){try{const r=await fetch(REC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'results',items})});const j=await r.json();return !!(j&&j.ok)}catch(e){return false}}
+async function sendItems(items){if(!REC_ENDPOINT||!items.length)return;for(let k=0;k<items.length;k+=20){const c=items.slice(k,k+20);if(await postRes(c)){c.forEach(it=>{const x=(DB.runs[it.name+'|'+it.ver]||{})[it.task];if(x)x.sent=1});save()}}}
+function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const it=resItem(S.code,ver,t,r);if(QDONE)sendItems([it]);else RQ.push(it)}catch(e){}}
 /* 기록은 참가자가 모든 과업을 끝낼 때까지 모아 두었다가(Q) 마지막에 한꺼번에 보냄. 중간에 그만두면 아무것도 서버에 남지 않음 */
 let Q=[],QDONE=false;
 const qsend=body=>{const go=()=>{try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}catch(e){}};QDONE?go():Q.push(go)};
-function flushQ(){QDONE=true;const a=Q;Q=[];a.forEach(f=>f());try{['asis','tobe'].forEach(v=>Object.values(DB.runs[S.code+'|'+v]||{}).forEach(x=>{x.sent=1}));save()}catch(e){}}
+function flushQ(){QDONE=true;const a=Q;Q=[];a.forEach(f=>f());const r=RQ;RQ=[];sendItems(r)}
 /* 이 기기에 남은 결과 중 서버에 안 간 것을 다음 접속 때 보냄(모든 과업을 끝낸 참가자 것만, 보낸 것은 sent로 표시) */
-function resync(){if(!REC_ENDPOINT)return;try{let ch=false;
+function resync(){if(!REC_ENDPOINT)return;try{const items=[];
   for(const k of Object.keys(DB.runs)){const i=k.lastIndexOf('|'),nm=k.slice(0,i),v=k.slice(i+1),r=DB.runs[k];
     if(!r||(v!=='asis'&&v!=='tobe'))continue;
     const ok=['asis','tobe'].every(vv=>{const q=DB.runs[nm+'|'+vv]||{};return ALLT.filter(t=>t.skip!==vv).every(t=>q[t.id])});
     if(!ok)continue;
-    for(const t of ALLT.filter(t=>t.skip!==v)){const x=r[t.id];if(!x||x.sent)continue;
-      const q=Object.assign({},x);delete q.sent;delete q._rr;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
-      try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'result',name:nm,ver:v,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q})}).catch(()=>{});x.sent=1;ch=true}catch(e){}}}
-  if(ch)save()}catch(e){}}
+    for(const t of ALLT.filter(t=>t.skip!==v)){const x=r[t.id];if(x&&!x.sent)items.push(resItem(nm,v,t,x))}}
+  sendItems(items)}catch(e){}}
 setTimeout(resync,1500);
 function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{qsend(JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev}))}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
