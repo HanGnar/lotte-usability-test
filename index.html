@@ -341,15 +341,16 @@ const ST={
  noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});P.openSession(s.id)",
  people:SAT+"P.openSession(s.id)"
 };
-const TASKS=[
- {id:'T1',sum:'특별한 상영관에서 볼 영화 하나 고르기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 평소와 다른 관람 경험을 선물하려고 합니다. 일반 상영관이 아니라 특별한 상영관에서 즐길 만한 영화를 앱에서 찾아, 마음에 드는 영화 하나를 선택해 주세요.',goal:'특별한 상영관에서 즐길 영화 하나 선택',au:{asis:'영화 상세나 예매 시트, 영화별 예매에서 스페셜관 아이콘이 있는 영화 하나를 고르면 종료합니다.',tobe:'홈 스페셜관 칩이나 예매 시트, 영화별 예매 등에서 스페셜관 아이콘이 있거나 스페셜관 탭 목록에 있는 영화 하나를 고르면 종료합니다.'},dn:'특별상영관 영화 선택',end:'특별한 상영관에서 볼 영화를 하나 골랐으면 [중단]를 누르세요.',lim:180,ok:'스페셜관(특별상영관)에서 상영하는 영화 하나를 골라 영화 상세 또는 예매 화면에 들어감.',no:'일반 상영관 영화만 고름 · 고르지 못하고 중단.'},
- {id:'T2',sum:'잠실 근처 영화관에서 회차 고르기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 오후 8시 이후에 보려고 합니다. 잠실 근처에서 갈 수 있는 영화관을 두 곳 이상 확인하고, 상영 조건(시간, 남은 좌석)을 비교해서 가장 알맞은 영화관을 선택해 주세요.',goal:'잠실 근처 영화관 선택',au:'잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡) 중 한 곳의 토요일 20시 이후 회차를 고르면 종료합니다. 두 곳 이상 비교했는지는 진행자가 확인합니다.',dn:'잠실 근처 영화관 회차 선택',end:'영화관 한 곳을 정했으면 [중단]를 누르세요.',lim:240,ok:'잠실 근처 영화관 한 곳의 토요일 20시 이후 회차를 선택함.',no:'잠실 근처가 아닌 영화관 선택 · 토요일 20시 이후 조건 불일치.'},
- {id:'T3',sum:'특별관을 비교해 가장 몰입되는 곳 고르기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관에서 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:"특별관 소개 상세 또는 안내 레이어를 1회 이상 연 뒤 월드타워 특별관 회차를 고르면 종료합니다. 비교 여부와 선택 이유는 진행자가 확인합니다.",tobe:"특별관 종류 칩 · 정보 시트(또는 소개 상세 · 비교 표)를 1회 이상 사용한 뒤 월드타워 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다."},dn:'특별관 확인 후 회차 선택',end:'특별관 하나를 정하고 이유를 말했으면 [중단]를 누르세요.',lim:240,ok:'선택한 영화관의 특별관 2개 이상의 설명(스크린 · 음향 · 좌석)을 열어 보고, 하나를 선택한 뒤 이유를 말함.',no:'특별관 1개만 확인 · 이유를 말하지 못함(이 경우 P2 이하).'},
- {id:'T4',sum:'평촌과 월드타워 중 토요일 저녁 회차가 많은 곳에서 시간 고르기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작하는 회차를 보려고 합니다. 평촌과 월드타워 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'토요일 20시 이후 회차가 더 많은 영화관의 회차 선택',au:{asis:"예매 시트에서 평촌 · 월드타워 슬롯을 번갈아 눌러 같은 토요일의 두 곳 회차를 모두 본 뒤, 20시 이후 시작 회차가 더 많은 곳(같으면 둘 다)의 20시 이후 시작 회차를 고르면 종료합니다.",tobe:"평촌 · 월드타워를 올리고 슬롯 전환 또는 나란히 보기로 같은 토요일의 두 곳 회차를 모두 본 뒤, 20시 이후 시작 회차가 더 많은 곳(같으면 둘 다)의 20시 이후 시작 회차를 고르면 종료합니다."},dn:'조건에 맞는 회차 선택',end:'영화관 한 곳과 시간 하나를 정했으면 [중단]를 누르세요.',lim:240,ok:'평촌 · 월드타워 두 곳의 토요일 20시 이후 시작 회차를 확인하고, 회차가 더 많은 곳의 조건에 맞는 회차 하나를 선택함. 회차 수 정답은 연구자가 사전에 확인해 둠.',no:'회차가 더 적은 곳 선택 · 20시 이전에 시작하는 회차 선택 · 두 곳 중 한 곳만 확인하고 선택.'},
- {id:'T5',sum:'나란히 앉을 좌석 2석 고르기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'나란히 앉을 좌석 2석 선택',au:{asis:"시작한 영화와 같은 영화, 같은 토요일 20시 이후 회차의 좌석 화면에서 인원 2명에 좌석 2석을 고르면 종료합니다. 같은 회차의 떨어진 좌석이나 다른 회차 · 다른 영화관의 좌석도 인정합니다.",tobe:"시작한 영화와 같은 영화, 같은 토요일 20시 이후 회차의 좌석 화면에서 인원 2명에 좌석 2석을 고르면 종료합니다. 같은 회차의 떨어진 좌석, 다른 영화관 보기 목록의 회차, 예매 시트의 다른 회차도 인정합니다."},dn:'좌석 2석 선택',end:'앉을 좌석 2석을 골랐으면 [중단]를 누르세요.',lim:240,ok:'인원 2명, 영화, 시간대는 유지한 채 앉을 수 있는 좌석 2석을 골라 결제 직전 화면까지 감. 나란히 앉을 수 없으므로 다른 상영관 · 영화관 또는 떨어진 좌석을 고르는 것도 인정.',no:'인원을 1명으로 줄임 · 영화나 시간대를 바꿈 · 좌석을 고르지 못함.'},
- {id:'T6',sum:'특별관 앞·뒤 자리 시야를 비교해 한 자리 고르기',title:'좌석 시야 비교',start:'people',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'화면이 편한 좌석 한 자리 선택',au:{asis:"스페셜관 소개 화면을 열었거나 같은 영화관의 다른 종류 특별관 회차 화면을 연 뒤, 시작한 영화관의 특별관 회차에서 인원 1명에 좌석 1석을 고르면 종료합니다. 앞 · 뒤 좌석을 비교했는지는 진행자가 확인합니다.",tobe:"좌석 시야 화면을 연 뒤, 시작한 영화관의 특별관 회차에서 인원 1명에 좌석 1석을 고르면 종료합니다. 앞 · 뒤 열과 다른 특별관을 모두 봤는지는 진행자가 확인합니다."},dn:'좌석 선택',end:'좌석 한 자리를 골랐으면 [중단]를 누르세요.',lim:180,ok:'앞쪽 · 뒤쪽 좌석, 같은 영화관 다른 특별관 좌석의 시야를 확인하고 한 자리를 선택함.',no:'시야를 확인하지 않고 선택 · 한 곳의 좌석만 보고 선택.'},
- {id:'T7',sum:'같은 조건으로 다른 영화관을 골라 예매하기',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해 보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해 주세요.',goal:'같은 조건으로 다른 영화관을 골라 예매 완료',au:{asis:"시작한 영화관과 다른 영화관에서, 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차의 좌석 화면에서 시작 때와 같은 인원만큼 좌석을 고르고 [결제하기]를 누르면 종료합니다. 예매를 다시 열어 영화관 · 날짜 · 시간을 직접 골라 가는 경로만 있습니다. 가까운 영화관인지는 진행자가 확인합니다.",tobe:"시작한 영화관과 다른 영화관에서, 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차의 좌석 화면에서 시작 때와 같은 인원만큼 좌석을 고르고 [결제하기]를 누르면 종료합니다. 좌석 화면의 [같은 조건으로 다른 영화관 보기]로 가는 경로와 예매를 다시 열어 가는 경로를 모두 인정합니다. 가까운 영화관인지는 진행자가 확인합니다."},dn:'다른 영화관에서 예매 진행',end:'다른 영화관에서 좌석을 골라 결제하기를 눌렀으면 [중단]를 누르세요.',lim:240,ok:"다른 영화관의 같은 영화 · 같은 날짜 · 시작 시각 앞뒤 1시간 이내 회차에서, 시작 때와 같은 인원의 좌석을 고르고 결제하기를 누름.",no:"같은 영화관에서 결제 · 다른 영화 · 다른 날짜 · 시간대를 벗어난 회차 · 인원을 바꿈 · 좌석을 고르지 않고 결제하기."}
+const ALLT=[
+ {id:'T1',sum:'숀 더 쉽 영화를 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 중단.'},
+ {id:'T2',sum:'잠실 근처 영화관 두 곳 이상 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:'선택한 영화관 중 잠실 근처 영화관(월드타워 기준 6km 이내: 월드타워 · 강동 · 건대입구 · 위례 · 도곡)이 한 곳이라도 있으면 종료합니다. 두 곳 이상 확인했는지는 진행자가 확인합니다.',dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'선택한 영화관 중 한 곳이라도 잠실 근처 영화관임.',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 중단.'},
+ {id:'T3',sum:'특별관을 비교해 가장 몰입되는 곳 고르기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'GNB 메뉴의 스페셜관(소개 · 비교)을 1회 이상 연 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'특별관 설명을 확인하고 특별관 회차를 선택한 뒤 이유를 말함.',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T4',sum:'두 영화관을 비교해 알맞은 회차 고르기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
+ {id:'T5',sum:'나란히 앉을 좌석 고르기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 고르는 경우도 같습니다(To-Be는 [같은 조건으로 다른 영화관 보기] 포함).',dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 중단.'},
+ {id:'T6',sum:'앞·뒤·다른 특별관 시야를 비교해 한 자리 고르기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인하면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 중단.'},
+ {id:'T7',sum:'같은 조건으로 다른 영화관 골라 예매하기',title:'같은 조건으로 다른 영화관 찾기',start:'seat2',text:'친구가 다른 가까운 영화관을 선택해보고 싶다고 합니다. 영화, 시간, 날짜 등의 조건을 유지하고 다른 영화관을 선택해 예매를 완료해주세요.',goal:'다른 영화관에서 같은 조건으로 예매',au:{asis:'좌석 화면에서 뒤로 가 다른 영화관에서 같은 영화 또는 비슷한 시간대(±1시간) 회차를 고르고, 좌석 화면에서 예매 버튼(결제하기)을 누르면 종료합니다. 가까운 영화관인지는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 [같은 조건으로 다른 영화관 보기]로 다른 영화관 회차를 고르고 예매 버튼(결제하기)을 누르면 종료합니다.'},dn:'다른 영화관에서 예매 진행',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [중단]을 누르세요.',lim:240,ok:'다른 영화관에서 같은 영화 또는 비슷한 시간대 회차로 예매 버튼을 누름.',no:'같은 영화관에서 예매 · 영화와 시간대 모두 다른 회차 · 예매 버튼 미선택.'},
 ];
+let TASKS=ALLT;
 const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
 const VN={asis:'As-Is',tobe:'To-Be'};
 const KEY='lcu.v1';
@@ -388,7 +389,7 @@ $('#bStart').onclick=()=>{
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 코드 입력 필요';return}
   try{localStorage.setItem('lcu.code',code)}catch(e){}
-  S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};
+  S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);
   phase='idle';L=null;freeStart='home';
   if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
   show('task');panel();bar();loadApp(S.ver,'',()=>{cover();});cover('idle')};
@@ -408,8 +409,9 @@ function loadApp(ver,start,cb){
     else if(++n>160){clearInterval(w);cb&&cb(false)}},50)}
 const BACKQ='.back,[aria-label="뒤로"],[data-go="back"]';
 function attach(cw){const d=cw.document;
-  d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T7'){const el=e.target.closest&&e.target.closest('button,.btn');
-      if(el&&/결제하기/.test(el.textContent||'')){L.c=L.c||{hits:0};if(h7_valid(snap(cw),cw,L.c))L.c.h7ok=1}}}catch(x){}},true);
+  d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
+  try{if(phase==='run'&&L&&T().id==='T7'){const el=e.target.closest&&e.target.closest('button,.btn');
+      if(el&&/결제하기|예매하기/.test(el.textContent||'')){L.c=L.c||{hits:0};if(h7_valid(snap(cw),cw,L.c))L.c.h7ok=1}}}catch(x){}},true);
   d.addEventListener('pointerdown',e=>{if(phase!=='run'||!L)return;L.taps++;if(L.first==null)L.first=Math.round(performance.now()-L.t0);tapLog(e,cw);
     try{if(e.target.closest&&e.target.closest(BACKQ))L.backs++}catch(x){}cnt()},true);
   d.addEventListener('scroll',()=>{if(phase!=='run'||!L)return;const n=performance.now();if(n-L.lastScroll>600){L.scrolls++;cnt()}L.lastScroll=n},true);
@@ -478,24 +480,24 @@ const h4_ok=(o,cw,c,tobe)=>{h4_seen(o,cw,c,tobe);const q=o.ses;
   if(!(mine>0&&mine>=Math.max(a,b)))return false;
   return c.h4seen.has(q.dt+'|평촌(범계역)')&&c.h4seen.has(q.dt+'|월드타워')};
 const h7_min=t=>+t.slice(0,2)*60+ +t.slice(3,5);
-const h7_valid=(o,cw,c)=>{const q=o.ses,q0=c.init;if(!(q&&q0&&o.seat&&c.p0&&o.ppl===c.p0&&o.sel===c.p0))return false;
-  return q.th!==q0.th&&q.title===q0.title&&q.dt===q0.dt&&Math.abs(h7_min(q.start)-h7_min(q0.start))<=60};
+const h7_valid=(o,cw,c)=>{const q=o.ses,q0=c.init;if(!(q&&q0&&o.seat))return false;return q.th!==q0.th&&(q.title===q0.title||Math.abs(h7_min(q.start)-h7_min(q0.start))<=60)};
 function h6_end(o,cw,c){if(!(o.ses&&o.seat&&o.ppl===1&&o.sel===1))return false;if(c.init&&o.ses.th!==c.init.th)return false;const r=rec(cw,o.ses);return !!(r&&r.spl)}
 const h1_n=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 const h1_sp=(cw,tobe)=>{const s=new Set();Object.values(cw.DATA.md||{}).forEach(x=>{if(x.chips&&x.chips.length)s.add(h1_n(x.title))});if(tobe){try{Object.values((cw.DATA.spm||{}).types||{}).forEach(L=>L.forEach(r=>s.add(h1_n(r[0]))))}catch(e){}}return s};
 const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=secs[secs.length-1],e=t&&t.querySelector('.mdt');if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());return h1_n(c.textContent)};
 const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
+const h1_book=(o,cw)=>{const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
+const h4_nm=x=>String(x).replace(/\(.*$/,'').trim();
+const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();if(o.sheet&&!B.panel&&B.tab==='theater'){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)c.h4s.add(h4_nm(x))})}
+  const q=o.ses;return !!q&&c.h4s.size>=2&&c.h4s.has(h4_nm(q.th))};
 const DET={
- T1:{asis:(o,cw)=>h1_det(o,cw,false),tobe:(o,cw)=>h1_det(o,cw,true)},
- T2:(o,cw)=>!!o.ses&&nearJ(cw).has(o.ses.th)&&o.ses.dow==='토'&&isSat(o.ses.dt,cw)&&o.ses.start>='20:00',
+ T1:(o,cw)=>h1_book(o,cw),
+ T2:(o,cw)=>{try{return (o.B.slots||[]).some(x=>x&&NEARJ.has(x))}catch(e){return false}},
  T3:{asis:(o,cw,c)=>{h3_seen(cw,c);return c.v.size>=1&&h3_ses(o,cw)},
    tobe:(o,cw,c)=>{h3_seen(cw,c);if(o.B.spk||cw.document.querySelector('.spinf.on'))c.v.add('k');return c.v.size>=1&&h3_ses(o,cw)}},
- T4:{asis:(o,cw,c)=>h4_ok(o,cw,c,false),tobe:(o,cw,c)=>h4_ok(o,cw,c,true)},
- T5:(()=>{const f=(o,cw,c)=>!!(o.ses&&o.seat&&c.init&&o.ses.title===c.init.title&&o.ses.dt===c.init.dt&&o.ses.start>='20:00'&&o.ppl===2&&o.sel===2);return {asis:f,tobe:f}})(),
- T6:{asis:(o,cw,c)=>{const s=cw.document.querySelectorAll('#stage > section'),t=s[s.length-1],pg=t&&t.dataset.page||'';if(/^sp_\d+$/.test(pg))c.i6=1;
-     if(o.ses&&c.init){const r=rec(cw,o.ses),r0=rec(cw,c.init);if(r&&r.spl&&r0&&r0.spl&&r.spl!==r0.spl&&o.ses.th===c.init.th)c.i6=1}
-     return !!c.i6&&h6_end(o,cw,c)},
-      tobe:(o,cw,c)=>{if(/(^| )vwscr( |$)/.test(o.cls))c.v6=1;return !!c.v6&&h6_end(o,cw,c)}},
+ T4:{asis:(o,cw,c)=>h4n(o,cw,c,false),tobe:(o,cw,c)=>h4n(o,cw,c,true)},
+ T5:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2),
+ T6:{asis:()=>false,tobe:(o,cw,c)=>!!c.v6o},
  T7:(()=>{const f=(o,cw,c)=>{if(o.ppl>0&&!c.p0)c.p0=o.ppl;return !!c.h7ok};return {asis:f,tobe:f}})()
 };
 function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
