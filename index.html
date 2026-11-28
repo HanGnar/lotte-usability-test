@@ -577,7 +577,7 @@ let CONT=false;
 let CARRY={};
 const JQ=v=>JSON.stringify(v);
 const MOVIE_T='숀 더 쉽: 공포의 털보 괴물';
-function bkCode(withDate){const sl=(CARRY.slots||[]).filter(Boolean),L=sl.length?sl.slice(0,3):['월드타워','강동'];
+function bkCode(withDate){const sl=(CARRY.slots||[]).filter(Boolean),L=sl.slice(0,3);for(const d of ['월드타워','강동','건대입구'])if(L.length<2&&!L.includes(d))L.push(d);
   let js="P.openBooking({movie:"+JQ(MOVIE_T)+"});try{P.BK.slots="+JQ([L[0],L[1]||null,L[2]||null])+";P.BK.active=0}catch(e){}";
   if(withDate)js+="try{const A=P.schedOf("+JQ(L[0])+"),ds=Object.keys(A).sort(),dt=ds.find(id=>new Date(id+'T00:00:00').getDay()===6&&id>DATA.today);if(dt){P.BK.date=dt}}catch(e){}";
   return js+"try{P.renderBK&&P.renderBK()}catch(e){}"}
