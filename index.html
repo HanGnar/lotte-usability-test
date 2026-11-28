@@ -353,19 +353,6 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
 
 <section class="view" id="vRes"><div class="rw">
   <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>끝까지 함께해 주셔서 고마워요</h1><p class="lead">참여해 주셔서 감사해요.</p></div>
-  <details class="rs" id="rs"><summary>연구자용 결과</summary>
-  <h2 id="resTitle">결과</h2>
-  <div class="rvb" id="verSw" style="justify-content:flex-start"></div>
-  <p class="mute" id="resSub"></p>
-  <div class="card" id="recCard" hidden><h3>녹화 모음</h3><input type="password" id="rcKey" placeholder="키" autocomplete="off"><button class="btn" id="rcGo" style="margin-top:8px">목록 불러오기</button><p class="mute" id="rcMsg"></p><div id="rcList"></div></div>
-  <label class="btn" style="display:inline-block;cursor:pointer;margin:6px 0">녹화 파일 열기<input type="file" id="rvFile" accept=".json,application/json" hidden></label>
-  <div id="rcards"></div>
-  <div class="tw"><table><thead><tr><th>과업</th><th>결과</th><th>시간</th><th>첫 입력</th><th>누름</th><th>뒤로</th><th>넘김</th><th>다시 시작</th><th>정지</th><th>헛누름</th><th>신규 기능</th><th>쉬움(1~5)</th><th>피드백</th><th>지나간 화면</th><th>연구자 판정</th></tr></thead><tbody id="resBody"></tbody></table></div>
-  <div class="card" id="crit"></div>
-  <div class="card">
-    <div class="row"><button class="btn bad" id="bClr">기록 지우기</button><span class="mute" id="copyMsg"></span></div>
-  </div>
-</details>
 </div></section>
 
 <div class="bar" id="bar">
@@ -426,7 +413,7 @@ const fmt=ms=>ms==null?'—':(ms/1000).toFixed(1)+'초';
 
 /* ───── 화면 전환 ───── */
 function show(v){S.view=v;['Start','Task','Res'].forEach(n=>$('#v'+n).classList.toggle('on','v'+n==='v'+({start:'Start',task:'Task',res:'Res'})[v]));
-  const inApp=v!=='start';$('#who').hidden=!inApp;$('#bHome').hidden=!inApp;$('#bRes').hidden=!(inApp&&S.mode==='eval');
+  const inApp=v!=='start';$('#who').hidden=!inApp;$('#bHome').hidden=!inApp;$('#bRes').hidden=true;
   $('#who').textContent=(S.mode==='free'?'자유 체험':'참가자 '+S.code);
   document.body.classList.remove('t-start','t-task','t-res');document.body.classList.add('t-'+v);if(v==='task')sheet(true);else sheet(false);
   syncSw();bar();window.scrollTo(0,0);setTimeout(fit,0);setTimeout(fit,250)}
@@ -715,7 +702,7 @@ function panel(){const p=$('#panel');
   setGoal(t.id+' · '+SUMOF(t));$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   {const k=$('#pKeep');if(k)k.onclick=()=>sheet(false)}const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
-function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'</div>');
+function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>':'')+'</div>');
   const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();}
 function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task'&&(LAB||(phase==='run'&&!MOB()));b.classList.toggle('on',ev);document.body.style.paddingBottom='';
   if(!(S.mode==='eval'&&S.view==='task'))return;const run=phase==='run';
@@ -742,7 +729,8 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 function redo(id){const n=TASKS.findIndex(t=>t.id===id);if(n<0)return;S.i=n;phase='idle';L=null;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 /* ───── 결과 ───── */
 const VERD=['','성공','헤맴','실패'];
-function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
+function results(){$('#thanks').hidden=false}
+function resultsOld(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks').hidden=!all;$('#rs').open=!all;
   $('#resTitle').textContent='결과 · 참가자 '+S.code+' · '+VN[S.ver];{const vs=$('#verSw');if(vs){vs.innerHTML=['asis','tobe'].map(v=>'<button class="btn'+(S.ver===v?' go':'')+'" data-vs2="'+v+'">'+VN[v]+'</button>').join('');vs.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ver=b.dataset.vs2;TASKS=ALLT.filter(t=>t.skip!==S.ver);results()})}}
   {const u=DB.sus&&DB.sus[rk()];$('#resSub').textContent='기록은 이 기기에 저장됩니다.'+(u?' SUS '+u.score+'점 · 선호 '+(u.pref||'미응답'):'')}
   $('#resBody').innerHTML=TASKS.map(t=>{const x=r[t.id];
@@ -783,7 +771,7 @@ function replayBox(id){const x=RUNS()[id];if(!x||!x.log)return;const pts=x.log.f
     const d=document.createElement('i');d.className='now';d.style.left=(l.x/Math.max(W,l.x)*260)+'px';d.style.top=(l.y/H*563)+'px';box.appendChild(d);
     $('#rpInfo').textContent=(l.t/1000).toFixed(1)+'초 · '+l.tg+' · '+l.scr;
     const nx=pts[k];setTimeout(step,nx?Math.min(1400,Math.max(350,(nx.t-l.t)/2)):0)};step()}
-let clr=0;$('#bClr').onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{clr=0;b.textContent='기록 지우기'},3000);return}
+let clr=0;($('#bClr')||{}).onclick=()=>{const b=$('#bClr');if(!clr){clr=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{clr=0;b.textContent='기록 지우기'},3000);return}
   clr=0;delete DB.runs[rk()];save();b.textContent='기록 지우기';results()};
 
 /* ───── 관리자 설정창: 'who' 글자를 5번 누르면 열림 · 과업 자유 이동 ───── */
