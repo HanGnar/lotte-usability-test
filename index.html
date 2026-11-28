@@ -1,9 +1,3 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>롯데시네마 사용성 평가</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -257,8 +251,7 @@ body:not(.lab) #verPick{display:none}
 #gr{width:100%;min-height:80px}
 
 </style>
-</head>
-<body>
+
 <header class="top" id="top"><i class="pfill" id="pfill"></i>
   <div class="brand">롯데시네마 사용성 평가</div>
   <span class="who" id="who" hidden></span>
@@ -271,14 +264,14 @@ body:not(.lab) #verPick{display:none}
 <section class="view on" id="vStart"><div class="wrap">
   <p class="eyebrow">사용성 평가</p>
   <h1>롯데시네마 앱<br>사용성 평가</h1>
-  <p class="lead">과업을 차례로 수행합니다.</p>
+  <p class="lead">몇 가지 과제를 차례로 해 볼 거예요. 정답은 없으니 편하게 써 보세요.</p>
   <div class="card">
     <h3>시나리오</h3>
-    <p class="scn">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</p>
+    <p class="scn">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</p>
   </div>
   <div class="card">
-    <label class="l" for="code">참가자 코드</label>
-    <input type="text" id="code" placeholder="예: P1" maxlength="12" autocomplete="off" autocapitalize="characters">
+    <label class="l" for="code">참가자 이름</label>
+    <input type="text" id="code" placeholder="이름을 적어 주세요" maxlength="12" autocomplete="off">
     <div class="ver" id="verPick">
       <label data-m="asis"><input type="radio" name="vm"><b>As-Is</b></label>
       <label data-m="tobe"><input type="radio" name="vm"><b>To-Be</b></label>
@@ -286,13 +279,13 @@ body:not(.lab) #verPick{display:none}
     </div>
     <div class="rec" id="recBox">
       <p class="rec-t">기록 안내</p>
-      <ul class="rec-l"><li>수행 시간, 지나간 화면, 누른 횟수와 시각을 기록합니다.</li><li>평가 대상은 앱이며, 참가자가 아닙니다.</li><li>참가자 코드로만 저장하며 연구 목적으로만 사용합니다.</li></ul>
-      <label class="chk"><input type="checkbox" id="recOn"><span>화면 녹화에 동의합니다 (선택)</span></label>
-      <p class="mute rec-n">화면 녹화는 앱 화면의 변화와 누른 위치를 영상처럼 저장합니다. 동의하지 않아도 평가는 그대로 진행되며, 나머지 항목은 모두 기록됩니다.</p>
+      <ul class="rec-l"><li>걸린 시간, 지나간 화면, 누른 횟수를 기록해요.</li><li>평가하는 것은 앱이지, 참가자가 아니에요.</li><li>이름은 기록을 확인할 때만 쓰고, 연구에만 써요.</li></ul>
+      <label class="chk"><input type="checkbox" id="recOn"><span>화면 녹화에 동의해요 (선택)</span></label>
+      <p class="mute rec-n">화면 녹화는 앱 화면의 변화와 누른 위치를 영상처럼 저장합니다. 동의하지 않아도 그대로 진행할 수 있어요.</p>
     </div>
-    <button class="btn go big" id="bStart" disabled>시작</button>
+    <button class="btn go big" id="bStart" disabled>시작할게요</button>
   </div>
-  <p class="foot">세로 화면 사용 · 평가 중 새로고침 금지</p>
+  <p class="foot">휴대폰을 세로로 들고, 도중에 새로고침은 하지 말아 주세요.</p>
 </div></section>
 
 <section class="view" id="vTask"><div class="task">
@@ -307,7 +300,7 @@ body:not(.lab) #verPick{display:none}
 </div></section>
 
 <section class="view" id="vRes"><div class="rw">
-  <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>평가가 종료되었습니다</h1><p class="lead">참여에 감사드립니다.</p></div>
+  <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>끝까지 함께해 주셔서 고마워요</h1><p class="lead">참여해 주셔서 감사해요.</p></div>
   <details class="rs" id="rs"><summary>연구자용 결과</summary>
   <h2 id="resTitle">결과</h2>
   <div class="rvb" id="verSw" style="justify-content:flex-start"></div>
@@ -331,9 +324,9 @@ body:not(.lab) #verPick{display:none}
   <span class="sp"></span>
   <span class="timer" id="timer">0.0초</span>
   <span class="cnt" id="cnt"></span>
-  <button class="btn go" id="bGo">시작</button>
+  <button class="btn go" id="bGo">시작할게요</button>
   <button class="btn" id="bRe">초기화</button>
-  <button class="btn bad" id="bGive">포기</button>
+  <button class="btn bad" id="bGive">멈출게요</button>
 </div>
 
 <div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
@@ -359,12 +352,13 @@ const ST={
  noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}",
  people:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}"
 };
+const SUMOF=t=>typeof t.sum==='object'?(t.sum[S.ver]||t.sum.tobe):t.sum;
 const ALLT=[
  {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
  {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 포기.'},
- {id:'T3',sum:'선택한 영화관들의 특별관별 정보 비교해보기',title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T3',sum:{asis:'선택한 영화관들의 특별관별 정보 비교해보기',tobe:'선택한 영화관들의 특별관별 정보를 비교한 뒤 회차 선택하기'},title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
  {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:300,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
- {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
+ {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
  {id:'T6',sum:'화면을 가장 편하게 볼 수 있는 자리를 확인 후 선택하기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리, 그리고 같은 영화관의 다른 특별관 자리 중에서 어느 쪽이 화면을 더 편하게 볼 수 있을지 확인하고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고른 뒤 [좌석 시야 보기]를 열고, 앞 열 · 뒤 열 · 다른 좌석 · 다른 특별관의 시야를 1회 이상 확인한 다음, 좌석이 선택된 상태에서 결제하기를 누르면 종료합니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:240,ok:'좌석 시야 비교 기능으로 다른 좌석의 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
 ];
 let TASKS=ALLT;
@@ -404,7 +398,7 @@ chk();
 $('#bStart').onclick=()=>{
   const code=$('#code').value.trim().slice(0,12);
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
-  if(mode!=='free'&&!code){$('#startErr').textContent='참가자 코드 입력 필요';return}
+  if(mode!=='free'&&!code){$('#startErr').textContent='참가자 이름을 적어 주세요';return}
   try{localStorage.setItem('lcu.code',code)}catch(e){}
   S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};
   phase='idle';L=null;freeStart='home';
@@ -430,7 +424,7 @@ function attach(cw){const d=cw.document;
   try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
   try{if(phase==='run'&&L){const id=T().id,el=e.target.closest&&e.target.closest('button,.btn');
     if(el&&/결제하기|예매하기/.test(el.textContent||'')){const o=snap(cw);L.c=L.c||{hits:0};
-      if(id==='T5'&&S.ver==='asis'&&o.seat&&o.ppl===2&&o.sel===2)L.c.h5ok=1;
+      if(id==='T5'&&S.ver==='asis'&&o.seat&&o.ppl===2&&o.sel===2&&adj2(o))L.c.h5ok=1;
       if(id==='T6'&&L.c.v6o&&o.seat&&o.sel>=1)L.c.h6ok=1}}}catch(x){}},true);
   d.addEventListener('pointerdown',e=>{if(phase!=='run'||!L)return;L.taps++;if(L.first==null)L.first=Math.round(performance.now()-L.t0);tapLog(e,cw);
     try{if(e.target.closest&&e.target.closest(BACKQ))L.backs++}catch(x){}cnt()},true);
@@ -507,7 +501,7 @@ function inApp(){try{const cw=$('#app').contentWindow;return !!(cw.location.path
 /* ───── 덮개(시작 전 · 불러오는 중 · 앱 밖) ───── */
 function cover(kind){const c=$('#cover');c.className='cover'+(kind?' on':'');c.innerHTML='';
   const add=(t,btn,fn)=>{c.insertAdjacentHTML('beforeend','<p>'+t+'</p>');if(btn){const b=document.createElement('button');b.className='btn go';b.textContent=btn;b.onclick=fn;c.appendChild(b)}};
-  if(kind==='idle')S.mode==='eval'?add('시작을 누르면 과업이 시작됩니다.','시작',startRun):add('앱을 직접 조작합니다.');
+  if(kind==='idle')S.mode==='eval'?add('준비되면 시작을 눌러 주세요.','시작할게요',startRun):add('앱을 직접 조작합니다.');
   if(kind==='idle'&&S.mode==='free'){c.className='cover'}
   if(kind==='load'){c.insertAdjacentHTML('beforeend','<i class="spin"></i>');add('불러오는 중')}
   if(kind==='lost')add('앱 밖으로 이동했습니다.','초기화',restart)}
@@ -519,10 +513,11 @@ function snap(cw){const d=cw.document,B=cw.P.BK,secs=d.querySelectorAll('#stage 
   if(top){const t0=o.txt.match(/(\d\d:\d\d)~(\d\d:\d\d)/),on=top.querySelector('.sess button.on'),tm=(on&&on.innerText.replace(/\s+/g,'').match(/(\d\d:\d\d)~(\d\d:\d\d)/))||t0,dm=o.txt.match(/(\d{4})\.(\d\d)\.(\d\d)\(([월화수목금토일])\)·(\S+)/);
     if(tm&&dm&&/dark/.test(o.cls)){const i=o.txt.indexOf(t0[0]);
       const hm=o.txt.match(/·\S+ (\d+)관/);o.ses={hall:hm?hm[1]:'',start:tm[1],end:tm[2],dt:dm[1]+'-'+dm[2]+'-'+dm[3],dow:dm[4],th:dm[5],title:o.txt.slice(0,i).trim().replace(/\([^)]*\)$/,'')};
-      o.seat=!!top.querySelector('span.st');o.sel=top.querySelectorAll('span.st.sel').length;
+      o.seat=!!top.querySelector('span.st');o.sel=top.querySelectorAll('span.st.sel').length;o.sels=[...top.querySelectorAll('span.st.sel')].map(x=>x.dataset.seat||'');
       const pm=o.txt.match(/인원 (.+?) 인원변경/);o.ppl=pm?[...pm[1].matchAll(/\d+/g)].reduce((a,m)=>a+ +m[0],0):0}}
   return o}
 const rec=(cw,q)=>{try{const L=((cw.P.schedOf(q.th)||{})[q.dt]||[]).filter(x=>x.m===q.title&&x.s===q.start);return (q.hall&&L.find(x=>String(x.h)===q.hall))||L[0]||null}catch(e){return null}};
+const adj2=o=>{const a=(o.sels||[]).map(x=>String(x).match(/^([A-Za-z]+)(\d+)$/));return a.length===2&&a[0]&&a[1]&&a[0][1]===a[1][1]&&Math.abs(+a[0][2]-+a[1][2])===1};
 const isSat=(dt,cw)=>!!dt&&new Date(dt+'T00:00:00').getDay()===6&&dt>=cw.DATA.today;
 const NEARJ=new Set(['월드타워','강동','건대입구','위례','도곡']);  // 월드타워 기준 6km 이내(To-Be 앱 데이터의 위도 · 경도)
 const nearJ=()=>NEARJ;
@@ -560,7 +555,7 @@ const DET={
  T3:{asis:(o,cw,c)=>{try{const t=[...cw.document.querySelectorAll('#stage > section')].pop();if((t&&/^sp_\d+$/.test(t.dataset.page||''))||cw.document.querySelector('.modal.splm'))return true}catch(e){}return false},
    tobe:(o,cw,c)=>{h3_seen(cw,c);if(o.B.spk||cw.document.querySelector('.spinf.on'))c.v.add('k');return c.v.size>=1&&h3_ses(o,cw)}},
  T4:{asis:(o,cw,c)=>h4n(o,cw,c,false),tobe:(o,cw,c)=>h4n(o,cw,c,true)},
- T5:{asis:(o,cw,c)=>!!c.h5ok,tobe:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2)},
+ T5:{asis:(o,cw,c)=>!!c.h5ok,tobe:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2&&adj2(o))},
  T6:{asis:()=>false,tobe:(o,cw,c)=>!!c.h6ok},
  T7:(()=>{const f=(o,cw,c)=>{if(o.ppl>0&&!c.p0)c.p0=o.ppl;return !!c.h7ok};return {asis:f,tobe:f}})()
 };
@@ -596,16 +591,16 @@ function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(per
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
   pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();status==='giveup'?commitRun({seq:null,comment:'',reason:GIVER}):(auto?noticeBox():rateBox())}
 function noticeBox(){const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>과업 종료</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">확인</button></div></div>';
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>이 과제는 여기까지예요</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
 let ntTimer=0;
 function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRun,t=T();
   $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'포기')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
-  '<label class="l">이 과업은 얼마나 쉬웠나요? (필수)</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
+  '<label class="l">이 과제가 얼마나 쉬웠는지 골라 주세요</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
   '<div class="seqlab"><span>1 매우 어려움</span><span>5 매우 쉬움</span></div>'+
-  '<label class="l" for="cm">이 과업의 피드백 (선택)</label><textarea id="cm" placeholder="불편했던 점, 헷갈린 점, 좋았던 점"></textarea>'+
-  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'저장 후 다음':'저장 후 마치기')+'</button></div>';
+  '<label class="l" for="cm">불편했거나 좋았던 점이 있다면 알려 주세요 (선택)</label><textarea id="cm" placeholder="헷갈린 점, 불편했던 점, 좋았던 점"></textarea>'+
+  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'다음 과제로':'마칠게요')+'</button></div>';
   $('#ov').classList.add('on');
   document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#rOk').onclick=()=>{if(!seqPick)return;commitRun({seq:seqPick,comment:$('#cm').value.trim().slice(0,300)})}}
@@ -617,11 +612,11 @@ function commitRun(extra){const t=T();
 function endVer(){afterSus()}
 function afterSus(){if(FLOW&&S.ver==='asis')return transBox();results();show('res')}
 function transBox(){
-  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>첫 번째 앱 평가가 끝났습니다</h2><p>이어서 개선된 앱으로 같은 과업을 수행합니다.<br>준비가 되면 아래 버튼을 눌러 주세요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="trGo">이어서 시작</button></div></div>';
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>첫 번째 앱은 여기까지예요</h2><p>이어서 개선된 앱으로 같은 과제를 해 볼게요.<br>준비되면 아래 버튼을 눌러 주세요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="trGo">다음으로 넘어갈게요</button></div></div>';
   $('#ov').classList.add('on');
   $('#trGo').onclick=()=>{$('#ov').classList.remove('on');S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};CONT=false;phase='idle';L=null;S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp('tobe','',()=>{})}}
 function giveBox(){
-  $('#ovBox').innerHTML='<h2>이 과업을 포기하시나요?</h2><p class="mute">포기한 이유를 한 번만 적어 주세요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐습니다"></textarea><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="gNo">계속하기</button><button class="btn bad" id="gYes">포기하고 다음</button></div>';
+  $('#ovBox').innerHTML='<h2>여기까지 하실래요?</h2><p class="mute">어디가 어려웠는지 한 번만 적어 주시면 큰 도움이 돼요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="gNo">계속 해볼게요</button><button class="btn bad" id="gYes">멈추고 다음으로</button></div>';
   $('#ov').classList.add('on');
   $('#gNo').onclick=()=>$('#ov').classList.remove('on');
   $('#gYes').onclick=()=>{GIVER=$('#gr').value.trim().slice(0,100);$('#ov').classList.remove('on');finish('giveup')}}
@@ -641,16 +636,16 @@ function panel(){const p=$('#panel');
   const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
   p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
-   '<div class="sum">'+esc(t.sum)+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</div>'+
-   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
-  $('#goal').textContent=t.id+' · '+t.sum;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
+   '<div class="sum">'+esc(SUMOF(t))+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button><button class="btn bad" id="pGive">멈출게요</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}{const g=$('#pGive');if(g)g.onclick=()=>{if(phase==='run')giveBox()}}
+  $('#goal').textContent=t.id+' · '+SUMOF(t);$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'<button class="btn pri" id="pClose" style="margin-left:auto">접기</button></div>');
   const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();$('#pClose').onclick=()=>sheet(false)}
 function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
   if(!ev)return;const run=phase==='run';
-  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run;$('#timer').hidden=!run;$('#cnt').hidden=!run;
+  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=true;$('#timer').hidden=!run;$('#cnt').hidden=!run;
   $('#bPrev').hidden=run;$('#bNext').hidden=run;$('#bPrev').disabled=run||phase==='rate'||S.i===0;$('#bNext').disabled=run||phase==='rate'||S.i===TASKS.length-1;
   if(!run){$('#timer').textContent='0.0초';$('#mtimer').textContent='';$('#timer').classList.remove('over');$('#mtimer').classList.remove('over')}cnt()}
 function cnt(){if(L)$('#cnt').textContent='누름 '+L.taps+' · 뒤로 '+L.backs}
@@ -734,5 +729,3 @@ window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
 })();
 
 </script>
-</body>
-</html>

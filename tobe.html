@@ -2252,6 +2252,7 @@ function sqParse(q){const P={g:[],txt:[],place:[],it:[]};
     if(D.movieOrder.some(t=>D.movies[t]&&mvMatch(t,n))||D.events.some(e=>ntx(e.t).includes(n)))return P.txt.push(n);
     if((theaterSearch(raw)||[]).length)return P.place.push(raw);
     P.txt.push(n)};
+  {const W=ntx(q);if(W.length>=2&&KWG.some(G=>G.some(a=>ntx(a)===W))){take(W,String(q));return P}}
   String(q).trim().split(/\s+/).forEach(w=>take(ntx(w),w));return P}
 function sqData(q){const P=sqParse(q),gt=P.g.flat(),terms=[...gt,...P.txt],K=P.it.find(x=>x.k),TY=P.it.find(x=>x.type),all=D.movieOrder.filter(t=>D.movies[t]);
   let mv=gt.length?all.filter(t=>gt.some(a=>hit(a,t))):P.txt.length?all.filter(t=>P.txt.some(a=>hit(a,t))):TY?all.filter(t=>typeOf(t)===TY.type):[];
