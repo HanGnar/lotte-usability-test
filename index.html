@@ -289,6 +289,18 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
  body.fixv.t-task .pfill{height:6px;bottom:0;border-radius:0 3px 3px 0;background:var(--accent)}
 }
 
+.prow{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
+.prow #pKeep{flex:1 1 0;min-width:0;width:auto;white-space:nowrap;padding-left:8px;padding-right:8px}
+.prow #pRe{flex:none;white-space:nowrap}
+
+#ov.tr{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+#ov.tr .box{box-shadow:none;background:transparent;max-width:420px}
+.nt.tr{text-align:center}
+.nt.tr .kick{font-size:13px;color:var(--mute);margin:6px 0 2px;font-weight:600}
+.nt.tr .trl{text-align:left;background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0 0}
+.nt.tr .trl b{font-size:14px}
+.nt.tr .trl ul{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--ink2)}
+
 </style>
 </head>
 <body>
@@ -319,7 +331,7 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
     </div>
     <div class="rec" id="recBox">
       <p class="rec-t">기록 안내</p>
-      <ul class="rec-l"><li>걸린 시간, 지나간 화면, 누른 횟수를 기록해요.</li><li>평가하는 것은 앱이지, 참가자가 아니에요.</li><li>이름은 기록을 확인할 때만 쓰고, 연구에만 써요.</li></ul>
+      <ul class="rec-l"><li>걸린 시간, 지나간 화면, 누른 횟수를 기록해요.</li><li>평가하는 것은 앱이지, 참가자가 아니에요.</li><li>이름은 기록을 확인할 때만 쓰고, 연구에만 써요.</li><li>과업 결과(시간, 누른 횟수, 지나간 화면)는 연구자에게 전송돼요.</li></ul>
       <label class="chk"><input type="checkbox" id="recOn"><span>화면 녹화에 동의해요 (선택)</span></label>
       <p class="mute rec-n">화면 녹화는 앱 화면의 변화와 누른 위치를 영상처럼 저장합니다. 동의하지 않아도 그대로 진행할 수 있어요.</p>
     </div>
@@ -496,6 +508,8 @@ function replayEv(ev,id,bad){
 /* 녹화 전송: 주소(REC_ENDPOINT)가 비어 있으면 아무것도 보내지 않음. 주소는 연구자가 정해 이 상수에 넣음 */
 const REC_ENDPOINT='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const rkey=()=>{try{return localStorage.getItem('lcu.rk')||''}catch(e){return ''}};
+function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const q=Object.assign({},r);delete q._rr;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
+  fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'result',name:S.code,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q})}).catch(()=>{})}catch(e){}}
 function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev})}).catch(()=>{})}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
   try{localStorage.setItem('lcu.rk',k)}catch(e){}
@@ -648,14 +662,14 @@ function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRu
 let GIVER='';
 function commitRun(extra){const t=T();
   const r=Object.assign({},pendingRun,extra,{verdict:''});
-  const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
+  const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();sendResult(t,S.ver,r);pendingRun=null;$('#ov').classList.remove('on');phase='idle';
   if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else endVer()}
 function endVer(){afterSus()}
 function afterSus(){if(FLOW&&S.ver==='asis')return transBox();results();show('res')}
 function transBox(){
-  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>첫 번째 앱은 여기까지예요</h2><p>이어서 개선된 앱으로 같은 과제를 해 볼게요.<br>준비되면 아래 버튼을 눌러 주세요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="trGo">다음으로 넘어갈게요</button></div></div>';
-  $('#ov').classList.add('on');
-  $('#trGo').onclick=()=>{$('#ov').classList.remove('on');S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};CONT=false;phase='idle';L=null;S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp('tobe','',()=>{})}}
+  $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>개선된 앱으로 같은 과제를 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">개선된 앱 시작할게요</button></div></div>';
+  $('#ov').classList.add('on','tr');
+  $('#trGo').onclick=()=>{$('#ov').classList.remove('on','tr');S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};CONT=false;phase='idle';L=null;S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp('tobe','',()=>{})}}
 function giveBox(){
   $('#ovBox').innerHTML='<h2>여기까지 하실래요?</h2><p class="mute">어디가 어려웠는지 한 번만 적어 주시면 큰 도움이 돼요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="gNo">계속 해볼게요</button><button class="btn bad" id="gYes">멈추고 다음으로</button></div>';
   $('#ov').classList.add('on');
@@ -680,7 +694,7 @@ function panel(){const p=$('#panel');
   p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
    '<div class="sum">'+esc(SUMOF(t))+'</div><div class="tx">'+esc(S.code||'OOO')+'님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
-   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:12px"><button class="btn pri big" id="pKeep">계속할게요</button><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row prow" style="margin-top:12px"><button class="btn pri big" id="pKeep">계속할게요</button><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
   setGoal(t.id+' · '+SUMOF(t));$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   {const k=$('#pKeep');if(k)k.onclick=()=>sheet(false)}const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
@@ -721,7 +735,7 @@ function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks')
     if(!x)return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span></h3><span class="mute">아직 수행하지 않았습니다.</span> <button class="btn redo" data-r="'+t.id+'">수행</button></div>';
     return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'포기'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+(x.seq==null?'—':x.seq+' / 5')+'</dd>'+(x.reason?'<dt>포기 사유</dt><dd>'+esc(x.reason)+'</dd>':'')+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>replayVid(b.dataset.rv));document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>saveVid(b.dataset.rs));
-  document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
+  document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();{const tt=ALLT.find(x=>x.id===s.dataset.t);if(tt)sendResult(tt,S.ver,RUNS()[s.dataset.t])}$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
   $('#csv').value=csv();$('#copyMsg').textContent='';{const fi=$('#rvFile');if(fi)fi.onchange=()=>{openRecFile(fi.files[0]);fi.value=''}}
   $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [포기], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
    '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [포기], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
