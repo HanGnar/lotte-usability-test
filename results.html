@@ -137,7 +137,6 @@ details.p[open]>summary{border-bottom:1px solid var(--line)}
     <input type="password" id="key" placeholder="연구자 키" autocomplete="off" aria-label="연구자 키">
     <button class="btn pri" id="go">불러오기</button>
     <button class="btn" id="re" disabled>새로고침</button>
-    <button class="btn" id="csv" disabled>CSV 복사</button>
   </div>
   <p class="msg" id="msg" aria-live="polite">과업을 마칠 때마다 결과가 서버에 쌓여요. 키를 넣고 불러와 주세요.</p>
 </div>
@@ -195,7 +194,6 @@ async function load(){
     LS.set('lcu.rk',KEY);RES=a.items||[];REC=(b&&b.ok&&b.items)||[];render();
     const now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
     say('결과 '+RES.length+'건, 녹화 '+REC.length+'건을 불러왔어요.');$('#when').textContent=now+' 기준';
-    $('#csv').disabled=false;
   }catch(e){say('불러오지 못했어요. 인터넷 연결을 확인해주세요.',true)}
   finally{$('#go').disabled=false;$('#re').disabled=!RES.length}
 }
@@ -278,12 +276,6 @@ $('#rvX').onclick=closeRv;$('#ov').addEventListener('click',e=>{if(e.target.id==
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeRv()});
 $('#rvP').onclick=()=>{if(!RP)return;const on=$('#rvP').textContent==='일시정지';try{on?RP.pause():RP.play(RP.getCurrentTime())}catch(e){}$('#rvP').textContent=on?'다시 재생':'일시정지'};
 $('#rv2').onclick=()=>{if(!RP)return;SPD=SPD===1?2:1;try{RP.setConfig({speed:SPD})}catch(e){}$('#rv2').textContent=SPD===1?'2배속':'1배속'};
-
-$('#csv').onclick=async()=>{const L=latest();const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
-  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','상태','시간(초)','첫입력(초)','누름','뒤로','넘김','다시시작','멈춤(5초+)','헛누름','신규기능','포기 사유','쉬움(1-5)','의견','녹화동의','지나간 화면','기기','일시'];
-  const rows=L.sort((a,b)=>(a.name||'').localeCompare(b.name||'')||String(a.ver).localeCompare(String(b.ver))||tOrd(a.task)-tOrd(b.task)).map(x=>{const r=x.r||{};return [x.name,VN[x.ver]||x.ver,x.task,x.title,OL[outcome(r)],r.sugg,r.verdict,r.status,r.ms!=null?(r.ms/1000).toFixed(1):'',r.first!=null?(r.first/1000).toFixed(1):'',r.taps,r.backs,r.scrolls,r.restarts,r.stalls,r.miss,(r.feat||[]).join('/'),r.reason,r.seq,r.comment,r.rec?'동의':'',(r.path||[]).join(' > '),r.dev,r.at||new Date(x.t).toISOString()].map(q).join(',')});
-  const txt=[H.map(q).join(',')].concat(rows).join('\n');
-  try{await navigator.clipboard.writeText(txt);say('CSV '+rows.length+'줄을 복사했어요. 엑셀이나 구글 시트에 붙여 넣어주세요.')}catch(e){say('복사하지 못했어요. 브라우저가 클립보드를 막았어요.',true)}};
 
 if($('#key').value)load();
 })();
