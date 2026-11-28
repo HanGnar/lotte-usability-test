@@ -306,6 +306,7 @@ th{font-weight:500}
   <details class="rs" id="rs"><summary>연구자용 결과</summary>
   <h2 id="resTitle">결과</h2>
   <p class="mute" id="resSub"></p>
+  <label class="btn" style="display:inline-block;cursor:pointer;margin:6px 0">녹화 파일 열기<input type="file" id="rvFile" accept=".json,application/json" hidden></label>
   <div id="rcards"></div>
   <div class="tw"><table><thead><tr><th>과업</th><th>결과</th><th>시간</th><th>첫 입력</th><th>누름</th><th>뒤로</th><th>넘김</th><th>다시 시작</th><th>정지</th><th>헛누름</th><th>신규 기능</th><th>쉬움(1~5)</th><th>피드백</th><th>지나간 화면</th><th>연구자 판정</th></tr></thead><tbody id="resBody"></tbody></table></div>
   <div class="card" id="crit"></div>
@@ -430,14 +431,15 @@ function attach(cw){const d=cw.document;
 
 
 /* ───── 화면 녹화(rrweb): 동의한 경우만. 앱 화면 변화와 누른 위치를 저장하고 결과 화면에서 영상처럼 재생 ───── */
-const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('lcu.rr',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('lcu.rr');r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{const d=r.result;if(d.objectStoreNames.contains('v'))return res(d);const v=d.version+1;d.close();const r2=indexedDB.open('lcu.rr',v);r2.onupgradeneeded=()=>r2.result.createObjectStore('v');r2.onsuccess=()=>res(r2.result);r2.onerror=()=>rej(r2.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idbPut=(k,v)=>idb().then(d=>new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})).catch(()=>false);
 const idbGet=k=>idb().then(d=>new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})).catch(()=>null);
 function rrStart(cw){if(!S.rec)return;try{const d=cw.document,sc=d.createElement('script');sc.src='rrweb.min.js';
   sc.onload=()=>{try{if(!cw.rrweb)return;cw.rrweb.record({emit:ev=>{if(phase==='run'&&L){(L.rr=L.rr||[]).push(ev)}},maskAllInputs:true,sampling:{mousemove:false,scroll:150,input:'last'}})}catch(e){}};
   d.head.appendChild(sc)}catch(e){}}
 function rrSnap(){try{const cw=$('#app').contentWindow;if(S.rec&&cw.rrweb&&cw.rrweb.record&&cw.rrweb.record.takeFullSnapshot)cw.rrweb.record.takeFullSnapshot(true)}catch(e){}}
-async function replayVid(id){const ev=await idbGet(rk()+'|'+id);
+async function replayVid(id){replayEv(await idbGet(rk()+'|'+id),id)}
+function replayEv(ev,id){
   if(!ev||ev.length<2){$('#ovBox').innerHTML='<h2>'+esc(id)+' 화면 재생</h2><p class="mute">저장된 녹화가 없습니다.</p><div class="row" style="justify-content:center"><button class="btn" id="rvX">닫기</button></div>';$('#ov').classList.add('on');$('#rvX').onclick=()=>$('#ov').classList.remove('on');return}
   $('#ovBox').innerHTML='<h2>'+esc(id)+' 화면 재생</h2><div class="rv" id="rv"></div><p class="mute" id="rvT" style="text-align:center"></p><div class="rvb"><button class="btn" id="rvP">일시정지</button><button class="btn" id="rv1">1배속</button><button class="btn" id="rv2">2배속</button><button class="btn" id="rvX">닫기</button></div>';
   $('#ov').classList.add('on');let rp=null,tm=0;
@@ -449,6 +451,8 @@ async function replayVid(id){const ev=await idbGet(rk()+'|'+id);
     $('#rv1').onclick=()=>rp.setConfig({speed:1});$('#rv2').onclick=()=>rp.setConfig({speed:2});
     const tot=rp.getMetaData().totalTime;tm=setInterval(()=>{try{$('#rvT').textContent=(rp.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},300)
   }catch(e){$('#rvT').textContent='재생 오류: '+e.message}}
+function openRecFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const ev=JSON.parse(r.result);if(!Array.isArray(ev))throw 0;replayEv(ev,f.name.replace(/\.json$/i,''))}catch(e){alert_('녹화 파일을 읽을 수 없습니다.')}};r.readAsText(f)}
+const alert_=m=>{const x=$('#copyMsg');if(x)x.textContent=m};
 async function saveVid(id){const ev=await idbGet(rk()+'|'+id);if(!ev)return;const u=URL.createObjectURL(new Blob([JSON.stringify(ev)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='rec_'+S.code+'_'+S.ver+'_'+id+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 
 /* ───── 클릭 기록 · 정지 · 헛누름 · 신규 기능 ───── */
@@ -637,7 +641,7 @@ function results(){const r=RUNS();const all=TASKS.every(t=>r[t.id]);$('#thanks')
     return '<div class="rc"><h3><span>'+t.id+' '+esc(t.title)+'</span><span class="tag '+(x.status==='done'?'ok':'bad')+'">'+(x.auto?'자동 종료':(x.status==='done'?'완료':'중단'))+'</span></h3><dl><dt>시간</dt><dd>'+fmt(x.ms)+(x.over?' · 제한 초과':'')+' (첫 입력 '+fmt(x.first)+')</dd><dt>누름</dt><dd>'+x.taps+' · 뒤로 '+x.backs+' · 넘김 '+x.scrolls+' · 다시 시작 '+x.restarts+'</dd><dt>막힘</dt><dd>정지 '+(x.stalls||0)+' · 헛누름 '+(x.miss||0)+(S.ver==='tobe'?' · 신규 기능 '+esc((x.feat||[]).join(', ')||'없음'):'')+'</dd><dt>쉬움</dt><dd>'+x.seq+' / 5</dd>'+(x.comment?'<dt>피드백</dt><dd>'+esc(x.comment)+'</dd>':'')+'<dt>화면</dt><dd>'+esc(x.path.join(' → '))+'</dd></dl>'+(x.sugg?'<div class="mute" style="margin-bottom:6px">자동 제안 '+x.sugg+'</div>':'')+logBox(x,t)+'<select data-t="'+t.id+'" aria-label="'+t.id+' 연구자 판정">'+VERD.map(v=>'<option value="'+v+'"'+(v===x.verdict?' selected':'')+'>'+(v?'판정 '+v:'연구자 판정 선택')+'</option>').join('')+'</select><button class="btn redo" data-r="'+t.id+'">다시 수행</button></div>'}).join('');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>redo(b.dataset.r));document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>replayBox(b.dataset.rp));document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>replayVid(b.dataset.rv));document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>saveVid(b.dataset.rs));
   document.querySelectorAll('#resBody select,#rcards select').forEach(s=>s.onchange=()=>{RUNS()[s.dataset.t].verdict=s.value;save();$('#csv').value=csv();document.querySelectorAll('select[data-t="'+s.dataset.t+'"]').forEach(o=>o.value=s.value)});
-  $('#csv').value=csv();$('#copyMsg').textContent='';
+  $('#csv').value=csv();$('#copyMsg').textContent='';{const fi=$('#rvFile');if(fi)fi.onchange=()=>{openRecFile(fi.files[0]);fi.value=''}}
   $('#crit').innerHTML='<h3>과업 종료 · 판정 기준</h3><p class="mute">앱 화면이 아래 "자동 종료" 조건을 충족하면 과업이 종료됩니다. 미충족 시 [중단], 제한 시간 초과 후 진행자 안내로 종료됩니다. 판정은 연구자가 수행합니다.</p>'+
    '<p class="mute"><b>성공</b> 종료 기준 충족, 되돌아감 1회 이하 · <b>헤맴</b> 기준 충족, 되돌아감 2회 이상 또는 처음 상태로 되돌림 · <b>실패</b> 기준 미충족, [중단], 진행자 도움 (2차 아이트래킹 분석 기준과 같은 3단계)</p>'+
    TASKS.map(t=>'<div class="cr"><b>'+t.id+' '+esc(t.title)+'</b> <span class="mute">제한 '+(t.lim/60)+'분</span><br>자동 종료: '+(typeof t.au==='string'?esc(t.au):'<br>· As-Is: '+esc(t.au.asis)+'<br>· To-Be: '+esc(t.au.tobe))+'<br>성공: '+esc(t.ok)+'<br><span class="mute">성공 아님: '+esc(t.no)+'</span></div>').join('')}
