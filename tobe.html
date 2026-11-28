@@ -1130,10 +1130,10 @@ function genDay(th,dt,di,base){const cfg=cfgOf(th),R=rngOf(th+'|'+dt),dw=dowOf(d
 const SCH={},SESIDX={};
 // 캡처에서 남은 좌석 숫자를 못 읽은 회차(월드타워 금 4개)는 관 좌석 수의 80%로 채움
 const fillR=(th,x)=>{const t=x.t||(cfgOf(th).halls.find(h=>h.h===x.h)||{}).t||(D.layouts[th+'|'+x.h]||{seats:[]}).seats.length||100;return {t,r:Math.max(1,Math.round(t*.8))}};
-function schedOf(th){if(SCH[th])return SCH[th];const o={};
+const SEANT='숀 더 쉽: 공포의 털보 괴물';function seanEnsure(th,dt,l){if(l.some(x=>x.m===SEANT&&x.spl&&x.s>='20:00'&&x.s<'22:30'))return;const tp=l.find(x=>x.spl&&x.m!==SEANT&&layoutOf(x)&&x.s>='19:00')||l.find(x=>x.spl&&layoutOf(x));if(!tp)return;l.push(Object.assign({},tp,{id:'sean-'+th+'@'+dt,th,dt,m:SEANT,s:'20:30',e:'21:51',r:tp.t?Math.max(8,Math.round(tp.t*0.8)):tp.r,jo:false,nt:false}))}function schedOf(th){if(SCH[th])return SCH[th];const o={};
   D.dates.forEach((d,i)=>{const src=th==='월드타워'&&TPL[th]&&TPL[th][TPLDAY[dowOf(d.id)]];
     let l;if(src){l=src.filter(x=>(x.spl&&x.s>='19:30')||rngOf('keep|'+x.id)()<.4).map(x=>Object.assign({},x,{id:x.id+'@'+d.id,th,dt:d.id},x.h===19?{spl:'MX4D',sp:true}:{},x.r==null?fillR(th,x):{}));l=l.concat(genDay(th,d.id,i,l))}else l=genDay(th,d.id,i);
-    l.forEach(s=>SESIDX[s.id]=s);o[d.id]=l});
+    seanEnsure(th,d.id,l);l.forEach(s=>SESIDX[s.id]=s);o[d.id]=l});
   return SCH[th]=o}
 D.movieOrderAt=th=>{const S=schedOf(th),has=new Set();for(const dt in S)S[dt].forEach(s=>has.add(s.m));return D.movieOrder.filter(id=>has.has(id))};
 // 요금: 일반 · 소파석은 월드타워 요금안내(주중 월–목 · 주말 금–일, 조조 10시까지), 스페셜관은 관 정보의 성인 요금을 모든 인원에
