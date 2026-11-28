@@ -208,11 +208,17 @@ th{font-weight:500}
  .stage{display:flex;align-items:center;justify-content:center;height:var(--sh,auto);overflow:hidden;background:var(--ph)}
  .phw{margin:0 auto;border-radius:0;border:0;box-shadow:none}
  .panel{display:none;position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:28;max-height:82vh;overflow:auto;border-radius:22px;border:0;box-shadow:var(--shadow);background:var(--paper);padding:20px 18px 18px}
- body.sheet.t-task::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:27}
+ #dim{display:none}
+ body.sheet.t-task #dim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:27;cursor:pointer;-webkit-tap-highlight-color:transparent}
  body.sheet .panel{animation:pin .18s ease-out}
  @keyframes pin{from{opacity:0;transform:translateY(-46%) scale(.97)}to{opacity:1;transform:translateY(-50%) scale(1)}}
- .goal{position:relative;padding-right:92px!important;cursor:pointer}
- .goal::after{content:'시나리오 ▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--accent);background:var(--paper);padding:2px 0 2px 8px}
+ .goal{display:flex!important;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+ .goal .gt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .goal .gc{flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;transition:transform .2s}
+ .goal .gc svg{display:block}
+ body.sheet .goal .gc{transform:rotate(180deg)}
+ body.fixv.t-task #mt{display:none!important}
+ body.fixv.t-task .top{padding-top:0;padding-bottom:0;min-height:0;height:4px;border-bottom:0;overflow:visible}
  body.sheet .panel{display:block}
  body.sheet .mt i{transform:rotate(180deg);display:inline-block}
  .mob-only{display:flex}
@@ -261,6 +267,16 @@ th{font-weight:500}
 body:not(.lab) #verPick{display:none}
 #gr{width:100%;min-height:80px}
 
+@media(max-width:860px){
+ .gnav{display:flex;align-items:stretch;background:var(--paper);border-bottom:1px solid var(--line)}
+ .gnav .goal{flex:1;min-width:0;border:0;background:transparent;width:auto}
+ .gq{flex:none;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;padding:0 16px;min-height:44px;cursor:pointer}
+ .gq:active{background:var(--fill)}
+ .gq[hidden]{display:none}
+}
+.gnav .gq{display:none}
+@media(max-width:860px){.gnav .gq:not([hidden]){display:block}}
+
 </style>
 </head>
 <body>
@@ -301,7 +317,7 @@ body:not(.lab) #verPick{display:none}
 </div></section>
 
 <section class="view" id="vTask"><div class="task">
-  <button class="goal" id="goal" type="button"></button>
+  <div id="dim"></div><div class="gnav" id="gnav"><button class="goal" id="goal" type="button"></button><button class="gq" id="gGive" type="button" hidden>포기하기</button></div>
   <aside class="panel" id="panel"></aside>
   <div class="stage" id="stage">
     <div class="phw" id="phw">
@@ -338,7 +354,7 @@ body:not(.lab) #verPick{display:none}
   <span class="cnt" id="cnt"></span>
   <button class="btn go" id="bGo">시작할게요</button>
   <button class="btn" id="bRe">초기화</button>
-  <button class="btn bad" id="bGive">멈출게요</button>
+  <button class="btn bad" id="bGive">포기하기</button>
 </div>
 
 <div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
@@ -634,14 +650,15 @@ function giveBox(){
   $('#gYes').onclick=()=>{GIVER=$('#gr').value.trim().slice(0,100);$('#ov').classList.remove('on');finish('giveup')}}
 function go(d){if(phase==='run'||phase==='rate')return;const n=S.i+d;if(n<0||n>=TASKS.length)return;S.i=n;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 $('#bPrev').onclick=()=>go(-1);$('#bNext').onclick=()=>go(1);
-$('#goal').onclick=()=>{if(phase==='rate'||S.view!=='task')return;sheet(true)};document.addEventListener('click',e=>{if(e.target===document.body&&document.body.classList.contains('sheet')&&MOB())sheet(false)});
+$('#gGive').onclick=()=>{if(phase==='run')giveBox()};$('#goal').onclick=()=>{if(phase==='rate'||S.view!=='task')return;sheet(true)};$('#dim').onclick=()=>{if(MOB())sheet(false)};
 $('#mt').onclick=()=>{if(phase==='rate')return;sheet(!document.body.classList.contains('sheet'))};
 $('#bGo').onclick=startRun;$('#bRe').onclick=restart;
 $('#bGive').onclick=()=>{if(phase==='run')giveBox()};
 
 /* ───── 왼쪽 안내 · 아래 막대 ───── */
+function setGoal(x){$('#goal').innerHTML='<span class="gt">'+esc(x)+'</span><span class="gc">'+'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>'+'</span>'}
 function panel(){const p=$('#panel');
-  if(S.mode==='free'){$('#goal').textContent='자유 체험';$('#pfill').style.width='0';p.innerHTML='<div class="kick">자유 체험</div><h2>자유 체험</h2><p>기록하지 않습니다. 상단 스위치로 As-Is · To-Be를 전환합니다.</p>'+
+  if(S.mode==='free'){setGoal('자유 체험');$('#pfill').style.width='0';p.innerHTML='<div class="kick">자유 체험</div><h2>자유 체험</h2><p>기록하지 않습니다. 상단 스위치로 As-Is · To-Be를 전환합니다.</p>'+
     '<label class="l" for="fs">시작 상태</label><select id="fs">'+FREE.map(f=>'<option value="'+f[0]+'"'+(f[0]===freeStart?' selected':'')+'>'+esc(f[1])+'</option>').join('')+'</select>'+
     '<div class="row" style="margin-top:12px"><button class="btn pri" id="fgo">이 상태로 열기</button></div>';
     $('#mtl').textContent='자유 체험';mobRow();
@@ -649,16 +666,16 @@ function panel(){const p=$('#panel');
   const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
   p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
-   '<div class="sum">'+esc(SUMOF(t))+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
-   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button><button class="btn bad" id="pGive">멈출게요</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}{const g=$('#pGive');if(g)g.onclick=()=>{if(phase==='run')giveBox()}}
-  $('#goal').textContent=t.id+' · '+SUMOF(t);$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
-  const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
+   '<div class="sum">'+esc(SUMOF(t))+'</div><div class="tx">'+esc(S.code||'OOO')+'님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:12px"><button class="btn pri big" id="pKeep">계속할게요</button><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
+  setGoal(t.id+' · '+SUMOF(t));$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
+  {const k=$('#pKeep');if(k)k.onclick=()=>sheet(false)}const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'</div>');
   const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();}
 function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
   if(!ev)return;const run=phase==='run';
-  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=true;$('#timer').hidden=!run;$('#cnt').hidden=!run;
+  $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run||MOB();$('#gGive').hidden=!run;$('#timer').hidden=!run;$('#cnt').hidden=!run;
   $('#bPrev').hidden=run;$('#bNext').hidden=run;$('#bPrev').disabled=run||phase==='rate'||S.i===0;$('#bNext').disabled=run||phase==='rate'||S.i===TASKS.length-1;
   if(!run){$('#timer').textContent='0.0초';$('#mtimer').textContent='';$('#timer').classList.remove('over');$('#mtimer').classList.remove('over')}cnt()}
 function cnt(){if(L)$('#cnt').textContent='누름 '+L.taps+' · 뒤로 '+L.backs}
@@ -668,7 +685,7 @@ setInterval(()=>{if(S.view!=='task')return;autoCheck();
 
 /* ───── 폰 틀 크기 맞추기 ───── */
 function fit(){if(S.view!=='task')return;const st=$('#stage'),ph=$('#phw');
-  if(MOB()){const th=$('#top').offsetHeight,bh=($('#bar').classList.contains('on')?$('#bar').offsetHeight:0)+$('#goal').offsetHeight;
+  if(MOB()){const th=$('#top').offsetHeight,bh=($('#bar').classList.contains('on')?$('#bar').offsetHeight:0)+$('#gnav').offsetHeight;
     const CR=50,sh=Math.max(240,window.innerHeight-th-bh),k=Math.min(1.3,Math.max(.4,Math.min(innerWidth/430,sh/(932-CR))));
     document.documentElement.style.setProperty('--th',th+'px');document.documentElement.style.setProperty('--sh',sh+'px');
     ph.style.setProperty('--k',k.toFixed(3));ph.style.setProperty('--hh',(932-CR)+'px');ph.style.setProperty('--cr',CR+'px');return}
