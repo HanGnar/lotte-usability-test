@@ -327,6 +327,8 @@ th{font-weight:500}
 .rv .replayer-wrapper{transform-origin:0 0;position:absolute;left:0;top:0}
 .rvb{display:flex;gap:8px;justify-content:center;margin:8px 0}
 
+@media(max-width:860px){.goal{font-size:15px;font-weight:600;color:var(--ink);padding-top:9px;padding-bottom:9px}}
+
 </style>
 </head>
 <body>
@@ -662,7 +664,7 @@ function panel(){const p=$('#panel');
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
    '<div class="sum">'+esc(t.sum)+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</div>'+
    (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':'');
-  $('#goal').textContent=t.id+' · '+t.goal;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
+  $('#goal').textContent=t.id+' · '+t.sum;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'<button class="btn pri" id="pClose" style="margin-left:auto">접기</button></div>');
