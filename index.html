@@ -201,7 +201,12 @@ th{font-weight:500}
  .task{display:block;padding:0;max-width:none}
  .stage{display:flex;align-items:center;justify-content:center;height:var(--sh,auto);overflow:hidden;background:var(--ph)}
  .phw{margin:0 auto;border-radius:0;border:0;box-shadow:none}
- .panel{display:none;position:fixed;left:0;right:0;top:var(--th,52px);z-index:22;max-height:calc(var(--sh,60vh)*.78);overflow:auto;border-radius:0 0 22px 22px;border:0;box-shadow:var(--shadow);background:var(--paper);padding:14px 16px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ .panel{display:none;position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:28;max-height:82vh;overflow:auto;border-radius:22px;border:0;box-shadow:var(--shadow);background:var(--paper);padding:20px 18px 18px}
+ body.sheet.t-task::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:27}
+ body.sheet .panel{animation:pin .18s ease-out}
+ @keyframes pin{from{opacity:0;transform:translateY(-46%) scale(.97)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+ .goal{position:relative;padding-right:92px!important;cursor:pointer}
+ .goal::after{content:'시나리오 ▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--accent);background:var(--paper);padding:2px 0 2px 8px}
  body.sheet .panel{display:block}
  body.sheet .mt i{transform:rotate(180deg);display:inline-block}
  .mob-only{display:flex}
@@ -622,6 +627,7 @@ function giveBox(){
   $('#gYes').onclick=()=>{GIVER=$('#gr').value.trim().slice(0,100);$('#ov').classList.remove('on');finish('giveup')}}
 function go(d){if(phase==='run'||phase==='rate')return;const n=S.i+d;if(n<0||n>=TASKS.length)return;S.i=n;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})}
 $('#bPrev').onclick=()=>go(-1);$('#bNext').onclick=()=>go(1);
+$('#goal').onclick=()=>{if(phase==='rate'||S.view!=='task')return;sheet(true)};document.addEventListener('click',e=>{if(e.target===document.body&&document.body.classList.contains('sheet')&&MOB())sheet(false)});
 $('#mt').onclick=()=>{if(phase==='rate')return;sheet(!document.body.classList.contains('sheet'))};
 $('#bGo').onclick=startRun;$('#bRe').onclick=restart;
 $('#bGive').onclick=()=>{if(phase==='run')giveBox()};
@@ -641,8 +647,8 @@ function panel(){const p=$('#panel');
   $('#goal').textContent=t.id+' · '+SUMOF(t);$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
-function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'<button class="btn pri" id="pClose" style="margin-left:auto">접기</button></div>');
-  const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();$('#pClose').onclick=()=>sheet(false)}
+function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'</div>');
+  const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();}
 function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
   if(!ev)return;const run=phase==='run';
   $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=true;$('#timer').hidden=!run;$('#cnt').hidden=!run;
