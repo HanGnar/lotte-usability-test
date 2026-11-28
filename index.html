@@ -448,6 +448,7 @@ $('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e
 try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
 chk();
 $('#bStart').onclick=()=>{
+  Q=[];QDONE=false;
   const code=$('#code').value.trim().slice(0,12);
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 이름을 적어 주세요';return}
@@ -509,8 +510,12 @@ function replayEv(ev,id,bad){
 const REC_ENDPOINT='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
 const rkey=()=>{try{return localStorage.getItem('lcu.rk')||''}catch(e){return ''}};
 function sendResult(t,ver,r){if(!REC_ENDPOINT||!r)return;try{const q=Object.assign({},r);delete q._rr;q.at=q.at&&q.at.toISOString?q.at.toISOString():q.at;
-  fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'result',name:S.code,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q})}).catch(()=>{})}catch(e){}}
-function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev})}).catch(()=>{})}catch(e){}}
+  qsend(JSON.stringify({app:'lcu',kind:'result',name:S.code,ver:ver,task:t.id,title:t.title,t:Date.now(),ua:navigator.userAgent.slice(0,120),r:q}))}catch(e){}}
+/* 기록은 참가자가 모든 과업을 끝낼 때까지 모아 두었다가(Q) 마지막에 한꺼번에 보냄. 중간에 그만두면 아무것도 서버에 남지 않음 */
+let Q=[],QDONE=false;
+const qsend=body=>{const go=()=>{try{fetch(REC_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}catch(e){}};QDONE?go():Q.push(go)};
+function flushQ(){QDONE=true;const a=Q;Q=[];a.forEach(f=>f())}
+function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{qsend(JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev}))}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
   try{localStorage.setItem('lcu.rk',k)}catch(e){}
   m.textContent='불러오는 중…';box.innerHTML='';
@@ -644,7 +649,7 @@ function restart(){const was=phase==='run';cover('load');
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
   pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();status==='giveup'?(/^시간 초과/.test(GIVER)?timeBox():commitRun({seq:null,comment:'',reason:GIVER})):(auto?noticeBox():rateBox())}
-function timeBox(){$('#ovBox').innerHTML='<div class="nt"><div class="ck">⏱</div><h2>시간이 다 되었어요</h2><p>'+T().lim+'초가 지나서 이 과제는 여기까지로 할게요.<br>다음으로 넘어가요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="tbOk">다음으로</button></div></div>';$('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}$('#tbOk').onclick=()=>commitRun({seq:null,comment:'',reason:GIVER})}
+function timeBox(){const lim=T().lim;$('#ovBox').innerHTML='<div class="nt"><div class="ck">⏱</div><h2>시간이 다 되었어요</h2><p>'+lim+'초가 지나서 이 과제는 여기까지로 할게요.</p></div><p class="mute" style="margin-top:6px">어디가 어려웠는지 한 번만 적어 주시면 큰 도움이 돼요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px"><button class="btn pri big" id="tbOk">다음으로</button></div>';$('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}$('#tbOk').onclick=()=>{const w=$('#gr').value.trim().slice(0,100);commitRun({seq:null,comment:'',reason:GIVER+(w?' / '+w:'')})}}
 function noticeBox(){const p=pendingRun,t=T();
   $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>이 과제는 여기까지예요</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
@@ -665,7 +670,7 @@ function commitRun(extra){const t=T();
   const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();sendResult(t,S.ver,r);pendingRun=null;$('#ov').classList.remove('on');phase='idle';
   if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else endVer()}
 function endVer(){afterSus()}
-function afterSus(){if(FLOW&&S.ver==='asis')return transBox();results();show('res')}
+function afterSus(){if(FLOW&&S.ver==='asis')return transBox();flushQ();results();show('res')}
 function transBox(){
   $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>개선된 앱으로 같은 과제를 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">개선된 앱 시작할게요</button></div></div>';
   $('#ov').classList.add('on','tr');
@@ -700,8 +705,8 @@ function panel(){const p=$('#panel');
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>'+(S.mode==='eval'?'<button class="btn" id="pRes">결과 보기</button>':''):'')+'</div>');
   const h=$('#pHome');if(h)h.onclick=()=>$('#bHome').click();const r=$('#pRes');if(r)r.onclick=()=>$('#bRes').click();}
-function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task';b.classList.toggle('on',ev);document.body.style.paddingBottom='';
-  if(!ev)return;const run=phase==='run';
+function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task'&&(LAB||(phase==='run'&&!MOB()));b.classList.toggle('on',ev);document.body.style.paddingBottom='';
+  if(!(S.mode==='eval'&&S.view==='task'))return;const run=phase==='run';
   $('#bGo').hidden=run||phase==='rate';$('#bRe').hidden=!run;$('#bGive').hidden=!run||MOB();$('#gGive').hidden=!run;$('#gTm').hidden=!run||LAB;$('#timer').hidden=!run;$('#cnt').hidden=!run;
   $('#bPrev').hidden=run;$('#bNext').hidden=run;$('#bPrev').disabled=run||phase==='rate'||S.i===0;$('#bNext').disabled=run||phase==='rate'||S.i===TASKS.length-1;
   if(!run){$('#timer').textContent='0.0초';$('#mtimer').textContent='';$('#timer').classList.remove('over');$('#mtimer').classList.remove('over')}cnt()}

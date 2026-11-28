@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용성 평가 결과</title>
+<style>
+/* 롯데시네마 사용성 평가 · 결과 보기 (2026-11-29 PM2)
+   우리 사용성 평가 웹(src/style.css)과 같은 디자인: 시스템 글꼴 · 흰 바탕 + #f5f5f7 카드 · 파랑(#0071e3) 포인트 · 카드 r16 · 버튼 r12 · 알약 스위치 · 다크 모드 */
+:root{--seg:#fff;--bg:#fff;--paper:#f5f5f7;--line:#d2d2d7;--ink:#1d1d1f;--ink2:#424245;--mute:#6e6e73;--soft:#fff;--fill:#e8e8ed;--bar:rgba(255,255,255,.82);
+  --accent:#0071e3;--onaccent:#fff;--ok:#0071e3;--okbg:rgba(0,113,227,.1);--mid:#aeaeb2;--bad:#1d1d1f;--badbg:#e8e8ed;--shadow:0 8px 30px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--seg:#636366;--bg:#000;--paper:#1d1d1f;--line:#424245;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--bar:rgba(29,29,31,.82);
+  --accent:#2997ff;--onaccent:#000;--ok:#2997ff;--okbg:rgba(41,151,255,.18);--mid:#636366;--bad:#f5f5f7;--badbg:#2c2c2e;--shadow:0 8px 30px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--seg:#636366;--bg:#000;--paper:#1d1d1f;--line:#424245;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--bar:rgba(29,29,31,.82);
+  --accent:#2997ff;--onaccent:#000;--ok:#2997ff;--okbg:rgba(41,151,255,.18);--mid:#636366;--bad:#f5f5f7;--badbg:#2c2c2e;--shadow:0 8px 30px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+.n{font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:20;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;height:52px;display:flex;align-items:center;gap:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{display:none}
+.top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.top .when{margin-left:auto;color:var(--mute);font-size:13px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.blk{padding-block:22px 6px}
+.band{display:none}
+.hero{padding-block:34px 6px}
+.hero .kick{font-size:13px;color:var(--mute);margin:0 0 4px}
+.hero h2{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px}
+.st h2{margin:0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.st .cap{color:var(--mute);font-size:13px}
+.keybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keybar input{flex:1 1 220px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.keybar input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 16px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600;min-width:104px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--fill);gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:99px;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--seg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.msg{margin:10px 2px 0;color:var(--mute);font-size:13px;min-height:1.2em}
+.msg.err{color:#d70015}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+/* 한눈에 보기 */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.vcard.tb{background:var(--soft);border-color:var(--accent);box-shadow:var(--shadow)}
+.vcard .vh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:14px}
+.vcard .vh b{font-size:17px;font-weight:700}
+.vcard.tb .vh b{color:var(--accent)}
+.vcard .vh span{color:var(--mute);font-size:13px}
+.big{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.vcard.tb .big{color:var(--accent)}
+.big small{font-size:17px;font-weight:600;color:var(--ink2);margin-left:3px;letter-spacing:-.01em}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.kv div span{display:block;color:var(--mute);font-size:12px}
+.kv div b{font-size:19px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.delta{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:var(--okbg);color:var(--ink);font-size:15px;font-weight:500}
+.delta b{color:var(--accent);font-weight:700}
+.dist{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--fill);gap:2px}
+.dist i{display:block;height:100%}
+.dist i:first-child{border-radius:99px 0 0 99px}
+.dist .s{background:var(--ok)}.dist .h{background:var(--mid)}.dist .f{background:var(--bad)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tblcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{color:var(--mute);font-weight:500;font-size:12.5px}
+td.w,th.w{white-space:normal;min-width:200px}
+.tk b{font-weight:700;font-variant-numeric:tabular-nums}.tk span{display:block;color:var(--mute);font-size:12.5px}
+.cellv{min-width:240px}
+.cellv .nums{display:flex;gap:12px;margin-bottom:7px;font-size:13px;color:var(--ink2)}
+.cellv .nums b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.cellv .meta{margin-top:7px;font-size:12.5px;color:var(--mute)}
+.none{color:var(--mute);font-size:13px}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--fill);color:var(--ink2)}
+.tag.s{background:var(--okbg);color:var(--ok)}
+.tag.f{background:var(--bad);color:var(--bg)}
+.tag.h{background:var(--fill);color:var(--ink2)}
+.tag.n{background:none;color:var(--mute);border:1px solid var(--line)}
+details.p{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+details.p+details.p{margin-top:10px}
+details.p>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+details.p>summary::-webkit-details-marker{display:none}
+details.p>summary .nm{font-size:17px;font-weight:700;letter-spacing:-.02em}
+details.p>summary .m{color:var(--mute);font-size:13px}
+details.p>summary .sc{margin-left:auto;display:flex;gap:6px;align-items:center}
+details.p>summary .ar{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 3px 8px;transition:transform .25s}
+details.p[open]>summary .ar{transform:rotate(-135deg);margin-bottom:-3px}
+details.p[open]>summary{border-bottom:1px solid var(--line)}
+.pv{padding:4px 18px 16px;display:flex;flex-direction:column;gap:14px;background:var(--soft)}
+.pv h3{margin:14px 0 0;font-size:14px;font-weight:700;color:var(--ink2)}
+.lnk{background:none;border:0;padding:0;color:var(--accent);font-size:13px;font-weight:500;cursor:pointer}
+.lnk.rv{background:var(--accent);color:var(--onaccent);border-radius:99px;padding:5px 11px;font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:36px 0;font-size:14px}
+.lgrow td{background:var(--paper);padding:10px}
+.log{font-size:12.5px}.log td,.log th{padding:6px 8px}
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,23,28,.55)}
+.ov.on{display:flex}
+.box{background:var(--paper);border-radius:24px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px;gap:12px}
+.box h2{margin:0;font-size:17px;font-weight:700;text-align:center}
+.rv{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;overflow:hidden;background:var(--fill);border-radius:14px}
+.rv .replayer-wrapper{transform-origin:top center}
+.rv iframe{border:0;background:#fff}
+.rvb{display:flex;gap:6px;align-items:center}
+.rvb .t{margin-right:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.rvb .btn{padding:8px 12px;font-size:13px}
+.rvx{border:0;border-radius:12px;background:var(--accent);color:var(--onaccent);padding:13px;font-size:16px;font-weight:600;cursor:pointer}
+@media (max-width:720px){.vs{grid-template-columns:1fr}.big{font-size:42px}.top .when{display:none}.hero h2{font-size:26px}
+  .st .cap{flex-basis:100%;order:3}.st .seg{margin-left:auto}
+  .tblcard{padding:2px 14px}
+  #sum tr:first-child{display:none}
+  #sum tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}#sum tr:last-child{border-bottom:0}
+  #sum td{display:block;border:0;padding:4px 0;min-width:0}
+  #sum td.tk{display:flex;gap:8px;align-items:baseline;padding-bottom:6px}#sum td.tk span{display:inline}
+  #sum td.cellv::before{content:attr(data-v);display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+  .keybar .btn:not(.pri){flex:1}}
+/* rrweb 1.1.3 재생기 스타일 */
+.replayer-wrapper{position:relative}.replayer-mouse{position:absolute;width:20px;height:20px;transition:left .05s linear,top .05s linear;background-size:contain;background-position:50%;background-repeat:no-repeat;background-image:url("data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjMwMCIgd2lkdGg9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBkYXRhLW5hbWU9IkxheWVyIDEiIHZpZXdCb3g9IjAgMCA1MCA1MCI+PHBhdGggZD0iTTQ4LjcxIDQyLjkxTDM0LjA4IDI4LjI5IDQ0LjMzIDE4YTEgMSAwIDAwLS4zMy0xLjYxTDIuMzUgMS4wNmExIDEgMCAwMC0xLjI5IDEuMjlMMTYuMzkgNDRhMSAxIDAgMDAxLjY1LjM2bDEwLjI1LTEwLjI4IDE0LjYyIDE0LjYzYTEgMSAwIDAwMS40MSAwbDQuMzgtNC4zOGExIDEgMCAwMC4wMS0xLjQyem0tNS4wOSAzLjY3TDI5IDMyYTEgMSAwIDAwLTEuNDEgMGwtOS44NSA5Ljg1TDMuNjkgMy42OWwzOC4xMiAxNEwzMiAyNy41OEExIDEgMCAwMDMyIDI5bDE0LjU5IDE0LjYyeiIvPjwvc3ZnPg==");border-color:transparent}.replayer-mouse:after{content:"";display:inline-block;width:20px;height:20px;background:#4950f6;border-radius:100%;transform:translate(-50%,-50%);opacity:.3}.replayer-mouse.active:after{animation:click .2s ease-in-out 1}.replayer-mouse.touch-device{background-image:none;width:70px;height:70px;border-radius:100%;margin-left:-37px;margin-top:-37px;border:4px solid rgba(73,80,246,0);transition:left 0s linear,top 0s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device.touch-active{border-color:#4950f6;transition:left .25s linear,top .25s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device:after{opacity:0}.replayer-mouse.touch-device.active:after{animation:touch-click .2s ease-in-out 1}.replayer-mouse-tail{position:absolute;pointer-events:none}@keyframes click{0%{opacity:.3;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}@keyframes touch-click{0%{opacity:0;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}
+/*# sourceMappingURL=rrweb.min.css.map */
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span class="logo"></span><h1>롯데시네마 사용성 평가 · 결과</h1><span class="when" id="when"></span></div></header>
+
+<div class="wrap hero"><p class="kick">연구자용</p><h2>참가자들이 남긴 결과를 모아 봐요</h2></div>
+<div class="wrap blk">
+  <div class="keybar">
+    <input type="password" id="key" placeholder="연구자 키" autocomplete="off" aria-label="연구자 키">
+    <button class="btn pri" id="go">불러오기</button>
+    <button class="btn" id="re" disabled>새로고침</button>
+    <button class="btn" id="csv" disabled>CSV 복사</button>
+  </div>
+  <p class="msg" id="msg" aria-live="polite">과업을 마칠 때마다 결과가 서버에 쌓여요. 키를 넣고 불러와 주세요.</p>
+</div>
+
+<div id="out" hidden>
+  <div class="band"></div>
+  <section class="wrap blk">
+    <div class="st"><h2>한눈에 보기</h2><span class="cap" id="cnt"></span>
+      <span style="margin-left:auto" class="seg" role="group" aria-label="시험 기록"><button id="qaH" class="on">시험 기록 숨김</button><button id="qaS">모두 보기</button></span></div>
+    <div class="vs" id="vs"></div>
+  </section>
+
+  <div class="band"></div>
+  <section class="wrap blk">
+    <div class="st"><h2>과업별 결과</h2><span class="cap">판정은 연구자 판정 → 자동 제안 순서 · 시간은 중앙값</span></div>
+    <div class="tblcard"><div class="tw"><table id="sum"></table></div></div>
+    <div class="leg"><span><i style="background:var(--ok)"></i>성공</span><span><i style="background:var(--mid)"></i>헤맴</span><span><i style="background:var(--bad)"></i>실패(포기 · 시간 초과)</span></div>
+  </section>
+
+  <div class="band"></div>
+  <section class="wrap blk">
+    <div class="st"><h2>참가자별 기록</h2><span class="cap">최근 순 · 눌러서 펼쳐보기</span></div>
+    <div id="people"></div>
+  </section>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="rvH">
+  <div class="box">
+    <h2 id="rvH">화면 녹화</h2>
+    <div class="rv" id="rv"></div>
+    <div class="rvb"><span class="t" id="rvT"></span><button class="btn" id="rvP">일시정지</button><button class="btn" id="rv2">2배속</button></div>
+    <button class="rvx" id="rvX">닫기</button>
+  </div>
+</div>
+
+<script src="rrweb.min.js"></script>
+<script>
+(function(){
+const EP='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VN={asis:'As-Is',tobe:'To-Be'},VD={asis:'지금 롯데시네마 앱',tobe:'개선안 프로토타입'};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let RES=[],REC=[],KEY='',HIDEQA=true;
+$('#key').value=LS.get('lcu.rk')||'';
+const say=(t,err)=>{const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)};
+async function getJSON(q){const r=await fetch(EP+'?k='+encodeURIComponent(KEY)+q,{cache:'no-store'});return r.json()}
+
+async function load(){
+  KEY=$('#key').value.trim();if(!KEY){say('연구자 키를 입력해주세요.',true);$('#key').focus();return}
+  say('불러오는 중이에요…');$('#go').disabled=true;$('#re').disabled=true;
+  try{
+    const [a,b]=await Promise.all([getJSON('&results=1'),getJSON('&list=1')]);
+    if(!a.ok){say(a.err==='key'?'키가 맞지 않아요. 다시 확인해주세요.':'불러오지 못했어요. ('+a.err+')',true);return}
+    LS.set('lcu.rk',KEY);RES=a.items||[];REC=(b&&b.ok&&b.items)||[];render();
+    const now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    say('결과 '+RES.length+'건, 녹화 '+REC.length+'건을 불러왔어요.');$('#when').textContent=now+' 기준';
+    $('#csv').disabled=false;
+  }catch(e){say('불러오지 못했어요. 인터넷 연결을 확인해주세요.',true)}
+  finally{$('#go').disabled=false;$('#re').disabled=!RES.length}
+}
+$('#go').onclick=load;$('#re').onclick=load;$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+const setQa=h=>{HIDEQA=h;$('#qaH').classList.toggle('on',h);$('#qaS').classList.toggle('on',!h);if(RES.length)render()};
+$('#qaH').onclick=()=>setQa(true);$('#qaS').onclick=()=>setQa(false);
+
+// 같은 사람 · 버전 · 과업은 가장 늦게 보낸 기록만(연구자가 판정을 다시 보낸 경우)
+function latest(){const m=new Map();RES.forEach(x=>{if(HIDEQA&&/^QA-/i.test(x.name||''))return;const k=(x.name||'')+'|'+x.ver+'|'+x.task;const o=m.get(k);if(!o||(x.t||0)>=(o.t||0))m.set(k,x)});return [...m.values()]}
+function outcome(r){if(!r)return 'n';const v=r.verdict||r.sugg||'';if(r.status==='giveup'||v==='실패')return 'f';if(v==='성공')return 's';if(v==='헤맴')return 'h';return r.status==='done'?'h':'n'}
+const OL={s:'성공',h:'헤맴',f:'실패',n:'미판정'};
+const sec=ms=>ms==null?'–':(ms/1000).toFixed(1);
+const med=a=>{a=a.filter(x=>typeof x==='number').sort((x,y)=>x-y);if(!a.length)return null;const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
+const tOrd=t=>+String(t).replace(/\D/g,'')||0;
+const when=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const pct=(a,n)=>n?Math.round(a/n*100):null;
+const distBar=c=>{const n=c.s+c.h+c.f+c.n||1,w=k=>(c[k]/n*100).toFixed(1)+'%';return '<div class="dist" role="img" aria-label="성공 '+c.s+', 헤맴 '+c.h+', 실패 '+c.f+'"><i class="s" style="width:'+w('s')+'"></i><i class="h" style="width:'+w('h')+'"></i><i class="f" style="width:'+w('f')+'"></i></div>'};
+const count=A=>{const c={s:0,h:0,f:0,n:0};A.forEach(x=>c[outcome(x.r)]++);return c};
+
+function render(){
+  const L=latest();$('#out').hidden=false;
+  const names=[...new Set(L.map(x=>x.name))];
+  $('#cnt').textContent='참가자 '+names.length+'명 · 과업 기록 '+L.length+'건';
+  // 한눈에 보기
+  const V={};['asis','tobe'].forEach(v=>{const A=L.filter(x=>x.ver===v),c=count(A);V[v]={A,c,n:A.length,ppl:new Set(A.map(x=>x.name)).size,sr:pct(c.s,A.length),tm:med(A.map(x=>x.r&&x.r.ms)),tp:med(A.map(x=>x.r&&x.r.taps)),bk:med(A.map(x=>x.r&&x.r.backs))}});
+  const card=v=>{const o=V[v];return '<div class="vcard'+(v==='tobe'?' tb':'')+'"><div class="vh"><b>'+VN[v]+'</b><span>'+VD[v]+' · '+o.ppl+'명 · 과업 '+o.n+'건</span></div>'+
+    '<div class="big n">'+(o.sr==null?'–':o.sr+'<small>%</small>')+'<small>성공</small></div>'+
+    '<div style="margin-top:12px">'+distBar(o.c)+'</div>'+
+    '<div class="kv"><div><span>과업 시간(중앙)</span><b class="n">'+(o.tm==null?'–':sec(o.tm)+'초')+'</b></div><div><span>누른 횟수(중앙)</span><b class="n">'+(o.tp==null?'–':Math.round(o.tp)+'번')+'</b></div><div><span>실패</span><b class="n">'+o.c.f+'건</b></div></div></div>'};
+  let dl='';if(V.asis.n&&V.tobe.n){const d=V.tobe.sr-V.asis.sr,dt=(V.tobe.tm!=null&&V.asis.tm!=null)?(V.tobe.tm-V.asis.tm)/1000:null;
+    dl='<p class="delta">To-Be는 As-Is보다 성공 비율이 <b class="n">'+(d>=0?'+':'')+d+'%p</b>'+(dt==null?'':', 과업 시간이 <b class="n">'+(dt<=0?Math.abs(dt).toFixed(1)+'초 짧아요':dt.toFixed(1)+'초 길어요')+'</b>')+'.</p>'}
+  $('#vs').innerHTML=card('asis')+card('tobe');
+  const oldD=document.querySelector('#vs + .delta');if(oldD)oldD.remove();if(dl)$('#vs').insertAdjacentHTML('afterend',dl);
+  // 과업별
+  const tasks=[...new Set(L.map(x=>x.task))].sort((a,b)=>tOrd(a)-tOrd(b));
+  const title=t=>(L.find(x=>x.task===t&&x.title)||{}).title||'';
+  const cell=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);if(!A.length)return '<td class="cellv" data-v="'+VN[v]+'"><span class="none">'+(v==='asis'&&t==='T6'?'As-Is는 이 과업 없음':'기록 없음')+'</span></td>';
+    const c=count(A),tm=med(A.map(x=>x.r&&x.r.ms)),tp=med(A.map(x=>x.r&&x.r.taps));
+    return '<td class="cellv" data-v="'+VN[v]+'"><div class="nums"><span>성공 <b>'+c.s+'</b></span><span>헤맴 <b>'+c.h+'</b></span><span>실패 <b>'+c.f+'</b></span><span style="color:var(--mute)">/ '+A.length+'명</span></div>'+distBar(c)+'<div class="meta">시간 <span class="n">'+(tm==null?'–':sec(tm)+'초')+'</span> · 누름 <span class="n">'+(tp==null?'–':Math.round(tp)+'번')+'</span></div></td>'};
+  $('#sum').innerHTML='<tr><th>과업</th><th>As-Is</th><th>To-Be</th></tr>'+(tasks.length?tasks.map(t=>'<tr><td class="tk"><b>'+esc(t)+'</b><span>'+esc(title(t))+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+'</tr>').join(''):'<tr><td colspan="3" class="empty">아직 쌓인 결과가 없어요.</td></tr>');
+  // 참가자별
+  const last=n=>Math.max(...L.filter(x=>x.name===n).map(x=>x.t||0));
+  $('#people').innerHTML=names.length?names.sort((a,b)=>last(b)-last(a)).map(n=>{const A=L.filter(x=>x.name===n);const dv=((A.find(x=>x.r&&x.r.dev)||{}).r||{}).dev||'';
+    const sc=['asis','tobe'].map(v=>{const B=A.filter(x=>x.ver===v);if(!B.length)return '';const s=B.filter(x=>outcome(x.r)==='s').length;return '<span class="tag'+(s===B.length?' s':'')+'">'+VN[v]+' <span class="n">'+s+'/'+B.length+'</span></span>'}).join('');
+    return '<details class="p"><summary><span class="nm">'+esc(n||'(이름 없음)')+'</span><span class="m"><span class="n">'+when(last(n))+'</span>'+(dv?' · '+esc(dv):'')+'</span><span class="sc">'+sc+'<i class="ar" aria-hidden="true"></i></span></summary><div class="pv">'+
+      ['asis','tobe'].map(v=>{const B=A.filter(x=>x.ver===v).sort((a,b)=>tOrd(a.task)-tOrd(b.task));if(!B.length)return '';
+        return '<div><h3>'+VN[v]+'</h3><div class="tw"><table><tr><th>과업</th><th>결과</th><th>시간(초)</th><th>누름</th><th>뒤로</th><th>헛누름</th><th>멈춤</th><th class="w">포기 사유 · 쉬움 · 의견</th><th>녹화 · 기록</th></tr>'+
+        B.map(x=>{const r=x.r||{},o=outcome(r),rec=findRec(x);const note=[r.reason?'사유: '+r.reason:'',r.seq?'쉬움 '+r.seq+'/5':'',r.comment?'“'+r.comment+'”':''].filter(Boolean).join(' · ');
+          return '<tr><td class="tk"><b>'+esc(x.task)+'</b><span>'+esc(x.title||'')+'</span></td><td><span class="tag '+o+'">'+OL[o]+'</span>'+(r.verdict?'<div class="none" style="margin-top:3px">연구자 판정</div>':'')+'</td><td class="n">'+sec(r.ms)+'</td><td class="n">'+(r.taps??'')+'</td><td class="n">'+(r.backs??'')+'</td><td class="n">'+(r.miss??'')+'</td><td class="n">'+(r.stalls??'')+'</td><td class="w">'+(note?esc(note):'<span class="none">–</span>')+'</td><td>'+
+            (rec?'<button class="lnk rv" data-rv="'+esc(rec.id)+'" data-h="'+esc((x.name||'')+' · '+VN[v]+' '+x.task)+'">▶ 녹화</button> ':'<span class="none">녹화 없음</span> ')+
+            (r.log&&r.log.length?'<button class="lnk" data-lg="'+esc(x.id)+'">누른 기록 <span class="n">'+r.log.length+'</span></button>':'')+'</td></tr>'}).join('')+'</table></div></div>'}).join('')+
+      '</div></details>'}).join(''):'<p class="empty">아직 쌓인 결과가 없어요.</p>';
+}
+function findRec(x){const c=REC.filter(r=>r.code===x.name&&r.ver===x.ver&&r.task===x.task);if(!c.length)return null;const at=(x.r&&Date.parse(x.r.at))||x.t;return c.sort((a,b)=>Math.abs(a.t-at)-Math.abs(b.t-at))[0]}
+
+document.addEventListener('click',e=>{
+  const lg=e.target.closest('[data-lg]');
+  if(lg){const x=RES.find(y=>y.id===lg.dataset.lg);const tr=lg.closest('tr');const nx=tr.nextElementSibling;
+    if(nx&&nx.classList.contains('lgrow')){nx.remove();return}
+    const r=(x&&x.r)||{};const row=document.createElement('tr');row.className='lgrow';
+    row.innerHTML='<td colspan="9"><div class="tw"><table class="log"><tr><th>시각</th><th>누른 것</th><th>화면</th><th>표시</th></tr>'+(r.log||[]).map(l=>'<tr><td class="n">'+((l.t||0)/1000).toFixed(1)+'초</td><td>'+esc(l.tg)+'</td><td>'+esc(l.scr)+'</td><td>'+(l.gap?'멈춤 '+l.gap+'초 ':'')+(l.miss?'헛누름 ':'')+esc(l.f||'')+'</td></tr>').join('')+'</table></div>'+(r.path&&r.path.length?'<p style="margin:8px 0 0;font-size:12.5px;color:var(--ink2);white-space:normal">지나간 화면: '+esc(r.path.join(' → '))+'</p>':'')+'</td>';
+    tr.after(row);return}
+  const rv=e.target.closest('[data-rv]');if(rv)play(rv.dataset.rv,rv.dataset.h);
+});
+
+let RP=null,TM=0,SPD=1;
+async function play(id,head){
+  $('#rvH').textContent=head;$('#rv').style.height='';$('#rv').innerHTML='<p class="empty">녹화를 불러오는 중이에요…</p>';$('#rvT').textContent='';$('#ov').classList.add('on');
+  try{const d=await getJSON('&id='+encodeURIComponent(id));const ev=d&&d.ev;
+    if(!ev||ev.length<2){$('#rv').innerHTML='<p class="empty">재생할 녹화가 없어요.</p>';return}
+    if(!window.rrweb){$('#rv').innerHTML='<p class="empty">재생기를 불러오지 못했어요.</p>';return}
+    $('#rv').innerHTML='';RP=new rrweb.Replayer(ev,{root:$('#rv'),skipInactive:true,mouseTail:{strokeStyle:'#0071e3'}});SPD=1;$('#rv2').textContent='2배속';$('#rvP').textContent='일시정지';
+    const fit=()=>{const w=$('#rv .replayer-wrapper');if(!w)return;const iw=+(w.style.width||'').replace('px','')||430,ih=+(w.style.height||'').replace('px','')||932,box=$('#rv');const k=Math.min(box.clientWidth/iw,(innerHeight-190)/ih,1);w.style.transform='scale('+k+')';box.style.height=Math.round(ih*k)+'px'};
+    setTimeout(fit,60);RP.on('resize',()=>setTimeout(fit,0));RP.play();
+    const tot=RP.getMetaData().totalTime;clearInterval(TM);TM=setInterval(()=>{try{$('#rvT').textContent=(RP.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},250);
+  }catch(e){$('#rv').innerHTML='<p class="empty">녹화를 불러오지 못했어요.</p>'}
+}
+function closeRv(){clearInterval(TM);try{RP&&RP.pause()}catch(e){}RP=null;$('#rv').innerHTML='';$('#ov').classList.remove('on')}
+$('#rvX').onclick=closeRv;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeRv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeRv()});
+$('#rvP').onclick=()=>{if(!RP)return;const on=$('#rvP').textContent==='일시정지';try{on?RP.pause():RP.play(RP.getCurrentTime())}catch(e){}$('#rvP').textContent=on?'다시 재생':'일시정지'};
+$('#rv2').onclick=()=>{if(!RP)return;SPD=SPD===1?2:1;try{RP.setConfig({speed:SPD})}catch(e){}$('#rv2').textContent=SPD===1?'2배속':'1배속'};
+
+$('#csv').onclick=async()=>{const L=latest();const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const H=['참가자','버전','과업','제목','결과','자동 제안','연구자 판정','상태','시간(초)','첫입력(초)','누름','뒤로','넘김','다시시작','멈춤(5초+)','헛누름','신규기능','포기 사유','쉬움(1-5)','의견','녹화동의','지나간 화면','기기','일시'];
+  const rows=L.sort((a,b)=>(a.name||'').localeCompare(b.name||'')||String(a.ver).localeCompare(String(b.ver))||tOrd(a.task)-tOrd(b.task)).map(x=>{const r=x.r||{};return [x.name,VN[x.ver]||x.ver,x.task,x.title,OL[outcome(r)],r.sugg,r.verdict,r.status,r.ms!=null?(r.ms/1000).toFixed(1):'',r.first!=null?(r.first/1000).toFixed(1):'',r.taps,r.backs,r.scrolls,r.restarts,r.stalls,r.miss,(r.feat||[]).join('/'),r.reason,r.seq,r.comment,r.rec?'동의':'',(r.path||[]).join(' > '),r.dev,r.at||new Date(x.t).toISOString()].map(q).join(',')});
+  const txt=[H.map(q).join(',')].concat(rows).join('\n');
+  try{await navigator.clipboard.writeText(txt);say('CSV '+rows.length+'줄을 복사했어요. 엑셀이나 구글 시트에 붙여 넣어주세요.')}catch(e){say('복사하지 못했어요. 브라우저가 클립보드를 막았어요.',true)}};
+
+if($('#key').value)load();
+})();
+</script>
+</body>
+</html>
