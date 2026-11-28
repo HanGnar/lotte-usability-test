@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>롯데시네마 사용성 평가</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -509,7 +509,7 @@ function panel(){const p=$('#panel');
   const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
   p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+' · '+VN[S.ver]+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
-   '<div class="sum">'+esc(t.sum)+'</div><details class="full"><summary>자세히 보기</summary><div class="tx">'+esc(t.text)+'</div></details>'+
+   '<div class="sum">'+esc(t.sum)+'</div><div class="tx">'+esc(t.text)+'</div>'+
    '<details><summary>Scenario</summary><p class="scn" style="margin-top:6px">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</p></details>'+
    (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':'');
   $('#goal').textContent=t.id+' · '+t.goal;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
