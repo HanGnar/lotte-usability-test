@@ -347,17 +347,17 @@ const HASH=(location.hash||'').slice(1).toLowerCase(),FIXV=HASH==='as-is'?'asis'
 document.body.classList.toggle('lab',LAB);document.body.classList.toggle('fixv',!LAB);const FLOW=!LAB;
 addEventListener('hashchange',()=>location.reload());
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SAT="const A=P.schedOf('월드타워'),dt=Object.keys(A).sort().find(id=>new Date(id+'T00:00:00').getDay()===6&&id>window.DATA.today)||Object.keys(A).sort()[3];const L=A[dt]||[];let s=L.find(x=>x.spl==='SPLEX'&&x.s>='20:00'&&P.layoutOf(x))||L.find(x=>x.spl==='SPLEX'&&P.layoutOf(x))||L.find(x=>P.layoutOf(x));";
+const SAT="const A=P.schedOf('월드타워'),dt=Object.keys(A).sort().find(id=>new Date(id+'T00:00:00').getDay()===6&&id>window.DATA.today)||Object.keys(A).sort()[3];const L=A[dt]||[];let s=L.find(x=>x.m==='숀 더 쉽: 공포의 털보 괴물'&&x.spl&&x.s>='20:00'&&P.layoutOf(x))||L.find(x=>x.spl==='SPLEX'&&x.s>='20:00'&&P.layoutOf(x))||L.find(x=>x.spl==='SPLEX'&&P.layoutOf(x))||L.find(x=>P.layoutOf(x));";
 // 과업별 시작 상태(앱 안에서 실행하는 JS 한 줄, P = 앱의 window.P). 두 버전 모두 같은 상태에서 시작함
 const ST={
  home:'',
- seat2:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);setTimeout(()=>{const bs=[...document.querySelectorAll('#stage > section:last-child button')];bs[4]&&bs[4].click();bs[4]&&bs[4].click();setTimeout(()=>{const g=[...document.querySelectorAll('#stage > section:last-child button')].find(b=>b.textContent.trim()==='좌석 선택');g&&g.click()},250)},450)",
+ seat2:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)};setTimeout(()=>{const bs=[...document.querySelectorAll('#stage > section:last-child button')];bs[4]&&bs[4].click();bs[4]&&bs[4].click();setTimeout(()=>{const g=[...document.querySelectorAll('#stage > section:last-child button')].find(b=>b.textContent.trim()==='좌석 선택');g&&g.click()},250)},450)",
  wt_page:"P.openTheater('월드타워',{tabbar:'ev'})",
  bk_py:"P.openBooking({theater:'평촌(범계역)'})",
  bk_wt:"P.openBooking({theater:'월드타워'})",
  // 나란히 앉을 자리가 없는 회차: 같은 줄에서 한 자리씩 건너 팔린 상태로 만들어 인원 2명이 나란히 앉을 수 없게 함
- noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id)",
- people:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id)"
+ noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}",
+ people:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}"
 };
 const ALLT=[
  {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:180,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
@@ -585,7 +585,7 @@ function startCode(t){const k=startOf(t);let js=ST[k]||'';
   if(t.id==='T2')js="P.openBooking({theater:'평촌(범계역)',movie:"+JQ(MOVIE_T)+"})";
   else if(t.id==='T3')js=S.ver==='asis'?"P.openTheater("+JQ(((CARRY.slots||[]).filter(Boolean)[0])||'월드타워')+",{tabbar:'ev'})":bkCode(false);
   else if(t.id==='T4')js=bkCode(true);
-  else if(CARRY.ses&&['T5','T6','T7'].includes(t.id)&&js.indexOf(SAT)===0)js=SAT+"try{const q="+JQ(CARRY.ses)+",A2=(P.schedOf(q.th)||{})[q.dt]||[],s3=A2.find(x=>x.m===q.title&&x.s===q.start&&P.layoutOf(x));if(s3)s=s3}catch(e){}"+js.slice(SAT.length);
+  else if(CARRY.ses&&CARRY.ses.title===MOVIE_T&&['T5','T6','T7'].includes(t.id)&&js.indexOf(SAT)===0)js=SAT+"try{const q="+JQ(CARRY.ses)+",A2=(P.schedOf(q.th)||{})[q.dt]||[],s3=A2.find(x=>x.m===q.title&&x.s===q.start&&P.layoutOf(x));if(s3)s=s3}catch(e){}"+js.slice(SAT.length);
   return js}
 function startRun(){if(phase==='run')return;cover('load');
   const go2=ok=>{L={t0:performance.now(),taps:0,backs:0,scrolls:0,restarts:0,first:null,path:[],lastScroll:0,log:[],stalls:0,miss:0,feat:new Set(),lastT:0};phase='run';cover();bar();syncSw();panel();sheet(false);rrSnap()};
@@ -614,7 +614,7 @@ function commitRun(extra){const t=T();
   const r=Object.assign({},pendingRun,extra,{verdict:''});
   const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();pendingRun=null;$('#ov').classList.remove('on');phase='idle';
   if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else endVer()}
-function endVer(){if(DB.sus&&DB.sus[rk()])return afterSus();susBox()}
+function endVer(){afterSus()}
 function afterSus(){if(FLOW&&S.ver==='asis')return transBox();results();show('res')}
 function transBox(){
   $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>첫 번째 앱 평가가 끝났습니다</h2><p>이어서 개선된 앱으로 같은 과업을 수행합니다.<br>준비가 되면 아래 버튼을 눌러 주세요.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri big" id="trGo">이어서 시작</button></div></div>';
@@ -642,7 +642,7 @@ function panel(){const p=$('#panel');
   p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
    '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
    '<div class="sum">'+esc(t.sum)+'</div><div class="tx">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했습니다.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매하세요.</div>'+
-   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':'');
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row" style="margin-top:4px"><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
   $('#goal').textContent=t.id+' · '+t.sum;$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
