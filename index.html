@@ -301,6 +301,10 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
 .nt.tr .trl b{font-size:14px}
 .nt.tr .trl ul{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--ink2)}
 
+#svf{display:block;width:100%;height:100vh;height:100dvh;border:0;background:var(--bg)}
+body.t-sv{overflow:auto}
+body.t-sv .top{display:none}
+
 </style>
 </head>
 <body>
@@ -350,6 +354,8 @@ body:not(.lab) .gtm,body:not(.lab) #timer{display:none!important}
     </div>
   </div>
 </div></section>
+
+<section class="view" id="vSv"><iframe id="svf" title="사후 설문"></iframe></section>
 
 <section class="view" id="vRes"><div class="rw">
   <div class="thanks" id="thanks" hidden><div class="ck">✓</div><h1>끝까지 함께해 주셔서 고마워요</h1><p class="lead">참여해 주셔서 감사해요.</p></div>
@@ -412,10 +418,10 @@ const RUNS=()=>DB.runs[rk()]||(DB.runs[rk()]={});
 const fmt=ms=>ms==null?'—':(ms/1000).toFixed(1)+'초';
 
 /* ───── 화면 전환 ───── */
-function show(v){S.view=v;['Start','Task','Res'].forEach(n=>$('#v'+n).classList.toggle('on','v'+n==='v'+({start:'Start',task:'Task',res:'Res'})[v]));
+function show(v){S.view=v;['Start','Task','Res','Sv'].forEach(n=>$('#v'+n).classList.toggle('on','v'+n==='v'+({start:'Start',task:'Task',res:'Res',sv:'Sv'})[v]));
   const inApp=v!=='start';$('#who').hidden=!inApp;$('#bHome').hidden=!inApp;$('#bRes').hidden=true;
   $('#who').textContent=(S.mode==='free'?'자유 체험':'참가자 '+S.code);
-  document.body.classList.remove('t-start','t-task','t-res');document.body.classList.add('t-'+v);if(v==='task')sheet(true);else sheet(false);
+  document.body.classList.remove('t-start','t-task','t-res','t-sv');document.body.classList.add('t-'+v);if(v==='task')sheet(true);else sheet(false);
   syncSw();bar();window.scrollTo(0,0);setTimeout(fit,0);setTimeout(fit,250)}
 function sheet(on){document.body.classList.toggle('sheet',!!on);const m=$('#mt');if(m)m.setAttribute('aria-expanded',on?'true':'false');setTimeout(fit,0)}
 const MOB=()=>matchMedia('(max-width:860px)').matches;
@@ -511,8 +517,10 @@ function resync(){if(!REC_ENDPOINT)return;try{const items=[];
     if(!r||(v!=='asis'&&v!=='tobe'))continue;
     const ok=['asis','tobe'].every(vv=>{const q=DB.runs[nm+'|'+vv]||{};return ALLT.filter(t=>t.skip!==vv).every(t=>q[t.id])});
     if(!ok)continue;
+    const legacy=['asis','tobe'].every(vv=>Object.values(DB.runs[nm+'|'+vv]||{}).every(x=>x.at&&Date.parse(x.at)<SVEPOCH));
+    if(!legacy&&!(DB.sv&&DB.sv[nm]))continue;
     for(const t of ALLT.filter(t=>t.skip!==v)){const x=r[t.id];if(x&&!x.sent)items.push(resItem(nm,v,t,x))}}
-  sendItems(items)}catch(e){}}
+  sendItems(items);sendSurveys()}catch(e){}}
 setTimeout(resync,1500);
 function sendRec(id,ev){if(!REC_ENDPOINT||!S.rec||!ev||ev.length<2)return;try{qsend(JSON.stringify({app:'lcu',code:S.code,ver:S.ver,task:id,t:Date.now(),ua:navigator.userAgent.slice(0,120),ev:ev}))}catch(e){}}
 async function recList(){const m=$('#rcMsg'),box=$('#rcList');const k=$('#rcKey').value.trim();if(!k){m.textContent='키를 입력하세요.';return}
@@ -669,7 +677,16 @@ function commitRun(extra){const t=T();
   const rr=r._rr;delete r._rr;r.vid=!!(rr&&rr.length>1);if(r.vid){idbPut(rk()+'|'+t.id,rr);sendRec(t.id,rr)}RUNS()[t.id]=r;save();sendResult(t,S.ver,r);pendingRun=null;$('#ov').classList.remove('on');phase='idle';
   if(S.i<TASKS.length-1){S.i++;CONT=true;panel();bar();syncSw();sheet(true);cover('idle')}else endVer()}
 function endVer(){afterSus()}
-function afterSus(){if(FLOW&&S.ver==='asis')return transBox();flushQ();results();show('res')}
+function afterSus(){if(FLOW&&S.ver==='asis')return transBox();if(FLOW)return svStart();flushQ();results();show('res')}
+/* 사후 설문: To-Be 끝에 설문 화면(iframe)을 띄우고, 제출하면 과업 결과와 설문을 함께 서버로 보냄. 설문을 끝내야 저장됨 */
+const SVEPOCH=Date.parse('2026-11-29T05:00:00+09:00');
+function svStart(){S.view='sv';show('sv');const f=$('#svf');f.src='survey.html?'+Date.now();window.scrollTo(0,0)}
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.lcu!=='survey'||e.source!==$('#svf').contentWindow)return;
+  DB.sv=DB.sv||{};DB.sv[S.code]={a:d.a||{},at:d.at||new Date().toISOString(),sent:0};save();flushQ();sendSurveys();results();show('res')});
+async function postSv(items){try{const r=await fetch(REC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'survey',items})});const j=await r.json();return !!(j&&j.ok)}catch(e){return false}}
+async function sendSurveys(){if(!REC_ENDPOINT||!DB.sv)return;const names=Object.keys(DB.sv).filter(n=>DB.sv[n]&&!DB.sv[n].sent);if(!names.length)return;
+  const items=names.map(n=>({rid:n+'|survey',name:n,ver:'tobe',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:DB.sv[n].a,at:DB.sv[n].at}));
+  if(await postSv(items)){names.forEach(n=>{DB.sv[n].sent=1});save()}}
 function transBox(){
   $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>개선된 앱으로 같은 과제를 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">개선된 앱 시작할게요</button></div></div>';
   $('#ov').classList.add('on','tr');

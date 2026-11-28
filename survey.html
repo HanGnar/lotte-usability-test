@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>사후 설문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script>(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap";document.head.appendChild(l)}catch(e){}})()</script>
+<style>
+/* 사용성 평가 사이트(hangnar.github.io/lotte-usability-test)와 같은 체계:
+   흰 바탕 · 연회색 카드(20px) · 파랑 하나 · 알약 버튼 · 테두리 없음 · 760px 한 줄 · 860px 이하 모바일 */
+:root{
+  --bg:#fff; --paper:#f5f5f7; --line:#d2d2d7; --ink:#1d1d1f; --ink2:#424245; --mute:#6e6e73;
+  --soft:#fff; --fill:#e8e8ed; --bar:rgba(255,255,255,.82); --btn:#1d1d1f; --onbtn:#fff;
+  --accent:#0071e3; --onaccent:#fff; --okbg:rgba(0,113,227,.1); --warn:#d70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000; --paper:#1d1d1f; --line:#424245; --ink:#f5f5f7; --ink2:#d2d2d7; --mute:#86868b;
+  --soft:#2c2c2e; --fill:#2c2c2e; --bar:rgba(29,29,31,.82); --btn:#f5f5f7; --onbtn:#000;
+  --accent:#2997ff; --onaccent:#000; --okbg:rgba(41,151,255,.18); --warn:#ff6961; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000; --paper:#1d1d1f; --line:#424245; --ink:#f5f5f7; --ink2:#d2d2d7; --mute:#86868b;
+  --soft:#2c2c2e; --fill:#2c2c2e; --bar:rgba(29,29,31,.82); --btn:#f5f5f7; --onbtn:#000;
+  --accent:#2997ff; --onaccent:#000; --okbg:rgba(41,151,255,.18); --warn:#ff6961; color-scheme:dark}
+*{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;letter-spacing:-.011em;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 64px}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#form{display:flex;flex-direction:column;gap:20px}
+@media (max-width:600px){#form{gap:14px}}
+header{display:flex;flex-direction:column;gap:0;padding-bottom:8px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 4px}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.03em;margin:4px 0 10px;text-wrap:balance}
+.lead{font-size:18px;line-height:1.6;color:var(--ink2);margin:0 0 20px;text-wrap:pretty}
+.meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.meta label{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500}
+.meta input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;min-width:0}
+.meta input[type=text]{width:140px}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:500;color:var(--mute);
+  padding:12px 0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:4px;background:var(--fill);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;border-radius:0 3px 3px 0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.part{margin:40px 0 4px;display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.part b{font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.3}
+.part span{color:var(--mute);font-size:14px;line-height:1.5}
+.q{background:var(--paper);border-radius:20px;padding:24px 22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 0 0 0 transparent}
+.q.missing{box-shadow:0 0 0 2px var(--warn)}
+.qhead{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qtt{display:flex;align-items:baseline;gap:10px;margin:0;font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);letter-spacing:-.02em}
+.num{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}
+.qt{margin:0;min-width:0;font-size:15.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+.hint{margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
+.mod{font-size:12px;font-weight:500;color:var(--mute);background:var(--fill);border-radius:99px;padding:4px 11px;align-self:flex-start}
+body.hide-mod .mod{display:none}
+.shots{display:flex;gap:10px;flex-wrap:wrap}
+.shots img{display:block;width:calc(50% - 5px);max-width:240px;height:auto;aspect-ratio:430/932;border-radius:14px;background:var(--fill)}
+.ends{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:13.5px;font-weight:500;color:var(--ink2);margin-bottom:-6px}
+.ends span{max-width:48%}
+.ends span:last-child{text-align:right}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale button{border:0;background:var(--fill);color:var(--ink);border-radius:12px;padding:12px 0;font-size:16px;font-variant-numeric:tabular-nums;transition:transform .15s,background .2s}
+.scale button.on{background:var(--btn);color:var(--onbtn);animation:pop .22s}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;transition:border-color .2s,background .2s,transform .15s}
+.opt .mk{flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+.opt.on{border-color:var(--accent);background:var(--soft)}
+.opt.on .mk{border-color:var(--accent);box-shadow:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.opt.rk .rkn{border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.opt.rk.on .rkn{border-color:var(--accent);background:var(--accent);color:var(--onaccent);box-shadow:none;animation:pop .22s}
+.rkl{flex:1;min-width:0}
+.rkt{flex:none;font-size:13px;font-weight:600;color:var(--accent);animation:pop .22s}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fcard{flex-direction:column;align-items:stretch;gap:10px;padding:8px 8px 12px;font-size:13.5px;line-height:1.45}
+.fcard .ph{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:430/932;object-fit:contain;background:var(--fill);border-radius:10px}
+.fcard .ph.none{display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mute);font-size:28px}
+.fcard .fl{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.fcard .mk{width:18px;height:18px;margin-top:0}
+.extra{display:flex;flex-wrap:wrap;gap:6px}
+.extra .opt{padding:10px 14px;font-size:13.5px;color:var(--ink2);align-items:center}
+.extra .opt .mk{margin-top:0}
+.row{display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.rowt{font-size:15px;font-weight:500;color:var(--ink)}
+.ab{display:grid;gap:8px}
+.ab div{border-radius:12px;padding:12px 14px;background:var(--soft);font-size:15px}
+.ab b{color:var(--accent);margin-right:8px}
+.foot{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.btn{border:0;background:var(--fill);color:var(--ink);border-radius:980px;padding:15px 22px;font-size:17px;font-weight:500;width:100%;transition:transform .15s,background .2s}
+.btn.pri{background:var(--accent);color:var(--onaccent);font-weight:600}
+.btn.ghost{background:var(--fill);color:var(--ink)}
+.btn:active,.opt:active,.scale button:active{transform:scale(.97)}
+.notice{background:var(--paper);border-radius:20px;padding:18px 20px;font-size:15px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 2px var(--warn)}
+.notice .acts{display:flex;flex-wrap:wrap;gap:8px}
+.notice .acts button{flex:1;min-width:140px;padding:12px 16px;font-size:15px}
+.done{background:var(--paper);border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;gap:12px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--accent);display:grid;place-items:center;font-size:32px;font-weight:700;margin:0 auto 4px}
+.done h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.025em;text-align:center}
+.status{font-size:15px;text-align:center;color:var(--ink2)}
+.status.bad{color:var(--warn)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border-radius:12px;padding:14px;font:12.5px/1.6 ui-monospace,Menlo,monospace;margin:0;max-height:320px;overflow:auto}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:none}}
+@media (max-width:860px){
+  h1{font-size:28px}
+  .lead{font-size:16px}
+  .btn,.opt,.scale button{min-height:44px}
+  .scale button{padding:14px 0}
+}
+@media (max-width:600px){
+  body{padding-block:20px 40px}
+  .wrap{gap:12px}
+  header{padding-bottom:0}
+  .eyebrow{font-size:13px;margin-bottom:2px}
+  h1{font-size:24px;margin:2px 0 8px}
+  .lead{font-size:15px;line-height:1.6;margin-bottom:6px}
+  .progress{padding:10px 0;font-size:12px}
+  .part{margin:28px 0 2px;padding:0 2px}
+  .part b{font-size:20px}
+  .part span{font-size:13px}
+  .q{padding:20px 16px;border-radius:18px;gap:16px}
+  .qtt{font-size:16.5px;gap:8px}
+  .qt{font-size:15px;line-height:1.6}
+  .hint{font-size:12.5px}
+  .opts{gap:6px}
+  .opt{padding:12px;gap:10px;font-size:14.5px;border-radius:12px}
+  .extra .opt{font-size:13px;padding:8px 12px}
+  .ends{font-size:12px;margin-bottom:-8px}
+  .scale{gap:5px}
+  .scale button{border-radius:10px;font-size:15px}
+  .row{gap:10px;padding-top:16px}
+  .rowt{font-size:14px;line-height:1.5}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fcard:has(.ph.none){grid-column:1 / -1;flex-direction:row;align-items:center;padding:12px}
+  .fcard .ph.none{display:none}
+  .fcard{padding:5px 5px 9px;gap:8px;font-size:12px;line-height:1.4;border-radius:12px}
+  .fcard .ph{border-radius:8px}
+  .fcard .fl{gap:5px}
+  .fcard .mk{width:16px;height:16px}
+  .shots{gap:8px}
+  .shots img{width:calc(50% - 4px);border-radius:12px}
+  textarea{min-height:84px}
+  .btn{font-size:16px;padding:14px 20px}
+  .notice{padding:16px}
+  .done{padding:24px 16px}
+}
+@media (max-width:360px){
+  .fcard{font-size:11.5px}
+  .qtt{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">마지막 단계</p>
+    <h1>사후 설문</h1>
+    <p class="lead">방금 사용한 앱을 기준으로 답변해 주세요. 해당 기능을 보거나 사용하지 않았다면 각 문항의 해당 응답을 선택해 주세요.</p>
+  </header>
+  <div class="progress"><span id="pcount">0 / 0</span><div class="bar"><i id="pbar"></i></div></div>
+  <form id="form" novalidate></form>
+  <div class="foot" id="foot">
+    <div class="notice" id="miss" hidden></div>
+    <button class="btn pri" type="button" id="submit">설문 제출</button>
+  </div>
+</div>
+
+<script>
+const S7 = (L, R) => ({ L, R });
+const Q = [
+  { part: '1부 · 전체 인상', note: '화면을 띄우지 않고 답합니다.' },
+  { id: 'q2', s: '기존 롯데시네마 앱과 비교', type: 'scale', ...S7('매우 불편', '매우 편함'),
+    t: '평소 쓰던 기존 롯데시네마 앱 화면과 비교했을 때, 오늘 사용한 화면으로 예매하는 과정은 어땠나요?',
+    extra: ['기존 롯데시네마 앱을 사용해 본 적 없다'] },
+  { id: 'q3', s: '기능 인지도', type: 'multi', grid: true, imgs: ['f_spmovies','f_purpose','f_spcompare','f_view','f_search','f_region','f_side','f_other'],
+    t: '오늘 사용한 앱에 아래 기능이 있다는 것을 알아차렸나요? 알아차린 기능을 모두 골라 주세요.',
+    h: '직접 눌러 보지 않았더라도, 화면에서 본 기억이 있으면 선택해 주세요.',
+    opts: ['스페셜관에서 상영하는 영화만 모아 보기', '관람 목적(GV, 콘서트 등)별로 영화 찾기', '스페셜관끼리 화면·음향·좌석·요금 비교하기', '좌석에서 스크린이 보이는 모습 미리 보기(좌석 시야)',
+      '영화·영화관·지역을 한 번에 검색하기', '지역별로 영화관 찾기', '두 영화관의 상영 회차를 나란히 보기', '좌석이 없을 때 같은 조건으로 다른 영화관 회차 보기', '알아차린 기능이 없다'],
+    excl: ['알아차린 기능이 없다'], mod: '화면을 따로 띄우지 않습니다 (문항 안 사진 사용)' },
+
+  { part: '2부 · 과업별 평가', note: '질문마다 해당 화면을 띄워 드립니다. 화면을 보며 답해 주세요.' },
+  { id: 'q7', s: '스페셜관 상영 시간', type: 'scale', img: ['f_sptimes'], ...S7('매우 어려웠다', '매우 쉬웠다'),
+    t: '예매 과정에서, 스페셜관에서 상영하는 영화의 시간표를 쉽게 알아볼 수 있었나요?',
+    extra: ['스페셜관 시간표를 보지 못했다'], mod: '예매 시트 회차 목록' },
+  { id: 'q8', s: '스페셜관 비교', type: 'single', img: ['f_spinfo','f_spcompare'],
+    t: '예매 과정에서 각 스페셜관의 화면·음향·좌석·요금 정보를 비교할 수 있었나요?',
+    opts: ['비교할 수 있었다', '비교할 수 있는 화면을 찾지 못했다', '화면은 봤지만 비교하지 않았다'], mod: '스페셜관 정보 · 비교 화면' },
+  { id: 'q8b', sub: true, showIf: ['q8', '비교할 수 있었다'], s: '스페셜관 비교 정보의 도움', type: 'scale', ...S7('전혀 도움이 되지 않았다', '매우 도움이 됐다'),
+    t: '있었다면, 그 정보가 어떤 스페셜관에서 영화를 볼지 결정하는 데 얼마나 도움이 되었나요?' },
+  { id: 'q9', s: '스페셜관 선택에 영향을 준 것', type: 'rank', img: ['f_spcompare'], max: 3, other: true,
+    t: '앱 내에서 스페셜관들을 비교할 때 크게 영향을 준 정보를 1위부터 3위까지 순서대로 골라 주세요.',
+    h: '누른 순서대로 1위, 2위, 3위가 매겨집니다. 다시 누르면 취소됩니다.',
+    opts: ['화면 크기나 영상에 대한 설명', '음향에 대한 설명', '좌석 형태나 편안함에 대한 설명', '좌석 시야 미리보기', '회차 카드의 스페셜관 유형 표시',
+      '가격이나 상영시간', '차이를 충분히 알지 못해 익숙한 스페셜관을 골랐다', '스페셜관을 비교하지 않았다'],
+    excl: ['스페셜관을 비교하지 않았다'], mod: '스페셜관 정보 · 비교 화면' },
+  { id: 'q9b', sub: true, s: '실제 예매에서 중요한 정보', type: 'text', optional: true,
+    t: '실제 스페셜관을 선택해 결제할 때 어떤 정보를 가장 중요시하나요?', ph: '한두 문장' },
+  { id: 'q10', s: '좌석 시야', type: 'multi', img: ['f_view'], other: true,
+    t: '선택한 좌석에서 스크린이 어떻게 보이는지 미리 본 것(좌석 시야)은 앉을 자리를 고르는 데 어떤 영향을 줬나요? 해당하는 것을 모두 골라 주세요.',
+    opts: ['처음 고른 좌석이 괜찮다고 판단하는 데 도움이 됐다', '다른 좌석으로 바꾸는 계기가 됐다', '다른 스페셜관을 고려하는 계기가 됐다',
+      '시야 차이를 구분하기 어려워 선택에 활용하지 못했다', '실제 시야와 얼마나 비슷한지 알 수 없어 참고하기 어려웠다', '좌석 시야를 사용하지 않았다'],
+    excl: ['좌석 시야를 사용하지 않았다'], mod: '좌석 시야 화면' },
+  { id: 'q11', s: '같은 조건으로 다른 영화관 비교', type: 'scale', img: ['f_seat','f_other'], L: '매우 불만족', R: '매우 만족',
+    t: '좌석 선택 화면의 ‘같은 조건으로 다른 영화관 보기’ 기능에 얼마나 만족하셨나요?',
+    extra: ['이 기능을 사용하지 않았다'], mod: '같은 조건으로 다른 영화관 팝업' },
+  { id: 'q11b', sub: true, s: '다른 영화관 비교 시 고려할 조건', type: 'multi', other: true,
+    t: '같은 조건으로 다른 영화관을 비교하려고 할 때, 어떤 조건까지 같게 유지되면 좋겠나요? 모두 골라 주세요.',
+    opts: ['같은 날짜', '같은 시간대(앞뒤 1시간 이내)', '같은 스페셜관 종류', '같은 인원', '비슷한 좌석 위치', '지금 영화관에서 가까운 거리', '비슷한 가격'] },
+
+  { part: '3부 · 종합', note: '화면을 띄우지 않고 답합니다.' },
+  { id: 'q15', s: '가장 먼저 개선할 점', type: 'single', other: true,
+    t: '실제로 이 앱을 사용한다면, 가장 먼저 개선됐으면 하는 한 가지는 무엇인가요?',
+    opts: ['버튼이나 기능을 더 쉽게 찾을 수 있도록 배치하기', '메뉴 이름이나 안내 문구를 이해하기 쉽게 바꾸기', '영화관과 회차의 비교 정보를 한눈에 보여주기',
+      '스페셜관의 특징과 차이를 더 자세히 설명하기', '좌석 시야를 더 구체적으로 확인할 수 있게 하기', '영화관·회차 변경 시 유지되거나 바뀌는 정보를 명확히 알려주기', '현재 상태로도 충분하다'] },
+  { id: 'q16', s: '기능별 필요도', type: 'matrix', ...S7('전혀 필요하지 않다', '매우 필요하다'),
+    t: '오늘 본 기능 중, 실제로 영화를 예매할 때 다음 기능이 얼마나 필요하다고 생각하시나요?',
+    rows: ['통합 검색 (홈 화면에서 영화·영화관·지역을 한 번에 검색하기)', '나란히 보기 (두 영화관의 시간표를 나란히 비교하기)', '스페셜관 정보 (스페셜관의 특징과 차이 확인하기)',
+      '이 조건으로 다른 영화관 보기 (기존 조건을 유지하며 다른 영화관 찾기)', '좌석 시야 보기 (좌석을 고르기 전에 시야 미리 보기)'],
+    extra: '이용하지 않아 판단하기 어렵다' },
+
+  { part: '4부 · 평소 영화 관람', note: '오늘 사용한 화면과 별개로, 평소 영화를 고르고 보는 방식에 대한 질문입니다.' },
+  { id: 'q17', s: '스페셜관 이용 경험', type: 'single',
+    t: '최근 6개월 동안 영화관에서 본 영화 중, 스페셜관(샤롯데, 수퍼플렉스, 수퍼4D, 리클라이너, 광음시네마 등)에서 본 영화는 몇 편인가요?',
+    opts: ['0편', '1편', '2~3편', '4편 이상', '최근 6개월 동안 영화관에 가지 않았다'] },
+  { id: 'q18', s: '스페셜관을 자주 이용하지 않는 이유', type: 'multi', other: true,
+    t: '스페셜관을 자주 이용하지 않는 이유가 있다면 모두 골라 주세요.',
+    opts: ['가격이 부담된다', '가까운 영화관에 원하는 스페셜관이 없다', '원하는 시간에 스페셜관 회차가 없다', '일반관과 무엇이 다른지 잘 모른다',
+      '어느 영화관에서 어떤 영화를 스페셜관으로 상영하는지 찾기 번거롭다', '일반관으로도 충분하다', '함께 보는 사람의 선호에 따른다', '이미 자주 이용하고 있다'] },
+  { id: 'q22', s: '스페셜관 관람 의향 변화', type: 'scale', ...S7('전혀 그렇지 않다', '매우 그렇다'),
+    t: '오늘 사용한 기능들이 실제 롯데시네마 앱에 있다면, 보고 싶은 영화를 일반관이 아닌 스페셜관으로 관람하고 싶을 것 같나요?',
+    extra: ['잘 모르겠다'] },
+  { id: 'q25', s: '실제 예매 경험', type: 'text', optional: true,
+    t: '최근 영화 예매에서 영화관이나 회차를 고르기 어려웠던 상황이 떠오르나요? 그때 무엇이 어려웠고, 어떻게 해결하셨나요?', ph: '선택 응답' },
+];
+
+const QS = Q.filter(q => q.id);
+let n = 0, sc = 0; QS.forEach(q => { if (q.sub) q.no = n + '-' + (++sc); else { q.no = String(++n); sc = 0; } });
+const KEY = 'lc-tobe-survey-draft';
+let A = {};
+A = {};
+const save = () => {};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function scaleHTML(id, cur, L, R, row, pts = 5) {
+  const r = row == null ? '' : ` data-row="${row}"`;
+  let h = `<div class="ends"><span>${esc(L)}</span><span>${esc(R)}</span></div><div class="scale" role="radiogroup" style="grid-template-columns:repeat(${pts},1fr)">`;
+  for (let i = 1; i <= pts; i++) h += `<button type="button" data-k="v" data-q="${id}"${r} data-v="${i}" class="${cur === i ? 'on' : ''}" aria-pressed="${cur === i}" aria-label="${i}점">${i}</button>`;
+  return h + '</div>';
+}
+function rankBtn(q, label, rank) {
+  return `<button type="button" class="opt rk ${rank ? 'on' : ''}" data-k="r" data-q="${q.id}" data-v="${esc(label)}" aria-pressed="${!!rank}"><span class="mk rkn">${rank || ''}</span><span class="rkl">${esc(label)}</span>${rank ? `<span class="rkt">${rank}위</span>` : ''}</button>`;
+}
+const vis = q => !q.showIf || A[q.showIf[0]] === q.showIf[1];
+function applyCond() { QS.filter(q => q.showIf).forEach(q => { const el = document.getElementById(q.id); if (el) el.hidden = !vis(q); }); }
+function optBtn(id, label, on, multi, cls = '', row) {
+  const r = row == null ? '' : ` data-row="${row}"`;
+  return `<button type="button" class="opt ${multi ? 'sq' : ''} ${on ? 'on' : ''} ${cls}" data-k="${multi ? 'm' : 's'}" data-q="${id}"${r} data-v="${esc(label)}" aria-pressed="${on}"><span class="mk"></span><span>${esc(label)}</span></button>`;
+}
+function body(q) {
+  const v = A[q.id];
+  let h = '';
+  if (q.type === 'scale') {
+    h += scaleHTML(q.id, v, q.L, q.R, null, q.pts || 5);
+    if (q.extra) h += '<div class="extra">' + q.extra.map(x => optBtn(q.id, x, v === x, false)).join('') + '</div>';
+  } else if (q.type === 'matrix') {
+    const m = v || {};
+    q.rows.forEach((rt, i) => {
+      h += `<div class="row"><div class="rowt">${'①②③④⑤⑥⑦⑧'[i]} ${esc(rt)}</div>${scaleHTML(q.id, m[i], q.L, q.R, i)}<div class="extra">${optBtn(q.id, q.extra, m[i] === q.extra, false, '', i)}</div></div>`;
+    });
+  } else if (q.type === 'rank') {
+    const arr = v || [], opts = q.other ? [...q.opts, '기타'] : q.opts;
+    h += '<div class="opts">' + opts.map(o => rankBtn(q, o, arr.indexOf(o) + 1)).join('') + '</div>';
+    if (q.other && arr.includes('기타')) h += `<input type="text" class="etc" id="${q.id}_etc" data-etc="${q.id}" placeholder="기타 — 직접 입력" value="${esc(A[q.id + '_etc'] || '')}">`;
+  } else if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    if (q.ab) h += `<div class="ab"><div><b>A</b>${esc(q.ab[0])}</div><div><b>B</b>${esc(q.ab[1])}</div></div>`;
+    const opts = q.other ? [...q.opts, '기타'] : q.opts;
+    if (q.grid) h += '<div class="fgrid">' + opts.map((o, i) => {
+      const on = multi ? (v || []).includes(o) : v === o, none = (q.excl || []).includes(o);
+      return `<button type="button" class="opt fcard ${multi ? 'sq' : ''} ${on ? 'on' : ''}" data-k="${multi ? 'm' : 's'}" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${on}">${none || !(q.imgs && q.imgs[i]) ? '<span class="ph none">–</span>' : '<img class="ph" src="img/' + q.imgs[i] + '.jpg" alt="' + esc(o) + ' 화면" width="258" height="559" decoding="async">'}<span class="fl"><span class="mk"></span><span>${esc(o)}</span></span></button>`;
+    }).join('') + '</div>';
+    else h += '<div class="opts">' + opts.map(o => optBtn(q.id, o, multi ? (v || []).includes(o) : v === o, multi)).join('') + '</div>';
+    const etcOn = multi ? (v || []).includes('기타') : v === '기타';
+    if (q.other && etcOn) h += `<input type="text" class="etc" id="${q.id}_etc" data-etc="${q.id}" placeholder="기타 — 직접 입력" value="${esc(A[q.id + '_etc'] || '')}">`;
+  } else if (q.type === 'text') {
+    h += `<textarea id="${q.id}_t" data-t="${q.id}" placeholder="${esc(q.ph || '')}">${esc(v || '')}</textarea>`;
+  }
+  return h;
+}
+function card(q) {
+  const hint = [q.h, q.type === 'multi' ? '중복 선택 가능' : ''].filter(Boolean).join(' · ');
+  return `<div class="qhead"><h3 class="qtt"><span class="num">${q.sub ? q.no : String(q.no).padStart(2, '0')}</span><span>${esc(q.s)}</span></h3><p class="qt">${esc(q.t)}</p>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`
+    + (q.img ? '<div class="shots">' + q.img.map(x => `<img src="img/${x}.jpg" alt="${esc(q.s)} 화면" width="258" height="559" decoding="async">`).join('') + '</div>' : '') + body(q);
+}
+const form = document.getElementById('form');
+function renderAll() {
+  form.innerHTML = Q.map(q => q.part
+    ? ''
+    : `<section class="q" id="${q.id}">${card(q)}</section>`).join('');
+  applyCond(); progress();
+}
+function sync(id) { const q = QS.find(x => x.id === id); const el = document.getElementById(id); el.innerHTML = card(q); el.classList.remove('missing'); }
+function answered(q) {
+  const v = A[q.id];
+  if (q.type === 'matrix') return !!v && q.rows.every((_, i) => v[i] != null);
+  if (q.type === 'multi' || q.type === 'rank') return Array.isArray(v) && v.length > 0;
+  return v != null && v !== '';
+}
+function progress() {
+  const req = QS.filter(q => !q.optional && vis(q));
+  const d = req.filter(answered).length;
+  document.getElementById('pcount').textContent = `${d} / ${req.length}`;
+  document.getElementById('pbar').style.width = (d / req.length * 100) + '%';
+}
+form.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const id = b.dataset.q, q = QS.find(x => x.id === id), k = b.dataset.k, row = b.dataset.row;
+  let val = k === 'v' ? +b.dataset.v : b.dataset.v;
+  if (q.type === 'matrix') { A[id] = A[id] || {}; A[id][row] = A[id][row] === val ? undefined : val; if (A[id][row] === undefined) delete A[id][row]; }
+  else if (k === 'm') {
+    let arr = A[id] || [];
+    if (arr.includes(val)) arr = arr.filter(x => x !== val);
+    else if ((q.excl || []).includes(val)) arr = [val];
+    else arr = [...arr.filter(x => !(q.excl || []).includes(x)), val];
+    A[id] = arr;
+  } else if (k === 'r') {
+    let arr = A[id] || [];
+    if (arr.includes(val)) arr = arr.filter(x => x !== val);
+    else if ((q.excl || []).includes(val)) arr = [val];
+    else { arr = arr.filter(x => !(q.excl || []).includes(x)); if (arr.length < (q.max || 3)) arr.push(val); }
+    A[id] = arr;
+  } else { A[id] = A[id] === val ? null : val; }
+  save(); sync(id); applyCond(); progress();
+});
+form.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.etc) A[t.dataset.etc + '_etc'] = t.value;
+  if (t.dataset.t) A[t.dataset.t] = t.value;
+  save(); progress();
+});
+
+
+function fmt(q) {
+  const v = A[q.id];
+  if (q.type === 'matrix') return '\n' + q.rows.map((r, i) => `   ${'①②③④⑤⑥⑦⑧'[i]} ${r}: ${v && v[i] != null ? v[i] : '-'}`).join('\n');
+  if (!vis(q)) return ' (해당 없음)';
+  let s = Array.isArray(v) ? (q.type === 'rank' ? v.map((x, i) => `${i + 1}위 ${x}`).join(' / ') : v.join(', ')) : (v == null || v === '' ? '-' : String(v));
+  if (q.other && A[q.id + '_etc'] && (Array.isArray(v) ? v.includes('기타') : v === '기타')) s += ` (기타: ${A[q.id + '_etc']})`;
+  return ' ' + s;
+}
+function summaryText() {
+  return [`제출: ${new Date().toLocaleString('ko-KR')}`, '']
+    .concat(QS.map(q => `${q.no}. ${q.s}:${fmt(q)}`)).join('\n');
+}
+
+const miss = document.getElementById('miss');
+document.getElementById('submit').addEventListener('click', () => {
+  const left = QS.filter(q => !q.optional && vis(q) && !answered(q));
+  if (left.length && miss.dataset.ok !== '1') {
+    left.forEach(q => document.getElementById(q.id).classList.add('missing'));
+    miss.hidden = false; miss.dataset.ok = '1';
+    miss.innerHTML = `<div>답하지 않은 문항이 있습니다: ${left.map(q => q.no + '번').join(', ')}</div><div class="acts"><button type="button" class="btn ghost" id="goto">첫 빈 문항으로 이동</button><button type="button" class="btn pri" id="force">이대로 제출</button></div>`;
+    document.getElementById('goto').onclick = () => document.getElementById(left[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('force').onclick = finish;
+    return;
+  }
+  finish();
+});
+
+function finish() {
+  const btn = document.getElementById('submit'); btn.disabled = true; btn.textContent = '제출하는 중…';
+  const a = {};
+  QS.forEach(q => { const v = A[q.id]; if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) a[q.id] = v; if (q.other && A[q.id + '_etc']) a[q.id + '_etc'] = A[q.id + '_etc']; });
+  try { parent.postMessage({ lcu: 'survey', a: a, at: new Date().toISOString() }, '*'); } catch (e) {}
+}
+renderAll();
+</script>
+</body>
+</html>
