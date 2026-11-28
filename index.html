@@ -399,7 +399,7 @@ $('#bStart').onclick=()=>{
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 코드 입력 필요';return}
   try{localStorage.setItem('lcu.code',code)}catch(e){}
-  S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);
+  S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};
   phase='idle';L=null;freeStart='home';
   if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
   show('task');panel();bar();loadApp(S.ver,'',()=>{cover();});cover('idle')};
@@ -536,7 +536,7 @@ const DET={
 };
 function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
   const d=DET[T().id],f=typeof d==='function'?d:(d&&d[S.ver]);if(!f||!inApp())return;
-  try{const cw=$('#app').contentWindow,o=snap(cw);L.c=L.c||{hits:0};if(!L.c.init&&o.ses)L.c.init=o.ses;
+  try{const cw=$('#app').contentWindow,o=snap(cw);L.c=L.c||{hits:0};if(!L.c.init&&o.ses)L.c.init=o.ses;try{if(o.B&&o.B.movie)CARRY.movie=o.B.movie;const sl=(o.B&&o.B.slots||[]).filter(Boolean);if(sl.length)CARRY.slots=sl.slice()}catch(e){}
     if(f(o,cw,L.c,S.ver)){if(++L.c.hits>=3)finish('done',true)}else L.c.hits=0}catch(e){}}
 
 /* ───── 과업 진행 ───── */
@@ -544,11 +544,20 @@ const T=()=>TASKS[S.i];
 // 과업 시작 상태: start 가 문자열이면 두 버전 공통, {asis:'..',tobe:'..'} 이면 버전별
 const startOf=t=>typeof t.start==='string'?t.start:t.start[S.ver];
 let CONT=false;
+let CARRY={};
+const JQ=v=>JSON.stringify(v);
+function startCode(t){const k=startOf(t);let js=ST[k]||'';
+  const mv=CARRY.movie,sl=(CARRY.slots||[]).filter(Boolean),th=sl.find(x=>NEARJ.has(String(x).replace(/\(.*$/,'').trim()))||sl.find(x=>NEARJ.has(x))||'월드타워';
+  const mo=mv?",movie:"+JQ(mv):'';
+  if(t.id==='T2'&&mv)js="P.openBooking({theater:'평촌(범계역)'"+mo+"})";
+  else if(t.id==='T3')js=S.ver==='asis'?"P.openTheater("+JQ(th)+",{tabbar:'ev'})":"P.openBooking({theater:"+JQ(th)+mo+"})";
+  else if(t.id==='T4'){const a=sl[0]||'평촌(범계역)';js="P.openBooking({theater:"+JQ(a)+mo+"});"+sl.slice(1,3).map((x,i)=>"try{P.BK.slots["+(i+1)+"]="+JQ(x)+"}catch(e){}").join('')+(sl.length>1?"try{P.renderBK&&P.renderBK()}catch(e){}":'')}
+  return js}
 function startRun(){if(phase==='run')return;cover('load');
   const go2=ok=>{L={t0:performance.now(),taps:0,backs:0,scrolls:0,restarts:0,first:null,path:[],lastScroll:0,log:[],stalls:0,miss:0,feat:new Set(),lastT:0};phase='run';cover();bar();syncSw();panel();sheet(false);rrSnap()};
-  if(CONT&&S.mode==='eval'&&S.i>0){go2(true)}else loadApp(S.ver,ST[startOf(T())],go2)}
+  loadApp(S.ver,startCode(T()),go2)}
 function restart(){const was=phase==='run';cover('load');
-  loadApp(S.ver,S.mode==='free'?ST[freeStart]:ST[startOf(T())],()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
+  loadApp(S.ver,S.mode==='free'?ST[freeStart]:startCode(T()),()=>{if(was&&L){L.restarts++;L.lastScroll=performance.now()}cover()})}
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
   pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();auto?noticeBox():rateBox()}
