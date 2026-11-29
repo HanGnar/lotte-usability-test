@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용성 평가 결과</title>
+<style>
+/* 롯데시네마 사용성 평가 · 결과 보기 v4 시안(2026-11-29 PM2: 섹션 이동 · 핵심 지표 카드 · 미션별 비교 한 표 · 참가자 미션 점=녹화) · 이전 v3 (2026-11-29 PM2) · v3.1 과업별 비교 · 과업별 의견 · 요약 지표 · 미션 표기(2026-11-29 PM3) · v3.2 QA 수정(판정 규칙 · 시간 기준 · 기타 집계 · 툴팁 · 위계 · 말 통일, PM2)
+   디자인: 사용성 평가 웹(src/style.css)과 같은 토큰 · 텍스트는 results/텍스트_위계.md의 7단계만 씀 */
+:root{--seg:#fff;--bg:#fff;--paper:#f5f5f7;--line:#d2d2d7;--line2:#e8e8ed;--ink:#1d1d1f;--ink2:#424245;--mute:#6e6e73;--soft:#fff;--fill:#e8e8ed;--bar:rgba(255,255,255,.82);
+  --accent:#0071e3;--onaccent:#fff;--okbg:rgba(0,113,227,.1);--asis:#aeaeb2;--bad:#1d1d1f;--shadow:0 8px 30px rgba(0,0,0,.12);--dim:rgba(20,23,28,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--seg:#636366;--bg:#000;--paper:#1d1d1f;--line:#424245;--line2:#2c2c2e;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--bar:rgba(29,29,31,.82);
+  --accent:#2997ff;--onaccent:#000;--okbg:rgba(41,151,255,.18);--asis:#636366;--bad:#f5f5f7;--shadow:0 8px 30px rgba(0,0,0,.5);--dim:rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--seg:#636366;--bg:#000;--paper:#1d1d1f;--line:#424245;--line2:#2c2c2e;--ink:#f5f5f7;--ink2:#d2d2d7;--mute:#86868b;--soft:#2c2c2e;--fill:#2c2c2e;--bar:rgba(29,29,31,.82);
+  --accent:#2997ff;--onaccent:#000;--okbg:rgba(41,151,255,.18);--asis:#636366;--bad:#f5f5f7;--shadow:0 8px 30px rgba(0,0,0,.5);--dim:rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+/* 텍스트 위계 7단계 */
+.t1{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.03em}
+.t2{font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.t3{font-size:15px;font-weight:600;line-height:1.4}
+.t4{font-size:14px;font-weight:400;line-height:1.45}
+.t5{font-size:12.5px;font-weight:400;line-height:1.4;color:var(--mute)}
+.n1{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.n2{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.t1,.t2,.t3,.t4,.t5,.n1,.n2{margin:0;white-space:nowrap}
+.ell{overflow:hidden;text-overflow:ellipsis}
+/* 뼈대 */
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.head{padding-block:28px 8px;display:flex;align-items:baseline;gap:12px}
+.head .t5{margin-left:auto}
+section{padding-block:18px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.sh .leg{margin-left:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 16px;font-size:14px;font-weight:400;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+/* 키 입력(처음 한 번) */
+.gate{max-width:420px;margin:12vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px}
+.gate .row{display:flex;gap:8px}
+.gate input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.gate input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.err{color:#d70015}
+/* 요약 표 */
+.sum{width:100%;border-collapse:collapse;table-layout:fixed}
+.sum th,.sum td{padding:14px 20px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.sum tr:last-child td{border-bottom:0}
+
+.sum td.tb .n1{color:var(--accent)}
+.unit{font-size:12.5px;font-weight:400;color:var(--mute);margin-left:2px}
+.chg{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--fill)}
+.chg.good{background:var(--okbg);color:var(--accent)}
+/* 막대 그래프(과업마다 As-Is · To-Be 두 줄) */
+.leg{display:flex;gap:14px;align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{padding:8px 20px}
+.crow{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2)}
+.crow:last-child{border-bottom:0}
+.clab{min-width:0}
+.clab .t5{display:block}
+.bars{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bar{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:center}
+.track{height:14px;border-radius:4px;background:var(--fill);position:relative;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.fill.asis{background:var(--asis)}.fill.tobe{background:var(--accent)}
+.bar .n2{text-align:right}
+.bar .na{color:var(--mute);font-weight:400}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;white-space:nowrap;display:none;box-shadow:var(--shadow)}
+/* 참가자 표 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt{width:100%;border-collapse:collapse}
+.pt th,.pt td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt tr:last-child td{border-bottom:0}
+.pt th{font-weight:400}
+.pt tbody tr{cursor:pointer}
+.pt tbody tr:hover td{background:var(--fill)}
+.pt td.go{text-align:right;color:var(--mute)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:400;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.pill.s{background:var(--okbg);color:var(--accent)}
+.pill.f{background:var(--bad);color:var(--bg)}
+.pill.o{background:none;border:1px solid var(--line);color:var(--mute);font-weight:400}
+/* 참가자 상세(PC 오른쪽 창, 폰 아래에서 올라옴) */
+.dim{position:fixed;inset:0;background:var(--dim);z-index:40;display:none}
+.dim.on{display:block}
+.side{position:fixed;top:0;right:0;bottom:0;width:min(800px,100%);background:var(--bg);z-index:41;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1);display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.side{visibility:hidden}.side.on{transform:none;visibility:visible}
+.side .sh2{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.side .sh2 .x{margin-left:auto;width:36px;height:36px;border-radius:99px;border:0;background:var(--fill);cursor:pointer;font-size:18px;line-height:36px;flex:none}
+.side .body{overflow:auto;padding:4px 20px 28px}
+.side h4{margin:18px 0 8px}
+.dt{width:100%;border-collapse:collapse}
+.dt th,.dt td{padding:10px 8px 6px;text-align:left;border-bottom:0;white-space:nowrap}
+.dt tr.hd th{border-bottom:1px solid var(--line2);padding-bottom:8px}
+.dt th{font-weight:400}
+.dt .num{text-align:right;font-variant-numeric:tabular-nums}
+.lnk{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-size:14px;font-weight:400}
+.lnk.sub{color:var(--mute);font-weight:400;margin-left:8px}
+.lgrow td{background:var(--paper)}
+.lg{width:100%;border-collapse:collapse}
+.lg td{padding:4px 6px;border:0;white-space:nowrap}
+/* 막힌 화면 표 · 기능 · 경로 */
+.bt{width:100%;border-collapse:collapse}
+.bt th,.bt td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.bt tr:last-child td{border-bottom:0}
+.bt th{font-weight:400}
+.bt tr.g th{border-bottom:0;padding-bottom:0}.bt th.grp{text-align:center;font-weight:600}.bt th.grp.tb{color:var(--accent)}.bt .gl{border-left:1px solid var(--line)}.bt tr.g th[rowspan]{vertical-align:bottom;border-bottom:1px solid var(--line);padding-bottom:11px}
+.bt .num{text-align:right;font-variant-numeric:tabular-nums}
+.bt td.scr{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.heat{display:inline-block;min-width:28px;padding:2px 8px;border-radius:99px;text-align:center}
+.heat.h1{background:var(--fill)}.heat.h2{background:var(--okbg);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center}
+.chips .c{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--fill);font-size:12.5px;white-space:nowrap}
+.chips .c.ft{background:var(--okbg);color:var(--accent)}
+.chips .ar{color:var(--mute);font-size:12.5px;padding:0 2px}
+.subrow td{padding:2px 8px 12px!important;border-bottom:1px solid var(--line2)}
+.subrow .k{display:inline-block;width:44px}
+.lg td.b{color:var(--accent);font-weight:600}
+/* 판정 · 삭제 · 확인창 · 설문 */
+.seg3{display:inline-flex;padding:2px;border-radius:99px;background:var(--fill);gap:2px}
+.seg3 button{border:0;background:none;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:400;color:var(--ink2);cursor:pointer}
+.seg3 button.on{background:var(--seg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg3 button.on.s{background:var(--accent);color:var(--onaccent)}
+.xbtn{border:0;background:none;width:32px;height:32px;border-radius:99px;color:var(--mute);font-size:17px;cursor:pointer;line-height:32px}
+.xbtn:hover{background:var(--fill);color:#d70015}
+.btn.danger{background:#d70015;border-color:#d70015;color:#fff;font-weight:600}
+.cf{background:var(--paper);border-radius:20px;max-width:360px;width:100%;padding:22px;display:flex;flex-direction:column;gap:14px}
+.cf .row{display:flex;gap:8px;justify-content:flex-end}
+.sq{padding:16px 20px;border-bottom:1px solid var(--line2)}
+.sq:last-child{border-bottom:0}
+.sq .qh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.sq .qh .t5{margin-left:auto}
+.ob{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,40%) 56px;gap:10px;align-items:center;padding:3px 0}
+.ob .t4{overflow:hidden;text-overflow:ellipsis}
+.ob .track{height:10px}
+.ob .n2{text-align:right}
+.sc7{display:flex;gap:4px;align-items:flex-end;height:54px}
+.sc7 div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
+.sc7 i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px}
+.sc7 i.z{background:var(--fill)}
+.txl{display:flex;flex-direction:column;gap:6px}
+.txl div{display:flex;gap:10px;align-items:baseline}
+.txl .t4{white-space:normal}
+.sva{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;padding:4px 0}
+.sva .t4{white-space:normal}
+/* 녹화 재생 */
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:var(--dim)}
+.ov.on{display:flex}
+.box{background:var(--paper);border-radius:24px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px;gap:12px}
+.rv{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;overflow:hidden;background:var(--fill);border-radius:14px}
+.rv .replayer-wrapper{transform-origin:top center}
+.rv iframe{border:0;background:#fff}
+.rvb{display:flex;gap:6px;align-items:center}
+.rvb .t5{margin-right:auto;font-variant-numeric:tabular-nums}
+.rvb .btn{padding:8px 12px}
+.empty{text-align:center;padding:36px 0}
+[data-tip]{cursor:pointer}
+/* 녹화 표: 미션 번호 단추(판정 색: 성공 파랑 · 실패 진한 색 · 그 밖 회색) */
+.rct td.num,.rct th.num{text-align:center;padding-left:6px;padding-right:6px}
+.rcb{display:inline-block;min-width:32px;height:32px;line-height:32px;border-radius:99px;background:var(--fill);color:var(--ink);font-variant-numeric:tabular-nums}
+.rcb.s{background:var(--okbg);color:var(--accent)}
+.rcb.f{background:var(--ink);color:var(--bg)}
+/* v4: 섹션 이동 · 핵심 지표 · 미션별 비교 · 참가자 미션 점 */
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+.jn{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line2)}
+.jn .wrap{display:flex;gap:18px;overflow-x:auto;padding-block:10px;scrollbar-width:none}.jn .wrap::-webkit-scrollbar{display:none}
+.jn a{color:var(--mute);text-decoration:none;white-space:nowrap}.jn a:hover{color:var(--ink)}
+.hint{margin:-4px 0 12px;white-space:normal;word-break:keep-all}
+h3.sub{margin:14px 0 8px}h3.sub:first-of-type{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kpi .kh{display:flex;align-items:center;gap:8px}.kpi .kh .chg{margin-left:auto}
+.kpi .kv{display:flex;align-items:baseline;gap:3px}
+.kpi .kv .n1{color:var(--accent)}
+.kpi .mini{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.kpi .mini .track{height:8px}
+.sum2{width:100%;border-collapse:collapse}
+.sum2 th,.sum2 td{padding:11px 18px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
+.sum2 tr:last-child td{border-bottom:0}.sum2 th{font-weight:400}
+.sum2 .num{text-align:right;font-variant-numeric:tabular-nums}.sum2 td.tb .n2{color:var(--accent)}
+.mx{width:100%;border-collapse:collapse}
+.mx th,.mx td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:middle}
+.mx tr:last-child td{border-bottom:0}.mx th{font-weight:400}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+.pb{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.pr{display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center}
+.pr .track{height:10px}.pr .n2{text-align:right}.pr .na{color:var(--mute);font-weight:400}
+.rc2{display:flex;flex-direction:column;gap:6px}
+.rc2 div{display:flex;gap:8px;align-items:baseline}
+.rc2 .t5{width:38px}
+.dl{display:flex;align-items:center;gap:8px}.dl+.dl{margin-top:6px}
+.dl .vl{width:38px;flex:none}.dl .vl.tb{color:var(--accent)}
+.dots{display:inline-flex;gap:4px}
+.dot{width:28px;height:28px;border-radius:99px;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--fill);color:var(--ink);cursor:pointer;flex:none}
+.dot.s{background:var(--accent);color:var(--onaccent)}
+.dot.h{background:var(--okbg);color:var(--accent)}
+.dot.f{background:var(--ink);color:var(--bg)}
+.dot.nr{background:none;cursor:default;box-shadow:inset 0 0 0 2px var(--fill);color:var(--mute)}
+.dot.nr.s{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}.dot.nr.h{box-shadow:inset 0 0 0 2px var(--okbg);color:var(--accent)}.dot.nr.f{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.dot.e{background:none;border:1px dashed var(--line);color:var(--mute);cursor:default}
+button.dot:hover{box-shadow:0 0 0 2px var(--accent)}
+.ds{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:-1px;background:var(--fill)}
+.ds.s{background:var(--accent)}.ds.h{background:var(--okbg);outline:1px solid var(--accent)}.ds.f{background:var(--ink)}
+.pt .tym{display:none;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>div{min-width:0}
+@media (max-width:720px){.dot{width:25px;height:25px}.dots{gap:3px}.dl .vl{width:34px}.pt td.ty,.pt th.ty{display:none}.pt .tym{display:block}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.mx th,.mx td{padding:10px}.sum2 th,.sum2 td{padding:10px 12px}.sh .leg{flex-wrap:wrap;row-gap:4px}}
+/* 저장 실패 알림 */
+.msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;margin:0;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);white-space:nowrap;box-shadow:var(--shadow)}
+/* 미션별 비교 · 미션별 의견 (PM3) */
+.cmp .r3{display:inline-flex;gap:4px}
+.cmp .r3 .pill{min-width:26px;text-align:center}
+.cmp td.dif,.cmp th.dif{border-left:1px solid var(--line)}
+.cmp .na{color:var(--mute);font-weight:400}
+.fbt{padding:14px 20px;border-bottom:1px solid var(--line2)}
+.fbt:last-child{border-bottom:0}
+.fbt .hd2{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.fb2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fb2 .col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.fb2 .col>.t3{margin-bottom:2px}
+.fb2 .col.tb>.t3{color:var(--accent)}
+.fb2 .it{display:flex;gap:8px;align-items:baseline}
+.fb2 .it .t5{flex:none}
+.fb2 .it .t4{white-space:normal}
+@media (max-width:720px){
+  .t1{font-size:24px}
+  .head{flex-wrap:wrap}.head .t5{margin-left:0;flex-basis:100%}
+  .sh{flex-wrap:wrap}.sh .leg{margin-left:0;flex-basis:100%}
+  .sum th,.sum td{padding:12px 8px}.sum th:first-child,.sum td:first-child{padding-left:12px}
+  .n1{font-size:22px}.unit{font-size:12.5px}.chg{padding:2px 7px;font-size:12.5px}
+  .crow{grid-template-columns:92px 1fr;gap:10px}
+  .bar{grid-template-columns:1fr 52px}
+  .chart{padding:4px 14px}
+  .side{top:auto;height:92dvh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}
+  .side .body{padding:4px 14px 24px}
+  .hide-m{display:none}
+  .ob{grid-template-columns:1fr 44px;row-gap:4px}.ob .t4{grid-column:1 / -1}.sva{grid-template-columns:1fr}.sq{padding:14px}
+  .bt th,.bt td{padding:10px 8px}.bt td.scr{max-width:110px}
+  .fb2{grid-template-columns:1fr;gap:12px}.fbt{padding:12px 14px}
+  .pt th,.pt td{padding:12px 10px}.pt td.t3{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+}
+/* rrweb 1.1.3 재생기 스타일 */
+.replayer-wrapper{position:relative}.replayer-mouse{position:absolute;width:20px;height:20px;transition:left .05s linear,top .05s linear;background-size:contain;background-position:50%;background-repeat:no-repeat;background-image:url("data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjMwMCIgd2lkdGg9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBkYXRhLW5hbWU9IkxheWVyIDEiIHZpZXdCb3g9IjAgMCA1MCA1MCI+PHBhdGggZD0iTTQ4LjcxIDQyLjkxTDM0LjA4IDI4LjI5IDQ0LjMzIDE4YTEgMSAwIDAwLS4zMy0xLjYxTDIuMzUgMS4wNmExIDEgMCAwMC0xLjI5IDEuMjlMMTYuMzkgNDRhMSAxIDAgMDAxLjY1LjM2bDEwLjI1LTEwLjI4IDE0LjYyIDE0LjYzYTEgMSAwIDAwMS40MSAwbDQuMzgtNC4zOGExIDEgMCAwMC4wMS0xLjQyem0tNS4wOSAzLjY3TDI5IDMyYTEgMSAwIDAwLTEuNDEgMGwtOS44NSA5Ljg1TDMuNjkgMy42OWwzOC4xMiAxNEwzMiAyNy41OEExIDEgMCAwMDMyIDI5bDE0LjU5IDE0LjYyeiIvPjwvc3ZnPg==");border-color:transparent}.replayer-mouse:after{content:"";display:inline-block;width:20px;height:20px;background:#4950f6;border-radius:100%;transform:translate(-50%,-50%);opacity:.3}.replayer-mouse.active:after{animation:click .2s ease-in-out 1}.replayer-mouse.touch-device{background-image:none;width:70px;height:70px;border-radius:100%;margin-left:-37px;margin-top:-37px;border:4px solid rgba(73,80,246,0);transition:left 0s linear,top 0s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device.touch-active{border-color:#4950f6;transition:left .25s linear,top .25s linear,border-color .2s ease-in-out}.replayer-mouse.touch-device:after{opacity:0}.replayer-mouse.touch-device.active:after{animation:touch-click .2s ease-in-out 1}.replayer-mouse-tail{position:absolute;pointer-events:none}@keyframes click{0%{opacity:.3;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}@keyframes touch-click{0%{opacity:0;width:20px;height:20px}50%{opacity:.5;width:10px;height:10px}}
+/*# sourceMappingURL=rrweb.min.css.map */
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="gate card" id="gate" hidden>
+  <p class="t2">사용성 평가 결과</p>
+  <div class="row"><input type="password" id="key" placeholder="연구자 키" autocomplete="off" aria-label="연구자 키"><button class="btn pri" id="go">열기</button></div>
+  <p class="t5" id="gmsg"></p>
+</div>
+
+<main id="main" hidden>
+  <div class="wrap head"><h1 class="t1">사용성 평가 결과</h1><p class="t5" id="meta"></p></div>
+  <nav class="jn" aria-label="섹션"><div class="wrap"><a class="t4" href="#sp">참가자</a><a class="t4" href="#sk">핵심 지표</a><a class="t4" href="#sm">미션별 비교</a><a class="t4" href="#ss">막힌 곳</a><a class="t4" href="#sf">유형 · 신규 기능</a><a class="t4" href="#svSec">사후 설문</a></div></nav>
+
+  <section class="wrap" id="sp">
+    <div class="sh"><h2 class="t2">참가자</h2><p class="t5" id="pcnt"></p><div class="leg t5"><span><i class="ds s"></i>성공</span><span><i class="ds h"></i>헤맴</span><span><i class="ds f"></i>실패</span><span><i class="ds n"></i>미판정</span></div></div>
+    <p class="t5 hint">채운 번호: 누르면 녹화 재생 · 테두리만 있는 번호: 녹화 없음 · 이름: 누르면 상세</p>
+    <div class="card tw"><table class="pt" id="pt"></table></div>
+  </section>
+
+  <section class="wrap" id="sk">
+    <div class="sh"><h2 class="t2">핵심 지표</h2><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <p class="t5 hint">성공률은 판정한 미션, 시간 · 경로는 끝낸 미션 기준 · 큰 숫자가 To-Be</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="margin-top:12px"><table class="sum2" id="sum2"></table></div>
+  </section>
+
+  <section class="wrap" id="sm">
+    <div class="sh"><h2 class="t2">미션별 비교</h2><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <p class="t5 hint">막대 위가 As-Is, 아래가 To-Be · 시간은 끝낸 미션의 중앙값</p>
+    <div class="card tw"><table class="mx" id="mx"></table></div>
+  </section>
+
+  <section class="wrap" id="ss">
+    <div class="sh"><h2 class="t2">막힌 곳</h2></div>
+    <h3 class="t3 sub">화면별 멈춤 · 헛누름 · 되돌림</h3>
+    <div class="card tw"><table class="bt" id="stuck"></table></div>
+    <div id="fbSec" hidden><h3 class="t3 sub">참가자 의견</h3><div class="card" id="fbBox"></div></div>
+  </section>
+
+  <section class="wrap" id="sf">
+    <div class="sh"><h2 class="t2">유형 · 신규 기능</h2><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="two">
+      <div id="tySec" hidden><h3 class="t3 sub">유형별 성공률</h3><div class="card chart" id="cTy"></div></div>
+      <div id="featSec"><h3 class="t3 sub">To-Be 신규 기능 사용 인원</h3><div class="card chart" id="cFt"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="svSec" style="padding-bottom:48px" hidden>
+    <div class="sh"><h2 class="t2">사후 설문</h2><p class="t5" id="svCnt"></p></div>
+    <div class="card" id="svBox"></div>
+  </section>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<p class="msg t4" id="msg" role="status" hidden></p>
+<div class="dim" id="dim"></div>
+<aside class="side" id="side" aria-hidden="true" role="dialog" aria-labelledby="sdName">
+  <div class="sh2"><p class="t3 ell" id="sdName"></p><p class="t5 ell" id="sdMeta"></p><button class="lnk" id="sdDel" style="margin-left:auto;color:#d70015">삭제</button><button class="x" id="sdX" aria-label="닫기" style="margin-left:0">×</button></div>
+  <div class="body" id="sdBody"></div>
+</aside>
+
+<div class="ov" id="cfo" role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div class="cf"><p class="t3" id="cfT"></p><p class="t5" style="white-space:normal">결과, 녹화, 설문을 모두 지웁니다. 30일 동안은 드라이브 휴지통에서 되살릴 수 있습니다.</p>
+    <div class="row"><button class="btn" id="cfN">취소</button><button class="btn danger" id="cfY">삭제</button></div><p class="t5 err" id="cfE"></p></div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="rvH">
+  <div class="box">
+    <p class="t3 ell" id="rvH" style="text-align:center"></p>
+    <div class="rv" id="rv"></div>
+    <div class="rvb"><span class="t5" id="rvT"></span><button class="btn" id="rv2">2배속</button><button class="btn pri" id="rvX">닫기</button></div>
+  </div>
+</div>
+
+<script src="rrweb.min.js"></script>
+<script>
+(function(){
+const EP='https://script.google.com/macros/s/AKfycbx9rQywQdfyOY0dRhU5zVYRHh_VNWTQNSu_HOfJSNW7QZVEiDIrkxg5XJcd8P5kv6Ydfg/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VN={asis:'As-Is',tobe:'To-Be'};
+const TT={T1:'영화 찾기',T2:'상영 확인',T3:'스페셜관 비교',T4:'상영 시간 비교',T5:'좌석 선택',T6:'좌석 시야 확인'};
+const MN=t=>'미션'+(+String(t).replace(/\D/g,'')||t);
+const BKR=/^(뒤로|뒤로가기|이전|back)$/i;const BK=r=>(r&&r.log||[]).filter(l=>BKR.test(String(l.tg||'').trim())).length;
+const avg=a=>{a=a.filter(x=>typeof x==='number');return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const isQA=n=>/^QA-/i.test(n||'');
+const S7 = (L, R) => ({ L, R });
+const SQ = [
+  { part: '1부 · 전체 인상', note: '화면을 띄우지 않고 답합니다.' },
+  { id: 'q2', s: '기존 롯데시네마 앱과 비교', type: 'scale', ...S7('매우 불편', '매우 편함'),
+    t: '평소 쓰던 기존 롯데시네마 앱 화면과 비교했을 때, 오늘 사용한 화면으로 예매하는 과정은 어땠나요?',
+    extra: ['기존 롯데시네마 앱을 사용해 본 적 없다'] },
+  { id: 'q3', s: '기능 인지도', type: 'multi', grid: true, imgs: ['f_spmovies','f_purpose','f_spcompare','f_view','f_search','f_region','f_side','f_other'],
+    t: '오늘 사용한 앱에 아래 기능이 있다는 것을 알아차렸나요? 알아차린 기능을 모두 골라 주세요.',
+    h: '직접 눌러 보지 않았더라도, 화면에서 본 기억이 있으면 선택해 주세요.',
+    opts: ['스페셜관에서 상영하는 영화만 모아 보기', '관람 목적(GV, 콘서트 등)별로 영화 찾기', '스페셜관끼리 화면·음향·좌석·요금 비교하기', '좌석에서 스크린이 보이는 모습 미리 보기(좌석 시야)',
+      '영화·영화관·지역을 한 번에 검색하기', '지역별로 영화관 찾기', '두 영화관의 상영 회차를 나란히 보기', '좌석이 없을 때 같은 조건으로 다른 영화관 회차 보기', '알아차린 기능이 없다'],
+    excl: ['알아차린 기능이 없다'], mod: '화면을 따로 띄우지 않습니다 (문항 안 사진 사용)' },
+
+  { part: '2부 · 과업별 평가', note: '질문마다 해당 화면을 띄워 드립니다. 화면을 보며 답해 주세요.' },
+  { id: 'q7', s: '스페셜관 상영 시간', type: 'scale', img: ['f_sptimes'], ...S7('매우 어려웠다', '매우 쉬웠다'),
+    t: '예매 과정에서, 스페셜관에서 상영하는 영화의 시간표를 쉽게 알아볼 수 있었나요?',
+    extra: ['스페셜관 시간표를 보지 못했다'], mod: '예매 시트 회차 목록' },
+  { id: 'q8', s: '스페셜관 비교', type: 'single', img: ['f_spinfo','f_spcompare'],
+    t: '예매 과정에서 각 스페셜관의 화면·음향·좌석·요금 정보를 비교할 수 있었나요?',
+    opts: ['비교할 수 있었다', '비교할 수 있는 화면을 찾지 못했다', '화면은 봤지만 비교하지 않았다'], mod: '스페셜관 정보 · 비교 화면' },
+  { id: 'q8b', sub: true, showIf: ['q8', '비교할 수 있었다'], s: '스페셜관 비교 정보의 도움', type: 'scale', ...S7('전혀 도움이 되지 않았다', '매우 도움이 됐다'),
+    t: '있었다면, 그 정보가 어떤 스페셜관에서 영화를 볼지 결정하는 데 얼마나 도움이 되었나요?' },
+  { id: 'q9', s: '스페셜관 선택에 영향을 준 것', type: 'rank', img: ['f_spcompare'], max: 3, other: true,
+    t: '앱 내에서 스페셜관들을 비교할 때 크게 영향을 준 정보를 1위부터 3위까지 순서대로 골라 주세요.',
+    h: '누른 순서대로 1위, 2위, 3위가 매겨집니다. 다시 누르면 취소됩니다.',
+    opts: ['화면 크기나 영상에 대한 설명', '음향에 대한 설명', '좌석 형태나 편안함에 대한 설명', '좌석 시야 미리보기', '회차 카드의 스페셜관 유형 표시',
+      '가격이나 상영시간', '차이를 충분히 알지 못해 익숙한 스페셜관을 골랐다', '스페셜관을 비교하지 않았다'],
+    excl: ['스페셜관을 비교하지 않았다'], mod: '스페셜관 정보 · 비교 화면' },
+  { id: 'q9b', sub: true, s: '실제 예매에서 중요한 정보', type: 'text', optional: true,
+    t: '실제 스페셜관을 선택해 결제할 때 어떤 정보를 가장 중요시하나요?', ph: '한두 문장' },
+  { id: 'q10', s: '좌석 시야', type: 'multi', img: ['f_view'], other: true,
+    t: '선택한 좌석에서 스크린이 어떻게 보이는지 미리 본 것(좌석 시야)은 앉을 자리를 고르는 데 어떤 영향을 줬나요? 해당하는 것을 모두 골라 주세요.',
+    opts: ['처음 고른 좌석이 괜찮다고 판단하는 데 도움이 됐다', '다른 좌석으로 바꾸는 계기가 됐다', '다른 스페셜관을 고려하는 계기가 됐다',
+      '시야 차이를 구분하기 어려워 선택에 활용하지 못했다', '실제 시야와 얼마나 비슷한지 알 수 없어 참고하기 어려웠다', '좌석 시야를 사용하지 않았다'],
+    excl: ['좌석 시야를 사용하지 않았다'], mod: '좌석 시야 화면' },
+  { id: 'q11', s: '같은 조건으로 다른 영화관 비교', type: 'scale', img: ['f_seat','f_other'], L: '매우 불만족', R: '매우 만족',
+    t: '좌석 선택 화면의 ‘같은 조건으로 다른 영화관 보기’ 기능에 얼마나 만족하셨나요?',
+    extra: ['이 기능을 사용하지 않았다'], mod: '같은 조건으로 다른 영화관 팝업' },
+  { id: 'q11b', sub: true, s: '다른 영화관 비교 시 고려할 조건', type: 'multi', other: true,
+    t: '같은 조건으로 다른 영화관을 비교하려고 할 때, 어떤 조건까지 같게 유지되면 좋겠나요? 모두 골라 주세요.',
+    opts: ['같은 날짜', '같은 시간대(앞뒤 1시간 이내)', '같은 스페셜관 종류', '같은 인원', '비슷한 좌석 위치', '지금 영화관에서 가까운 거리', '비슷한 가격'] },
+
+  { part: '3부 · 종합', note: '화면을 띄우지 않고 답합니다.' },
+  { id: 'q15', s: '가장 먼저 개선할 점', type: 'single', other: true,
+    t: '실제로 이 앱을 사용한다면, 가장 먼저 개선됐으면 하는 한 가지는 무엇인가요?',
+    opts: ['버튼이나 기능을 더 쉽게 찾을 수 있도록 배치하기', '메뉴 이름이나 안내 문구를 이해하기 쉽게 바꾸기', '영화관과 회차의 비교 정보를 한눈에 보여주기',
+      '스페셜관의 특징과 차이를 더 자세히 설명하기', '좌석 시야를 더 구체적으로 확인할 수 있게 하기', '영화관·회차 변경 시 유지되거나 바뀌는 정보를 명확히 알려주기', '현재 상태로도 충분하다'] },
+  { id: 'q16', s: '기능별 필요도', type: 'matrix', ...S7('전혀 필요하지 않다', '매우 필요하다'),
+    t: '오늘 본 기능 중, 실제로 영화를 예매할 때 다음 기능이 얼마나 필요하다고 생각하시나요?',
+    rows: ['통합 검색 (홈 화면에서 영화·영화관·지역을 한 번에 검색하기)', '나란히 보기 (두 영화관의 시간표를 나란히 비교하기)', '스페셜관 정보 (스페셜관의 특징과 차이 확인하기)',
+      '이 조건으로 다른 영화관 보기 (기존 조건을 유지하며 다른 영화관 찾기)', '좌석 시야 보기 (좌석을 고르기 전에 시야 미리 보기)'],
+    extra: '이용하지 않아 판단하기 어렵다' },
+
+  { part: '4부 · 평소 영화 관람', note: '오늘 사용한 화면과 별개로, 평소 영화를 고르고 보는 방식에 대한 질문입니다.' },
+  { id: 'q17', s: '스페셜관 이용 경험', type: 'single',
+    t: '최근 6개월 동안 영화관에서 본 영화 중, 스페셜관(샤롯데, 수퍼플렉스, 수퍼4D, 리클라이너, 광음시네마 등)에서 본 영화는 몇 편인가요?',
+    opts: ['0편', '1편', '2~3편', '4편 이상', '최근 6개월 동안 영화관에 가지 않았다'] },
+  { id: 'q18', s: '스페셜관을 자주 이용하지 않는 이유', type: 'multi', other: true,
+    t: '스페셜관을 자주 이용하지 않는 이유가 있다면 모두 골라 주세요.',
+    opts: ['가격이 부담된다', '가까운 영화관에 원하는 스페셜관이 없다', '원하는 시간에 스페셜관 회차가 없다', '일반관과 무엇이 다른지 잘 모른다',
+      '어느 영화관에서 어떤 영화를 스페셜관으로 상영하는지 찾기 번거롭다', '일반관으로도 충분하다', '함께 보는 사람의 선호에 따른다', '이미 자주 이용하고 있다'] },
+  { id: 'q22', s: '스페셜관 관람 의향 변화', type: 'scale', ...S7('전혀 그렇지 않다', '매우 그렇다'),
+    t: '오늘 사용한 기능들이 실제 롯데시네마 앱에 있다면, 보고 싶은 영화를 일반관이 아닌 스페셜관으로 관람하고 싶을 것 같나요?',
+    extra: ['잘 모르겠다'] },
+  { id: 'q25', s: '실제 예매 경험', type: 'text', optional: true,
+    t: '최근 영화 예매에서 영화관이나 회차를 고르기 어려웠던 상황이 떠오르나요? 그때 무엇이 어려웠고, 어떻게 해결하셨나요?', ph: '선택 응답' },
+];
+
+let SV=[];
+const PQ=[{id:'p1',s:'롯데시네마 앱 예매 경험'},{id:'p2',s:'최근 1년 앱 예매'},{id:'p3',s:'스페셜관 이용 경험'},{id:'p4',s:'최근 1년 스페셜관 이용'}];
+const TY=['라이트','미디엄','헤비'];
+let KEY=LS.get('lcu.rk')||'',RES=[],REC=[],PEOPLE=[];
+
+async function getJSON(q){const r=await fetch(EP+'?k='+encodeURIComponent(KEY)+q,{cache:'no-store'});return r.json()}
+async function load(){
+  try{
+    const [a,b,c]=await Promise.all([getJSON('&results=1'),getJSON('&list=1'),getJSON('&survey=1').catch(()=>null)]);
+    if(!a.ok){showGate(a.err==='key'?'키가 틀림':'불러오지 못함. 새로고침해 주세요');return}
+    LS.set('lcu.rk',KEY);RES=(a.items||[]).filter(x=>!isQA(x.name));REC=((b&&b.ok&&b.items)||[]).filter(x=>!isQA(x.code));SV=((c&&c.ok&&c.items)||[]).filter(x=>!isQA(x.name));
+    $('#gate').hidden=true;$('#main').hidden=false;render();
+  }catch(e){showGate('불러오지 못함. 새로고침해 주세요')}
+}
+function showGate(msg){$('#main').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg||'';$('#gmsg').classList.toggle('err',!!msg);$('#key').value='';$('#key').focus()}
+$('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY){$('#gmsg').textContent='불러오는 중…';$('#gmsg').classList.remove('err');load()}};
+$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+
+function latest(){const m=new Map();RES.forEach(x=>{const k=(x.name||'')+'|'+x.ver+'|'+x.task;const o=m.get(k);if(!o||(x.t||0)>=(o.t||0))m.set(k,x)});return [...m.values()]}
+function outcome(r){if(!r)return 'n';const K={'성공':'s','헤맴':'h','실패':'f'};if(r.verdict)return K[r.verdict]||'n';if(r.status==='rec')return 'n';if(r.status==='giveup')return 'f';return K[r.sugg]||'n'}
+// 시간은 끝까지 한 건만(포기 · 실패 제외)
+const tmOK=x=>!!(x&&x.r&&typeof x.r.ms==='number'&&x.r.status!=='giveup'&&outcome(x.r)!=='f');
+const OL={s:'성공',h:'헤맴',f:'실패',n:'미판정'};
+const med=a=>{a=a.filter(x=>typeof x==='number').sort((x,y)=>x-y);if(!a.length)return null;const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
+const tOrd=t=>+String(t).replace(/\D/g,'')||0;
+const sec=ms=>ms==null?'–':(Math.round(ms/100)/10).toFixed(1);
+const when=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+function render(){
+  const L=latest();
+  const byName=new Map();const add=n=>{if(!byName.has(n))byName.set(n,{name:n,res:[],rec:[],sv:null,pre:null,t:0});return byName.get(n)};
+  L.forEach(x=>{const p=add(x.name);p.res.push(x);p.t=Math.max(p.t,x.t||0)});
+  REC.forEach(r=>{const p=add(r.code);p.rec.push(r);p.t=Math.max(p.t,r.t||0)});
+  SV.forEach(x=>{const p=add(x.name);if(x.ver==='pre')p.pre=x;else p.sv=x;p.t=Math.max(p.t,x.t||0)});
+  PEOPLE=[...byName.values()].sort((a,b)=>b.t-a.t);
+  const withRes=PEOPLE.filter(p=>p.res.length).length,recOnly=PEOPLE.filter(p=>!p.res.length&&p.rec.length).length,svOnly=PEOPLE.filter(p=>!p.res.length&&!p.rec.length).length;
+  const und=L.filter(x=>outcome(x.r)==='n').length;$('#meta').textContent='결과 '+withRes+'명'+(recOnly?' · 녹화만 '+recOnly+'명':'')+(svOnly?' · 설문만 '+svOnly+'명':'')+(und?' · 미판정 '+und+'건':'')+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
+
+  // 요약: 지표 × As-Is · To-Be · 차이
+  const V={};['asis','tobe'].forEach(v=>{const A=L.filter(x=>x.ver===v);const J=A.filter(x=>outcome(x.r)!=='n');V[v]={sr:J.length?Math.round(J.filter(x=>outcome(x.r)==='s').length/J.length*100):null,tm:med(A.filter(tmOK).map(x=>x.r.ms)),tp:med(A.map(x=>x.r&&x.r.taps)),ph:med(A.filter(tmOK).map(x=>(x.r.path||[]).length).filter(n=>n>0)),bk:avg(A.filter(x=>x.r).map(x=>BK(x.r))),st:avg(A.map(x=>x.r&&x.r.stalls)),ms:avg(A.map(x=>x.r&&x.r.miss)),ez:avg(A.map(x=>x.r&&x.r.seq))}});
+  const val=(x,u)=>x==null?'<span class="n1" style="color:var(--mute)">–</span>':'<span class="n1">'+x+'</span><span class="unit">'+u+'</span>';
+  const chg=(a,b,u,better,dig)=>{if(a==null||b==null)return '<span class="t5">–</span>';const k=Math.pow(10,dig),rd=x=>Math.round(x*k)/k,d=rd(rd(b)-rd(a));const s=(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(dig)+u;const good=better==='up'?d>0:d<0;return '<span class="chg n2'+(good?' good':'')+'">'+s+'</span>'};
+  const S=x=>x==null?null:x/1000;const f1=x=>x==null?null:(Math.round(x*10)/10).toFixed(1);
+  // 핵심 지표 카드 4개 + 그 밖의 지표 표
+  const rd=(x,d)=>x==null?null:Math.round(x*Math.pow(10,d))/Math.pow(10,d);
+  const K=[['성공률',V.asis.sr,V.tobe.sr,'%','%p','up',0,100],['미션 시간',rd(S(V.asis.tm),1),rd(S(V.tobe.tm),1),'초','초','down',1,0],['누른 횟수',rd(V.asis.tp,0),rd(V.tobe.tp,0),'번','번','down',0,0],['체감 쉬움',rd(V.asis.ez,1),rd(V.tobe.ez,1),' / 5','','up',1,5]];
+  const fx=(x,d)=>x==null?'–':x.toFixed(d);
+  $('#kpis').innerHTML=K.map(([lab,a,b,u,cu,bt,d,mx])=>{const M=mx||Math.max(a||0,b||0)||1;const br=(v,c)=>'<div class="track"><div class="fill '+c+'" style="width:'+(v==null?0:Math.max(1.5,Math.min(100,v/M*100))).toFixed(1)+'%"></div></div>';
+    return '<div class="card kpi"><div class="kh"><p class="t5">'+lab+'</p>'+chg(a,b,cu,bt,d)+'</div><div class="kv"><span class="n1">'+fx(b,d)+'</span><span class="unit">'+u+'</span></div><p class="t5">As-Is '+fx(a,d)+u+'</p><div class="mini" data-tip="'+esc(lab+'<br>As-Is '+fx(a,d)+u+'<br>To-Be '+fx(b,d)+u)+'">'+br(a,'asis')+br(b,'tobe')+'</div></div>'}).join('');
+  const K2=[['경로(지나간 화면)',rd(V.asis.ph,1),rd(V.tobe.ph,1),'화면',1],['되돌림',rd(V.asis.bk,1),rd(V.tobe.bk,1),'번',1],['5초 이상 멈춤',rd(V.asis.st,1),rd(V.tobe.st,1),'번',1],['헛누름',rd(V.asis.ms,1),rd(V.tobe.ms,1),'번',1]];
+  $('#sum2').innerHTML='<tr><th class="t5">그 밖의 지표 · 미션당</th><th class="t5 num">As-Is</th><th class="t5 num">To-Be</th><th class="t5 num">차이</th></tr>'+K2.map(([lab,a,b,u,d])=>{const dd=Number.isInteger(a)&&Number.isInteger(b)?0:d;return '<tr><td class="t4">'+lab+'</td><td class="num"><span class="n2">'+fx(a,dd)+'</span><span class="unit">'+u+'</span></td><td class="num tb"><span class="n2">'+fx(b,dd)+'</span><span class="unit">'+u+'</span></td><td class="num">'+chg(a,b,u,'down',dd)+'</td></tr>'}).join('');
+
+  // 미션별 비교: 성공률 · 시간 · 체감 쉬움 막대 + 판정 수 + 같은 참가자 시간 비교
+  const tasks=[...new Set(L.map(x=>x.task))].sort((a,b)=>tOrd(a)-tOrd(b));
+  const stat=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);if(!A.length)return null;const c={s:0,h:0,f:0,n:0};A.forEach(x=>c[outcome(x.r)]++);const jn=c.s+c.h+c.f;const E=A.filter(x=>x.r&&typeof x.r.seq==='number').map(x=>x.r.seq);
+    return {n:A.length,c,sr:jn?Math.round(c.s/jn*100):null,tm:med(A.filter(tmOK).map(x=>x.r.ms)),ez:E.length?E.reduce((p,q)=>p+q,0)/E.length:null,ezn:E.length,g:A.reduce((p,x)=>p+((x.r&&x.r.stalls)||0),0),m:A.reduce((p,x)=>p+((x.r&&x.r.miss)||0),0),b:A.reduce((p,x)=>p+BK(x.r),0)}};
+  const TS=tasks.map(t=>({t,a:stat(t,'asis'),b:stat(t,'tobe')}));
+  const tmMax=Math.max(1,...TS.flatMap(x=>[x.a&&x.a.tm,x.b&&x.b.tm]).filter(Boolean).map(x=>x/1000));
+  const none=(t,v)=>v==='asis'&&t==='T6'?'없음':'–';
+  const pr=(t,v,o,val,max,lab)=>{if(!o||val==null)return '<div class="pr"><div class="track"></div><span class="n2 na">'+(o?'–':none(t,v))+'</span></div>';
+    const tip=VN[v]+' '+MN(t)+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+(o.c.n?' · 미판정 '+o.c.n:'')+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초')+' · 되돌림 '+o.b+' · 멈춤 '+o.g+' · 헛누름 '+o.m;
+    return '<div class="pr" data-tip="'+esc(tip)+'"><div class="track"><div class="fill '+v+'" style="width:'+Math.max(1.5,Math.min(100,val/max*100)).toFixed(1)+'%"></div></div><span class="n2">'+lab+'</span></div>'};
+  const pb=(x,k)=>'<div class="pb">'+['asis','tobe'].map(v=>{const o=v==='asis'?x.a:x.b;let val=null,lab='';
+      if(o&&k==='sr'){val=o.sr;lab=o.sr==null?'미판정':o.sr+'%';if(o.sr===0)val=0.0001}
+      if(o&&k==='tm'&&o.tm!=null){val=o.tm/1000;lab=sec(o.tm)+'초'}
+      if(o&&k==='ez'&&o.ez!=null){val=o.ez;lab=o.ez.toFixed(1)}
+      if(o&&k==='sr'&&o.sr==null)return '<div class="pr"><div class="track"></div><span class="t5">미판정</span></div>';
+      return pr(x.t,v,o,val,k==='sr'?100:k==='tm'?tmMax:5,lab)}).join('')+'</div>';
+  const fast=t=>{const by=v=>new Map(L.filter(x=>x.task===t&&x.ver===v&&tmOK(x)).map(x=>[x.name,x.r.ms]));const a=by('asis'),b=by('tobe');const both=[...a.keys()].filter(n=>b.has(n));
+    return both.length?'<span class="n2">'+both.filter(n=>b.get(n)<a.get(n)).length+'</span><span class="t5"> / '+both.length+'명</span>':'<span class="t5">–</span>'};
+  const cnt=(t,v,o)=>'<div><span class="t5">'+VN[v]+'</span>'+(o?'<span class="n2">'+o.c.s+' · '+o.c.h+' · '+o.c.f+'</span>'+(o.c.n?'<span class="t5">미판정 '+o.c.n+'</span>':''):'<span class="t5">'+none(t,v)+'</span>')+'</div>';
+  $('#mx').innerHTML=TS.length?'<tr><th class="t5">미션</th><th class="t5">성공률</th><th class="t5">시간</th><th class="t5">체감 쉬움 · 5점</th><th class="t5">성공 · 헤맴 · 실패</th><th class="t5">To-Be가 더 빠른 사람</th></tr>'+
+    TS.map(x=>'<tr><td><p class="t3">'+MN(x.t)+'</p><p class="t5">'+esc(TT[x.t]||'')+'</p></td><td>'+pb(x,'sr')+'</td><td>'+pb(x,'tm')+'</td><td>'+pb(x,'ez')+'</td><td><div class="rc2">'+cnt(x.t,'asis',x.a)+cnt(x.t,'tobe',x.b)+'</div></td><td>'+fast(x.t)+'</td></tr>').join(''):'<tr><td class="t5 empty">결과 없음</td></tr>';
+  renderFb(L,tasks);
+
+  // 유형별 성공률(사전 질문 type)
+  const typeOf=n=>{const p=PEOPLE.find(q=>q.name===n);return p&&p.pre&&p.pre.a?p.pre.a.type:''};
+  const hasTy=PEOPLE.some(p=>p.pre&&p.pre.a&&p.pre.a.type);$('#tySec').hidden=!hasTy;
+  if(hasTy)$('#cTy').innerHTML=TY.map(ty=>{const ppl=PEOPLE.filter(p=>p.pre&&p.pre.a&&p.pre.a.type===ty).length;
+    const one=v=>{const A=L.filter(x=>x.ver===v&&typeOf(x.name)===ty&&outcome(x.r)!=='n');if(!A.length)return '<div class="bar"><div class="track"></div><span class="n2 na">–</span></div>';const sr=Math.round(A.filter(x=>outcome(x.r)==='s').length/A.length*100);
+      return '<div class="bar" data-tip="'+esc(ty+' · '+VN[v]+' · 미션 '+A.length+'건')+'"><div class="track"><div class="fill '+v+'" style="width:'+sr+'%"></div></div><span class="n2">'+sr+'%</span></div>'};
+    return '<div class="crow"><div class="clab"><span class="t3">'+ty+'</span><span class="t5">'+ppl+'명</span></div><div class="bars">'+one('asis')+one('tobe')+'</div></div>'}).join('');
+
+  // 막힌 화면: 클릭 기록(log)에서 화면별 멈춤 · 헛누름 · 되돌림을 셈
+  const isBack=tg=>/^(뒤로|뒤로가기|이전|back)$/i.test(String(tg||'').trim());
+  const ST=new Map();L.forEach(x=>{(x.r&&x.r.log||[]).forEach(l=>{const k=l.scr||'(알 수 없음)';if(!ST.has(k))ST.set(k,{asis:{g:0,m:0,b:0},tobe:{g:0,m:0,b:0}});const o=ST.get(k)[x.ver];if(!o)return;if(l.gap)o.g++;if(l.miss)o.m++;if(isBack(l.tg))o.b++})});
+  const sum3=o=>o.g+o.m+o.b;const SR=[...ST.entries()].map(([k,v])=>({k,v,n:sum3(v.asis)+sum3(v.tobe)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,8);
+  const hc=n=>'<span class="heat n2 '+(n>=3?'h2':n?'h1':'')+'">'+(n||'·')+'</span>';
+  $('#stuck').innerHTML=SR.length?'<tr class="g"><th class="t5" rowspan="2">화면</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb" colspan="3">To-Be</th></tr><tr><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th><th class="t5 num gl">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th></tr>'+
+    SR.map(r=>'<tr><td class="t4 scr" title="'+esc(r.k)+'">'+esc(r.k)+'</td><td class="num">'+hc(r.v.asis.g)+'</td><td class="num">'+hc(r.v.asis.m)+'</td><td class="num">'+hc(r.v.asis.b)+'</td><td class="num gl">'+hc(r.v.tobe.g)+'</td><td class="num">'+hc(r.v.tobe.m)+'</td><td class="num">'+hc(r.v.tobe.b)+'</td></tr>').join(''):'<tr><td class="t5 empty">기록 없음</td></tr>';
+
+  // 신규 기능 사용(To-Be): 참가자 단위
+  const FL=f=>String(f).replace(/특별관/g,'스페셜관');
+  const FT=['나란히 보기','다른 영화관 보기','좌석 시야','특별관 비교표','특별관 정보'];
+  const tbP=[...new Set(L.filter(x=>x.ver==='tobe').map(x=>x.name))];
+  const used=f=>tbP.filter(n=>L.some(x=>x.name===n&&x.ver==='tobe'&&(x.r&&x.r.feat||[]).includes(f))).length;
+  $('#featSec').hidden=!tbP.length;
+  $('#cFt').innerHTML=FT.map(f=>{const u=used(f),pc=tbP.length?Math.round(u/tbP.length*100):0;return '<div class="crow"><div class="clab"><span class="t3 ell">'+FL(f)+'</span></div><div class="bars"><div class="bar" data-tip="'+esc(FL(f)+' · '+u+'명 / '+tbP.length+'명')+'"><div class="track"><div class="fill tobe" style="width:'+pc+'%"></div></div><span class="n2">'+u+'<span class="t5"> / '+tbP.length+'</span></span></div></div></div>'}).join('');
+
+  // 참가자 표
+  $('#pcnt').textContent=PEOPLE.length+'명';
+  const vs=(p,v)=>{const B=p.res.filter(x=>x.ver===v);if(!B.length)return '<span class="t5">–</span>';const s=B.filter(x=>outcome(x.r)==='s').length,u=B.filter(x=>outcome(x.r)==='n').length;return '<span class="n2">'+s+'</span><span class="t5"> / '+B.length+(u?' · 미판정 '+u:'')+'</span>'};
+  const tot=p=>{const m=p.res.reduce((a,x)=>a+((x.r&&x.r.ms)||0),0);return m?'<span class="n2">'+Math.round(m/1000)+'</span><span class="t5"> 초</span>':'<span class="t5">–</span>'};
+  const colsOf=v=>[...new Set(L.filter(x=>x.ver===v).map(x=>x.task).concat(REC.filter(r=>r.ver===v).map(r=>r.task)))].sort((a,b)=>tOrd(a)-tOrd(b));
+  const CA=colsOf('asis'),CT=colsOf('tobe');
+  const dot=(p,v,t)=>{const x=p.res.find(y=>y.ver===v&&y.task===t),rc=p.rec.filter(r=>r.ver===v&&r.task===t).sort((a,b)=>b.t-a.t)[0],n=MN(t).replace('미션','');
+    if(!x&&!rc)return '<span class="dot e" title="'+esc(VN[v]+' '+MN(t)+' · 기록 없음')+'">'+n+'</span>';
+    const o=outcome(x&&x.r),lab=VN[v]+' '+MN(t)+' · '+(x?OL[o]:'결과 없음')+(x&&x.r&&typeof x.r.ms==='number'?' · '+sec(x.r.ms)+'초':'');
+    return rc?'<button class="dot '+o+'" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+MN(t))+'" title="'+esc(lab+' · 녹화 재생')+'" aria-label="'+esc(lab+' · 녹화 재생')+'">'+n+'</button>':'<span class="dot '+o+' nr" title="'+esc(lab+' · 녹화 없음')+'">'+n+'</span>'};
+  const dl=(p,v,C)=>C.length?'<div class="dl"><span class="t5 vl'+(v==='tobe'?' tb':'')+'">'+VN[v]+'</span><span class="dots">'+C.map(t=>dot(p,v,t)).join('')+'</span></div>':'';
+  const vs2=p=>'<div class="rc2">'+['asis','tobe'].map(v=>'<div><span class="t5">'+VN[v]+'</span>'+vs(p,v)+'</div>').join('')+'</div>';
+  $('#pt').innerHTML='<thead><tr><th class="t5">이름</th><th class="t5 ty">유형</th><th class="t5">미션 결과</th><th class="t5 hide-m">성공 수</th><th class="t5 hide-m">총 시간</th><th class="t5 hide-m">일시</th><th></th></tr></thead><tbody>'+
+    (PEOPLE.length?PEOPLE.map((p,i)=>'<tr data-p="'+i+'"><td class="t3">'+esc(p.name||'(이름 없음)')+(p.res.length?(p.res.some(x=>x.r&&x.r.src==='rec')?' <span class="pill o">녹화 기반</span>':''):(p.rec.length?' <span class="pill o">녹화만</span>':' <span class="pill o">설문만</span>'))+(p.pre&&p.pre.a&&p.pre.a.type?'<span class="t5 tym">'+esc(p.pre.a.type)+'</span>':'')+'</td><td class="t4 ty">'+(p.pre&&p.pre.a&&p.pre.a.type?esc(p.pre.a.type):'<span class="t5">–</span>')+'</td><td>'+dl(p,'asis',CA)+dl(p,'tobe',CT)+'</td><td class="hide-m">'+vs2(p)+'</td><td class="hide-m">'+tot(p)+'</td><td class="t5 hide-m">'+when(p.t)+'</td><td class="go"><button class="xbtn" data-del="'+i+'" aria-label="'+esc(p.name)+' 삭제">×</button></td></tr>').join(''):'<tr><td colspan="7" class="t5 empty">참가자 없음</td></tr>')+'</tbody>';
+  renderSurvey();
+  document.querySelectorAll('#pt tbody tr[data-p]').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('role','button');tr.onclick=e=>{if(e.target.closest('[data-del],[data-rv],.dot'))return;openP(+tr.dataset.p)};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(+tr.dataset.p)}}});
+}
+
+// (v4: 미션별 비교 표 #mx로 합침 · 아래 renderCmp · renderRec는 호출 안 함) 과업별 비교(PM3): 미션마다 As-Is · To-Be의 판정 수 · 되돌림 · 헛누름 합계 · 같은 참가자 시간 비교
+function renderCmp(L,tasks){
+  const cell=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);
+    if(!A.length)return '<td class="t5'+(v==='tobe'?' gl':'')+'" colspan="3">'+(v==='asis'&&t==='T6'?'없음':'–')+'</td>';
+    const c={s:0,h:0,f:0,n:0};A.forEach(x=>c[outcome(x.r)]++);
+    const bk=A.reduce((p,x)=>p+BK(x.r),0),ms=A.reduce((p,x)=>p+((x.r&&x.r.miss)||0),0);
+    return '<td class="'+(v==='tobe'?'gl':'')+'"><span class="n2">'+c.s+' · '+c.h+' · '+c.f+'</span>'+(c.n?'<span class="t5"> · 미판정 '+c.n+'</span>':'')+'</td><td class="num n2">'+bk+'</td><td class="num n2">'+ms+'</td>'};
+  const pair=t=>{const by=v=>new Map(L.filter(x=>x.task===t&&x.ver===v&&tmOK(x)).map(x=>[x.name,x.r.ms]));
+    const a=by('asis'),b=by('tobe');const both=[...a.keys()].filter(n=>b.has(n));
+    if(!both.length)return '<td class="dif t5">–</td>';const fast=both.filter(n=>b.get(n)<a.get(n)).length;
+    return '<td class="dif"><span class="n2">'+fast+'</span><span class="t5"> / '+both.length+'명</span></td>'};
+  $('#cmp').innerHTML=tasks.length?'<tr class="g"><th class="t5" rowspan="2">미션</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb gl" colspan="3">To-Be</th><th class="t5 dif" rowspan="2">To-Be 더 빠름</th></tr><tr><th class="t5">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th><th class="t5 gl">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th></tr>'+
+    tasks.map(t=>'<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5 hide-m">'+esc(TT[t]||'')+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+pair(t)+'</tr>').join(''):'<tr><td class="t5 empty">결과 없음</td></tr>'}
+// 과업별 의견(PM3): 피드백 · 포기 사유를 As-Is · To-Be 나란히
+function renderFb(L,tasks){
+  const items=(t,v)=>L.filter(x=>x.task===t&&x.ver===v&&x.r).map(x=>{const r=x.r,o=[];if(r.comment)o.push(r.comment);if(r.status==='giveup'&&r.reason)o.push(/^시간 초과/.test(r.reason)?'시간 초과'+(/ \/ /.test(r.reason)?' · 어려웠던 곳: '+r.reason.split(' / ').slice(1).join(' / '):''):'포기 사유: '+r.reason);return o.length?{n:x.name,t:o.join(' · ')}:null}).filter(Boolean);
+  const rows=tasks.map(t=>({t,a:items(t,'asis'),b:items(t,'tobe')})).filter(x=>x.a.length||x.b.length);
+  $('#fbSec').hidden=!rows.length;if(!rows.length)return;
+  const col=(v,A)=>'<div class="col'+(v==='tobe'?' tb':'')+'"><p class="t3">'+VN[v]+'</p>'+(A.length?A.map(i=>'<div class="it"><span class="t5">'+esc(i.n)+'</span><span class="t4">'+esc(i.t)+'</span></div>').join(''):'<p class="t5">의견 없음</p>')+'</div>';
+  $('#fbBox').innerHTML=rows.map(x=>'<div class="fbt"><div class="hd2"><span class="t3">'+MN(x.t)+'</span><span class="t5">'+esc(TT[x.t]||'')+'</span></div><div class="fb2">'+col('asis',x.a)+col('tobe',x.b)+'</div></div>').join('')}
+
+function tipAt(e){const b=e.target.closest&&e.target.closest('[data-tip]');const t=$('#tip');if(!b){t.style.display='none';return}t.innerHTML=b.dataset.tip;t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+'px';t.style.top=(e.clientY+14+h>innerHeight-8?Math.max(8,e.clientY-h-14):e.clientY+14)+'px'}
+document.addEventListener('mousemove',tipAt);
+document.addEventListener('click',tipAt);
+document.addEventListener('touchend',e=>{const t=e.changedTouches&&e.changedTouches[0];if(t)tipAt({target:e.target,clientX:t.clientX,clientY:t.clientY})},{passive:true});addEventListener('scroll',()=>{$('#tip').style.display='none'},{passive:true});
+
+function openP(i){const p=PEOPLE[i];if(!p)return;
+  $('#sdName').textContent=p.name||'(이름 없음)';const dv=((p.res.find(x=>x.r&&x.r.dev)||{}).r||{}).dev||'';$('#sdMeta').textContent=when(p.t)+(dv?' · '+dv:'');
+  const recOf=(v,t)=>p.rec.filter(r=>r.ver===v&&r.task===t).sort((a,b)=>b.t-a.t)[0];
+  $('#sdBody').innerHTML=['asis','tobe'].map(v=>{
+    const tasks=[...new Set(p.res.filter(x=>x.ver===v).map(x=>x.task).concat(p.rec.filter(r=>r.ver===v).map(r=>r.task)))].sort((a,b)=>tOrd(a)-tOrd(b));
+    if(!tasks.length)return '';
+    return '<h4 class="t3">'+VN[v]+'</h4><div class="tw"><table class="dt"><tr class="hd"><th class="t5">미션</th><th class="t5">결과</th><th class="t5 num">시간</th><th class="t5 num">누른 횟수</th><th class="t5 num">되돌림</th><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5">녹화</th></tr>'+
+      tasks.map(t=>{const x=p.res.find(y=>y.ver===v&&y.task===t),r=(x&&x.r)||null,o=outcome(r),rc=recOf(v,t);
+        const why=r&&r.status==='giveup'?' <span class="t5">'+(/시간 초과/.test(r.reason||'')?'시간 초과':'포기')+'</span>':'';
+        return '<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="seg3" role="group" aria-label="판정">'+['s','h','f'].map(k=>'<button class="'+k+(o===k?' on':'')+'" data-vd="'+k+'" data-id="'+esc(x.id)+'">'+OL[k]+'</button>').join('')+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps+minX(r,t,v):'–')+'</td><td class="num t4">'+(r?(r.log&&r.log.length?BK(r):(r.backs!=null?r.backs:'–')):'–')+'</td><td class="num t4">'+(r&&r.stalls!=null?r.stalls:'–')+'</td><td class="num t4">'+(r&&r.miss!=null?r.miss:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+MN(t))+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'+subRow(r,t,v)}).join('')+'</table></div>'}).join('');
+  if(p.pre)$('#sdBody').insertAdjacentHTML('afterbegin','<h4 class="t3">사전 질문 · '+esc((p.pre.a||{}).type||'')+'</h4>'+PQ.map(q=>{const v=(p.pre.a||{})[q.id];return v?'<div class="sva"><span class="t5">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
+  if(p.sv)$('#sdBody').insertAdjacentHTML('beforeend','<h4 class="t3">사후 설문</h4>'+SQ.filter(q=>q.id).map(q=>{const v=ansText(q,p.sv.a||{});return v?'<div class="sva"><span class="t5" style="white-space:normal">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
+  $('#sdDel').dataset.del=i;
+  $('#dim').classList.add('on');$('#side').classList.add('on');$('#side').setAttribute('aria-hidden','false')}
+function minX(r,t,v){const a=latest().filter(x=>x.task===t&&x.ver===v&&outcome(x.r)==='s'&&x.r&&x.r.taps).map(x=>x.r.taps);if(!a.length||!r.taps)return '';const m=Math.min(...a);return m&&r.taps>m?' <span class="t5">×'+(r.taps/m).toFixed(1)+'</span>':''}
+function subRow(r,t,v){if(!r)return '';const parts=[];
+  if(r.path&&r.path.length)parts.push('<span class="t5 k">경로</span><span class="chips">'+r.path.map(p=>'<span class="c">'+esc(p)+'</span>').join('<span class="ar">›</span>')+'</span>');
+  if(r.feat&&r.feat.length)parts.push('<span class="t5 k">기능</span><span class="chips">'+r.feat.map(f=>'<span class="c ft">'+esc(String(f).replace(/특별관/g,'스페셜관'))+'</span>').join('')+'</span>');
+  const fb=[typeof r.seq==='number'?'쉬움 '+r.seq+'/5':'',r.comment?'“'+r.comment+'”':'',r.reason&&!/^시간 초과/.test(r.reason)?'포기 사유: '+r.reason:(r.reason&&/\/ /.test(r.reason)?r.reason.replace(/^시간 초과\(100초\) \/ /,'어려웠던 곳: '):'')].filter(Boolean).join(' · ');
+  if(fb)parts.push('<span class="t5 k">의견</span><span class="t4">'+esc(fb)+'</span>');
+  return parts.length?'<tr class="subrow"><td colspan="8">'+parts.map(x=>'<div style="display:flex;gap:6px;align-items:baseline;margin-top:4px">'+x+'</div>').join('')+'</td></tr>':''}
+function closeP(){$('#dim').classList.remove('on');$('#side').classList.remove('on');$('#side').setAttribute('aria-hidden','true')}
+$('#sdX').onclick=closeP;$('#dim').onclick=closeP;
+
+document.addEventListener('click',e=>{
+  const lg=e.target.closest('[data-lg]');
+  if(lg){const x=RES.find(y=>y.id===lg.dataset.lg);const row=lg.closest('tr');const ex=[row.nextElementSibling,row.nextElementSibling&&row.nextElementSibling.nextElementSibling].find(n=>n&&n.classList.contains('lgrow'));if(ex){ex.remove();return}
+    let row2=row.nextElementSibling&&row.nextElementSibling.classList.contains('subrow')?row.nextElementSibling:row;const r=(x&&x.r)||{};const el=document.createElement('tr');el.className='lgrow';const isBk=tg=>/^(뒤로|뒤로가기|이전|back)$/i.test(String(tg||'').trim());
+    el.innerHTML='<td colspan="8"><table class="lg">'+(r.log||[]).map(l=>'<tr><td class="t5">'+((l.t||0)/1000).toFixed(1)+'초</td><td class="t4'+(isBk(l.tg)?' b':'')+'">'+esc(l.tg)+(isBk(l.tg)?' (되돌림)':'')+'</td><td class="t5">'+esc(l.scr)+(l.miss?' · 헛누름':'')+(l.gap?' · 멈춤 '+l.gap+'초':'')+'</td></tr>').join('')+'</table></td>';row2.after(el);return}
+  const vd=e.target.closest('[data-vd]');if(vd){setVerdict(vd.dataset.id,vd.dataset.vd,vd);return}
+  const dl=e.target.closest('[data-del]');if(dl){askDel(+dl.dataset.del);return}
+  const rv=e.target.closest('[data-rv]');if(rv)play(rv.dataset.rv,rv.dataset.h);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cfo').classList.contains('on')){$('#cfo').classList.remove('on');return}if($('#ov').classList.contains('on'))closeRv();else if($('#side').classList.contains('on'))closeP()});
+
+const VL={s:'성공',h:'헤맴',f:'실패'};
+async function post(b){const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});return r.json()}
+async function setVerdict(id,k,btn){const x=RES.find(y=>y.id===id);if(!x)return;const grp=btn.parentElement;[...grp.children].forEach(b=>b.disabled=true);
+  const now=Date.now(),r=Object.assign({},x.r,{verdict:VL[k]});
+  try{const j=await post({app:'lcu',kind:'results',items:[{rid:x.name+'|'+x.ver+'|'+x.task+'|v|'+now,name:x.name,ver:x.ver,task:x.task,title:x.title,t:now,r}]});
+    if(!j.ok)throw 0;RES.push(Object.assign({},x,{id:'v'+now,t:now,r}));const keep=$('#sdName').textContent;render();const i=PEOPLE.findIndex(p=>(p.name||'(이름 없음)')===keep);if(i>=0)openP(i)}
+  catch(e){[...grp.children].forEach(b=>b.disabled=false);alertMsg('판정 저장 실패. 다시 눌러 주세요')}}
+let MSGT=0;function alertMsg(m){const e=$('#msg');e.textContent=m;e.hidden=false;clearTimeout(MSGT);MSGT=setTimeout(()=>{e.hidden=true},4000)}
+let DELI=-1;
+function askDel(i){const p=PEOPLE[i];if(!p)return;DELI=i;$('#cfT').textContent=(p.name||'(이름 없음)')+' 기록 삭제';$('#cfE').textContent='';$('#cfY').disabled=false;$('#cfo').classList.add('on')}
+$('#cfN').onclick=()=>$('#cfo').classList.remove('on');$('#cfo').addEventListener('click',e=>{if(e.target.id==='cfo')$('#cfo').classList.remove('on')});
+$('#cfY').onclick=async()=>{const p=PEOPLE[DELI];if(!p)return;$('#cfY').disabled=true;$('#cfE').textContent='삭제 중…';
+  try{const j=await post({app:'lcu',kind:'admin',k:KEY,op:'del',names:[p.name]});if(!j.ok)throw 0;
+    RES=RES.filter(x=>x.name!==p.name);REC=REC.filter(x=>x.code!==p.name);SV=SV.filter(x=>x.name!==p.name);$('#cfo').classList.remove('on');closeP();render()}
+  catch(e){$('#cfY').disabled=false;$('#cfE').textContent='삭제 실패. 다시 눌러 주세요'}};
+// 설문 답을 글로
+function ansText(q,a){const v=a[q.id],etc=a[q.id+'_etc'];if(v==null||v===''||(Array.isArray(v)&&!v.length))return etc?'기타: '+etc:'';
+  if(q.type==='matrix')return (q.rows||[]).map((r,i)=>v[i]==null?'':r.split(' (')[0]+' '+v[i]).filter(Boolean).join(' · ');
+  if(q.type==='rank')return v.map((o,i)=>(i+1)+'위 '+(o==='기타'&&etc?'기타: '+etc:o)).join(' · ')+(etc&&!v.includes('기타')?' · 기타: '+etc:'');
+  if(Array.isArray(v))return v.filter(o=>!(etc&&o==='기타')).join(' · ')+(etc?' · 기타: '+etc:'');
+  if(q.type==='scale'&&typeof v==='number')return v+' / 7';
+  return (v==='기타'&&etc?'기타: '+etc:String(v)+(etc?' · 기타: '+etc:''))}
+function renderSurvey(){const SV2=SV.filter(x=>x.ver!=='pre');const N=SV2.length;$('#svSec').hidden=!N;if(!N)return;$('#svCnt').textContent=N+'명 응답';
+  const ob=(lab,n,tot,suf)=>'<div class="ob"><span class="t4" title="'+esc(lab)+'">'+esc(lab)+'</span><div class="track"><div class="fill tobe" style="width:'+(tot?n/tot*100:0).toFixed(1)+'%"></div></div><span class="n2">'+n+(suf||'')+'</span></div>';
+  $('#svBox').innerHTML=SQ.filter(q=>q.id).map(q=>{const A=SV2.map(x=>(x.a||{})[q.id]).filter(v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length));const etc=SV2.map(x=>(x.a||{})[q.id+'_etc']).filter(Boolean);
+    let body='',meta=A.length+'명';
+    if(q.type==='scale'){const nums=A.filter(v=>typeof v==='number');const c=[1,2,3,4,5,6,7].map(k=>nums.filter(v=>v===k).length),mx=Math.max(1,...c),ex=A.filter(v=>typeof v!=='number');
+      meta='평균 '+(nums.length?(nums.reduce((p,c)=>p+c,0)/nums.length).toFixed(1):'–')+' / 7 · '+nums.length+'명';
+      body='<div class="sc7">'+c.map((n,i)=>'<div><span class="t5">'+(n||'')+'</span><i class="'+(n?'':'z')+'" style="height:'+(n/mx*36).toFixed(0)+'px"></i><span class="t5">'+(i+1)+'</span></div>').join('')+'</div><p class="t5" style="margin-top:6px">1 '+esc(q.L||'')+' · 7 '+esc(q.R||'')+(ex.length?' · '+esc(String(ex[0]))+' '+ex.length+'명':'')+'</p>'}
+    else if(q.type==='single'||q.type==='multi'){const opts=(q.opts||[]).slice();const cnt=o=>A.filter(v=>Array.isArray(v)?v.includes(o):v===o).length;const etcN=SV2.filter(x=>{const a=x.a||{},v=a[q.id];return a[q.id+'_etc']||v==='기타'||(Array.isArray(v)&&v.includes('기타'))}).length;body=opts.filter(o=>o!=='기타').map(o=>ob(o,cnt(o),A.length)).join('')+(etcN?ob('기타',etcN,A.length):'')}
+    else if(q.type==='rank'){const sc=o=>A.reduce((p,v)=>{const i=Array.isArray(v)?v.indexOf(o):-1;return p+(i>=0?3-i:0)},0);const opts=[...new Set((q.opts||[]).concat(A.some(v=>Array.isArray(v)&&v.includes('기타'))?['기타']:[]))].map(o=>({o,s:sc(o)})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...opts.map(x=>x.s));
+      meta='1위 3점 · 2위 2점 · 3위 1점 · '+A.length+'명';body=opts.map(x=>ob(x.o,x.s,mx,'점')).join('')}
+    else if(q.type==='matrix'){meta=A.length+'명 · 평균 / 7';body=(q.rows||[]).map((r,i)=>{const nums=A.map(v=>v&&v[i]).filter(v=>typeof v==='number');const m=nums.length?nums.reduce((p,c)=>p+c,0)/nums.length:0;return '<div class="ob"><span class="t4" title="'+esc(r)+'">'+esc(r.split(' (')[0])+'</span><div class="track"><div class="fill tobe" style="width:'+(m/7*100).toFixed(1)+'%"></div></div><span class="n2">'+(nums.length?m.toFixed(1):'–')+'</span></div>'}).join('')}
+    else if(q.type==='text'){body='<div class="txl">'+SV2.filter(x=>(x.a||{})[q.id]).map(x=>'<div><span class="t5">'+esc(x.name)+'</span><span class="t4">'+esc(x.a[q.id])+'</span></div>').join('')+'</div>';if(!A.length)body='<p class="t5">응답 없음</p>'}
+    if(etc.length&&q.type!=='text')body+='<div class="txl" style="margin-top:6px">'+etc.map(e=>'<div><span class="t5">기타</span><span class="t4">'+esc(e)+'</span></div>').join('')+'</div>';
+    return '<div class="sq"><div class="qh"><span class="t3 ell">'+esc(q.s)+'</span><span class="t5">'+meta+'</span></div>'+body+'</div>'}).join('')}
+let RP=null,TM=0,SPD=1;
+// 녹화: 참가자 × 버전 · 미션, 칸마다 가장 최근 녹화
+function renderRec(){const RP=PEOPLE.filter(p=>p.rec.length);$('#recSec').hidden=!RP.length;if(!RP.length)return;
+  const cols=v=>[...new Set(REC.filter(r=>r.ver===v).map(r=>r.task))].sort((a,b)=>tOrd(a)-tOrd(b));const CA=cols('asis'),CT=cols('tobe');
+  const cell=(p,v,t,first)=>{const rc=p.rec.filter(r=>r.ver===v&&r.task===t).sort((a,b)=>b.t-a.t)[0];const x=p.res.find(y=>y.ver===v&&y.task===t),o=outcome(x&&x.r);
+    return '<td class="num'+(first?' gl':'')+'">'+(rc?'<button class="lnk rcb '+o+'" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+MN(t))+'" aria-label="'+esc(VN[v]+' '+MN(t)+' 재생')+'">'+MN(t).replace('미션','')+'</button>':'<span class="t5">–</span>')+'</td>'};
+  $('#rct').innerHTML='<tr class="g"><th class="t5" rowspan="2">이름</th>'+(CA.length?'<th class="t3 grp gl" colspan="'+CA.length+'">As-Is</th>':'')+(CT.length?'<th class="t3 grp tb gl" colspan="'+CT.length+'">To-Be</th>':'')+'</tr><tr>'+CA.map((t,i)=>'<th class="t5 num'+(i?'':' gl')+'">'+MN(t).replace('미션','')+'</th>').join('')+CT.map((t,i)=>'<th class="t5 num'+(i?'':' gl')+'">'+MN(t).replace('미션','')+'</th>').join('')+'</tr>'+
+    RP.map(p=>'<tr><td class="t3">'+esc(p.name||'(이름 없음)')+'</td>'+CA.map((t,i)=>cell(p,'asis',t,!i)).join('')+CT.map((t,i)=>cell(p,'tobe',t,!i)).join('')+'</tr>').join('')}
+async function play(id,head){
+  $('#rvH').textContent=head;$('#rv').style.height='';$('#rv').innerHTML='<p class="t5 empty">불러오는 중…</p>';$('#rvT').textContent='';$('#ov').classList.add('on');
+  try{const d=await getJSON('&id='+encodeURIComponent(id));const ev=d&&d.ev;
+    if(!ev||ev.length<2||!window.rrweb){$('#rv').innerHTML='<p class="t5 empty">녹화 없음</p>';return}
+    $('#rv').innerHTML='';RP=new rrweb.Replayer(ev,{root:$('#rv'),skipInactive:true,mouseTail:{strokeStyle:'#0071e3'}});SPD=1;$('#rv2').textContent='2배속';
+    const fit=()=>{const w=$('#rv .replayer-wrapper');if(!w)return;const iw=+(w.style.width||'').replace('px','')||430,ih=+(w.style.height||'').replace('px','')||932,box=$('#rv');const k=Math.min(box.clientWidth/iw,(innerHeight-170)/ih,1);w.style.transform='scale('+k+')';box.style.height=Math.round(ih*k)+'px'};
+    setTimeout(fit,60);RP.on('resize',()=>setTimeout(fit,0));RP.play();
+    const tot=RP.getMetaData().totalTime;clearInterval(TM);TM=setInterval(()=>{try{$('#rvT').textContent=(RP.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},250);
+  }catch(e){$('#rv').innerHTML='<p class="t5 empty">녹화를 불러오지 못함</p>'}
+}
+function closeRv(){clearInterval(TM);try{RP&&RP.pause()}catch(e){}RP=null;$('#rv').innerHTML='';$('#ov').classList.remove('on')}
+$('#rvX').onclick=closeRv;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeRv()});
+$('#rv2').onclick=()=>{if(!RP)return;SPD=SPD===1?2:1;try{RP.setConfig({speed:SPD})}catch(e){}$('#rv2').textContent=SPD===1?'2배속':'1배속'};
+
+if(KEY)load();else showGate('');
+})();
+</script>
+</body>
+</html>
