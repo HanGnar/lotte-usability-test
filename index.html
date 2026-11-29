@@ -829,6 +829,8 @@ function adminBox(){const r=RUNS();
  if(!d)return;
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  const v=$('#vRes');v.classList.add('on');v.innerHTML='<div class="thanks" style="min-height:80vh;padding:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;word-break:keep-all"><div class="ck">✓</div><h1>이미 참여하셨어요</h1><p class="lead">이 평가는 한 번만 참여할 수 있어요. 참여해 주셔서 고마워요.</p></div>'})();
+/* 참가자 화면에서 뒤로 가기(폰 제스처 포함)로 평가가 사라지지 않게 막음 */
+if(!LAB)try{history.pushState({lcu:1},'',location.href);addEventListener('popstate',()=>{try{history.pushState({lcu:1},'',location.href)}catch(e){}})}catch(e){}
 window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
 })();
 
