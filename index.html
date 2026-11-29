@@ -310,6 +310,10 @@ body.t-res #vRes .rw{display:flex;align-items:center;justify-content:center;min-
 body.t-res .thanks{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 body.t-res .thanks[hidden]{display:none}
 
+.sd{font-size:15px;line-height:1.6;color:var(--ink2);margin:-2px 0 10px}
+.scb{display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;min-height:44px}
+.scb svg{transition:transform .15s}.scb.open svg{transform:rotate(180deg)}
+
 </style>
 </head>
 <body>
@@ -325,7 +329,7 @@ body.t-res .thanks[hidden]{display:none}
 <section class="view on" id="vStart"><div class="wrap">
   <p class="eyebrow">사용성 평가</p>
   <h1>롯데시네마 앱<br>사용성 평가</h1>
-  <p class="lead">몇 가지 과제를 차례로 해 볼 거예요. 정답은 없으니 편하게 써 보세요.</p>
+  <p class="lead">몇 가지 미션을 차례로 해 볼 거예요. 정답은 없으니 편하게 써 보세요.</p>
   <div class="card">
     <h3>시나리오</h3>
     <p class="scn">OOO님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</p>
@@ -400,12 +404,13 @@ const ST={
  noadj:SAT+"const Ly=P.layoutOf(s),SO=P.soldOf(s,Ly),rows={};Ly.seats.forEach(q=>{const m=String(q[0]).match(/^([A-Z]+)(\\d+)$/);if(m)(rows[m[1]]=rows[m[1]]||[]).push([+m[2],q[0]])});Object.values(rows).forEach(r=>{r.forEach(q=>{if(q[0]%2)SO.add(q[1])})});try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}",
  people:SAT+"try{P.openBooking({theater:s.th,movie:s.m});P.BK.slots=[s.th,null,null];P.BK.active=0;P.BK.date=s.dt;P.renderBK&&P.renderBK()}catch(e){}P.openSession(s.id);{let n=0;const w=setInterval(()=>{const b=document.querySelector('.pbt button');if(b)b.click();if(++n>25)clearInterval(w)},200)}"
 };
+const MN=t=>'미션'+t.id.slice(1);
 const SUMOF=t=>typeof t.sum==='object'?(t.sum[S.ver]||t.sum.tobe):t.sum;
 const ALLT=[
- {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 예매하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
+ {id:'T1',sum:'영화 ‘숀더쉽’ 찾아 선택하기',title:'영화 탐색',start:'home',text:'친구의 생일을 맞아 특별한 관람 경험을 위해 숀 더 쉽 영화를 예매하려고 합니다. 해당 영화를 찾아주세요.',goal:'숀 더 쉽 영화 찾아 예매',au:'숀 더 쉽 영화의 예매 화면(예매하기 버튼 · 예매 시트 · 영화별 예매)에 들어가면 종료합니다.',dn:'숀 더 쉽 예매 버튼 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'숀 더 쉽 영화를 찾아 예매 버튼까지 누름.',no:'다른 영화를 고름 · 찾지 못하고 포기.'},
  {id:'T2',sum:'잠실 근처 영화관 두 곳을 찾아 ‘숀더쉽’의 상영여부 확인하기',title:'관람 장소 비교',start:'bk_py',text:'선택한 영화를 이번 주 토요일 잠실 근처에서 보려고 합니다. 잠실 근처 영화관을 두 곳 이상 확인해 해당 영화가 있는 지 확인해주세요.',goal:'잠실 근처 영화관 확인',au:{asis:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.',tobe:'평촌을 빼고 선택한 영화관이 모두 잠실 근처 영화관(월드타워 · 강동 · 건대입구 · 위례 · 도곡)이며 두 곳 이상이면 종료합니다.'},dn:'잠실 근처 영화관 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'선택한 영화관이 모두 잠실 근처이며 두 곳 이상(평촌 제외).',no:'잠실 근처가 아닌 영화관만 선택 · 찾지 못하고 포기.'},
- {id:'T3',sum:{asis:'선택한 영화관들의 특별관별 정보 비교해보기',tobe:'선택한 영화관들의 특별관별 정보를 비교한 뒤 회차 선택하기'},title:'특별관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
- {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
+ {id:'T3',sum:{asis:'선택한 영화관들의 특별관별 정보 비교해보기',tobe:'선택한 영화관들의 특별관별 정보를 비교한 뒤 회차 선택하기'},title:'특별관 비교',d:'특별한 관람을 위해 스페셜관을 예매하려고 합니다. 영화관 앱에서 스페셜관에 대한 정보를 확인하고 비교해 주세요.',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
+ {id:'T4',sum:'토요일 20-24시에 상영하는 영화가 더 많은 영화관 찾기',title:'상영시간 선택',d:'잠실에서 선택했던 두 영화관 중 토요일 20-24시에 상영하는 영화가 더 많은 영화관을 찾아 주세요.',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
  {id:'T5',sum:'인원, 영화, 시간대를 유지하며 나란히 앉을 수 있는 자리 찾기',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
  {id:'T6',sum:'좌석에서 스크린이 어떻게 보이는지 미리 보고 자리 고르기',title:'좌석 시야 비교',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리에서 화면이 어떻게 보이는지 미리 보고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고르고, [좌석 시야 보기]에서 앞 열 · 뒤 열 · 칩 · 비교 중 하나 이상을 확인하면 종료합니다. 결제하기는 필요하지 않습니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기]을 누르세요.',lim:100,ok:'좌석을 고르고 좌석 시야 비교 기능으로 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
 ];
@@ -663,18 +668,18 @@ function restart(){const was=phase==='run';cover('load');
 function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(performance.now()-L.t0);
   pendingRun={status,auto:!!auto,sugg:status==='giveup'?'실패':(auto?(L.backs<=1&&L.restarts===0?'성공':'헤맴'):''),ms,first:L.first,taps:L.taps,backs:L.backs,scrolls:L.scrolls,restarts:L.restarts,over:!!L.over,stalls:L.stalls||0,miss:L.miss||0,feat:[...(L.feat||[])],log:(L.log||[]).slice(),rec:!!S.rec,path:L.path.slice(),dev:innerWidth+'x'+innerHeight+(matchMedia('(any-pointer:coarse)').matches?' 터치':' 마우스'),at:new Date().toISOString()};
   pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();status==='giveup'?(/^시간 초과/.test(GIVER)?timeBox():commitRun({seq:null,comment:'',reason:GIVER})):(auto?noticeBox():rateBox())}
-function timeBox(){const lim=T().lim;$('#ovBox').innerHTML='<div class="nt"><div class="ck">⏱</div><h2>시간이 다 되었어요</h2><p>'+lim+'초가 지나서 이 과제는 여기까지로 할게요.</p></div><p class="mute" style="margin-top:6px">어디가 어려웠는지 한 번만 적어 주시면 큰 도움이 돼요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px"><button class="btn pri big" id="tbOk">다음으로</button></div>';$('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}$('#tbOk').onclick=()=>{const w=$('#gr').value.trim().slice(0,100);commitRun({seq:null,comment:'',reason:GIVER+(w?' / '+w:'')})}}
+function timeBox(){const lim=T().lim;$('#ovBox').innerHTML='<div class="nt"><div class="ck">⏱</div><h2>시간이 다 되었어요</h2><p>'+lim+'초가 지나서 이 미션은 여기까지로 할게요.</p></div><p class="mute" style="margin-top:6px">어디가 어려웠는지 한 번만 적어 주시면 큰 도움이 돼요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px"><button class="btn pri big" id="tbOk">다음으로</button></div>';$('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}$('#tbOk').onclick=()=>{const w=$('#gr').value.trim().slice(0,100);commitRun({seq:null,comment:'',reason:GIVER+(w?' / '+w:'')})}}
 function noticeBox(){const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>이 과제는 여기까지예요</h2><p>'+esc(t.id+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>이 미션은 여기까지예요</h2><p>'+esc(MN(t)+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
 let ntTimer=0;
 function rateBox(){clearTimeout(ntTimer);if(!pendingRun)return;const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<h2>'+esc(t.id+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'포기')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
-  '<label class="l">이 과제가 얼마나 쉬웠는지 골라 주세요</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
+  $('#ovBox').innerHTML='<h2>'+esc(MN(t)+' '+t.title)+' 완료</h2><p class="mute">'+(LAB?(p.auto?'기준 충족 · 자동 종료':(p.status==='done'?'완료':'포기')):'')+(LAB?' · '+fmt(p.ms):'')+'</p>'+
+  '<label class="l">이 미션이 얼마나 쉬웠는지 골라 주세요</label><div class="seq" id="seq">'+[1,2,3,4,5].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>'+
   '<div class="seqlab"><span>1 매우 어려움</span><span>5 매우 쉬움</span></div>'+
   '<label class="l" for="cm">불편했거나 좋았던 점이 있다면 알려 주세요 (선택)</label><textarea id="cm" placeholder="헷갈린 점, 불편했던 점, 좋았던 점"></textarea>'+
-  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'다음 과제로':'마칠게요')+'</button></div>';
+  '<div class="row" style="margin-top:14px"><button class="btn pri big" id="rOk" disabled>'+(S.i<TASKS.length-1?'다음 미션으로':'마칠게요')+'</button></div>';
   $('#ov').classList.add('on');
   document.querySelectorAll('#seq button').forEach(b=>b.onclick=()=>{seqPick=+b.dataset.n;$('#rOk').disabled=false;document.querySelectorAll('#seq button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#rOk').onclick=()=>{if(!seqPick)return;commitRun({seq:seqPick,comment:$('#cm').value.trim().slice(0,300)})}}
@@ -700,7 +705,7 @@ async function sendSurveys(){if(!REC_ENDPOINT||!DB.sv)return;const names=Object.
   const items=[];names.forEach(n=>{items.push({rid:n+'|survey',name:n,ver:'tobe',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:DB.sv[n].a,at:DB.sv[n].at});const pr=DB.pre&&DB.pre[n];if(pr)items.push({rid:n+'|pre',name:n,ver:'pre',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:Object.assign({},pr.a,{type:pr.type}),at:pr.at})});
   if(await postSv(items)){names.forEach(n=>{DB.sv[n].sent=1});save()}}
 function transBox(){
-  $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>두 번째 앱으로 같은 과제를 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">두 번째 앱 시작할게요</button></div></div>';
+  $('#ovBox').innerHTML='<div class="nt tr"><div class="ck">✓</div><p class="kick">1 / 2 단계 끝</p><h2>첫 번째 앱은 여기까지예요</h2><p>수고하셨어요. 방금 쓰신 앱은 지금 롯데시네마 앱이에요.</p><div class="trl"><b>이제 달라지는 것</b><ul><li>두 번째 앱으로 같은 미션을 다시 해 볼 거예요.</li><li>화면과 기능이 조금 다를 수 있어요.</li><li>이번에도 정답은 없으니 편하게 써 보세요.</li></ul></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri big" id="trGo">두 번째 앱 시작할게요</button></div></div>';
   $('#ov').classList.add('on','tr');
   $('#trGo').onclick=()=>{$('#ov').classList.remove('on','tr');S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};CONT=false;phase='idle';L=null;S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp('tobe','',()=>{})}}
 function giveBox(){
@@ -724,11 +729,11 @@ function panel(){const p=$('#panel');
     $('#mtl').textContent='자유 체험';mobRow();
     $('#fs').onchange=e=>{freeStart=e.target.value};$('#fgo').onclick=()=>{freeStart=$('#fs').value;sheet(false);cover('load');loadApp(S.ver,ST[freeStart],()=>cover())};return}
   const t=T(),r=RUNS();const done=TASKS.filter(x=>r[x.id]).length;$('#pfill').style.width=(done/TASKS.length*100)+'%';
-  p.innerHTML='<div class="kick">과업 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(t.id+' '+t.title)+'</h2>'+
-   '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div>'+
-   '<div class="sum">'+esc(SUMOF(t))+'</div><div class="tx">'+esc(S.code||'OOO')+'님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
-   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row prow" style="margin-top:12px"><button class="btn pri big" id="pKeep">계속할게요</button><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}
-  setGoal(t.id+' · '+SUMOF(t));$('#mtl').textContent=t.id+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
+  p.innerHTML='<div class="kick">미션 '+(S.i+1)+' / '+TASKS.length+(LAB?' · '+VN[S.ver]:'')+'</div><h2>'+esc(MN(t)+' '+t.title)+'</h2>'+
+   '<div class="chips" id="chips">'+TASKS.map((x,i)=>'<button data-i="'+i+'" class="'+(i===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id.slice(1)+'</button>').join('')+'</div>'+
+   '<div class="sum">'+esc(SUMOF(t))+'</div>'+(t.d?'<p class="sd">'+esc(t.d)+'</p>':'')+'<button class="scb" id="scb" aria-expanded="false" aria-controls="scx"><span>전체 시나리오</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="tx" id="scx" hidden>'+esc(S.code||'OOO')+'님은 이번 주 토요일 저녁 8시 이후, 영화를 즐겨 보는 친구의 생일이라 함께 잠실에서 만나 함께 영화를 보기로 했어요.<br>친구에게 평소와 다른 관람 경험을 선물할 수 있는 상영관을 찾아 예매해 주세요.</div>'+
+   (r[t.id]&&phase!=='run'?'<p class="mute">기록이 있습니다. 다시 시작하면 덮어씁니다.</p>':'')+(phase==='run'?'<div class="row prow" style="margin-top:12px"><button class="btn pri big" id="pKeep">계속할게요</button><button class="btn" id="pRe">앱 처음 상태로</button></div>':(phase==='rate'?'':'<div class="row" style="margin-top:12px"><button class="btn go big" id="pGo">시작할게요</button></div>'));{const g=$('#pGo');if(g)g.onclick=startRun}{const sb=$('#scb');if(sb)sb.onclick=()=>{const x=$('#scx'),o=x.hidden;x.hidden=!o;sb.setAttribute('aria-expanded',String(o));sb.classList.toggle('open',o)}}
+  setGoal(MN(t)+' · '+SUMOF(t));$('#mtl').textContent=MN(t)+' '+t.title+' ('+(S.i+1)+'/'+TASKS.length+')';mobRow();
   {const k=$('#pKeep');if(k)k.onclick=()=>sheet(false)}const pr=$('#pRe');if(pr)pr.onclick=()=>{sheet(false);restart()};
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(phase==='run'||phase==='rate'||+b.dataset.i===S.i)return;S.i=+b.dataset.i;CONT=false;panel();bar();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
 function mobRow(){const p=$('#panel');p.insertAdjacentHTML('beforeend','<div class="row mob-only" style="margin-top:12px">'+(LAB?'<button class="btn" id="pHome">처음으로</button>':'')+'</div>');
