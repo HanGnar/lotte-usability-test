@@ -454,17 +454,17 @@ $('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e
 try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
 chk();
 $('#bStart').onclick=()=>{
-  Q=[];RQ=[];QDONE=false;
+  let needSus=false;Q=[];RQ=[];QDONE=false;
   const code=$('#code').value.trim().slice(0,12);
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 이름을 적어 주세요';return}
   try{localStorage.setItem('lcu.code',code)}catch(e){}
   S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};
   phase='idle';L=null;freeStart='home';
-  if(FLOW&&S.mode==='eval'&&S.ver==='asis'){const ra=(DB.runs||{})[code+'|asis']||{};if(ALLT.filter(t=>t.skip!=='asis').every(t=>ra[t.id])){S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver)}}
+  if(FLOW&&S.mode==='eval'&&S.ver==='asis'){const ra=(DB.runs||{})[code+'|asis']||{};if(ALLT.filter(t=>t.skip!=='asis').every(t=>ra[t.id])){if(DB.sus&&DB.sus[code+'|asis']){S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver)}else needSus=true}try{CARRY=(DB.carry&&DB.carry[code])||{}}catch(e){}}
   if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
   if(FLOW&&S.mode==='eval'&&!(DB.pre&&DB.pre[code]))return svStart('pre');
-  beginTasks()};
+  beginTasks();if(needSus)endVer()};
 function beginTasks(){show('task');panel();bar();loadApp(S.ver,'',()=>{});cover('idle')}
 $('#bHome').onclick=()=>{if(phase==='run')return;phase='idle';L=null;show('start')};
 $('#bRes').onclick=()=>{if(phase==='run')return;results();show('res')};
@@ -648,6 +648,7 @@ const DET={
 function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
   const d=DET[T().id],f=typeof d==='function'?d:(d&&d[S.ver]);if(!f||!inApp())return;
   try{const cw=$('#app').contentWindow,o=snap(cw);L.c=L.c||{hits:0};if(!L.c.init&&o.ses)L.c.init=o.ses;try{const sl=(o.B&&o.B.slots||[]).filter(Boolean);if(sl.length&&T().id==='T2')CARRY.slots=sl.filter(x=>NEARJ.has(h4_nm(x)));if(o.ses&&T().id==='T4')CARRY.ses={th:o.ses.th,dt:o.ses.dt,title:o.ses.title,start:o.ses.start}}catch(e){}
+    try{const cj=JSON.stringify(CARRY);if(cj!==L.c._cj){L.c._cj=cj;DB.carry=DB.carry||{};DB.carry[S.code]=JSON.parse(cj);save()}}catch(e){}
     if(f(o,cw,L.c,S.ver)){if(++L.c.hits>=1)finish('done',true)}else L.c.hits=0}catch(e){}}
 
 /* ───── 과업 진행 ───── */
@@ -830,7 +831,7 @@ function adminBox(){const r=RUNS();
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  const v=$('#vRes');v.classList.add('on');v.innerHTML='<div class="thanks" style="min-height:80vh;padding:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;word-break:keep-all"><div class="ck">✓</div><h1>이미 참여하셨어요</h1><p class="lead">이 평가는 한 번만 참여할 수 있어요. 참여해 주셔서 고마워요.</p></div>'})();
 /* 참가자 화면에서 뒤로 가기(폰 제스처 포함)로 평가가 사라지지 않게 막음 */
-if(!LAB)try{history.pushState({lcu:1},'',location.href);addEventListener('popstate',()=>{try{history.pushState({lcu:1},'',location.href)}catch(e){}})}catch(e){}
+if(!LAB)try{for(let i=0;i<6;i++)history.pushState({lcu:i},'',location.href);addEventListener('popstate',()=>{try{history.pushState({lcu:1},'',location.href);history.pushState({lcu:2},'',location.href)}catch(e){}})}catch(e){}
 window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
 })();
 
