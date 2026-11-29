@@ -698,9 +698,9 @@ function afterSus(){if(FLOW&&S.ver==='asis')return transBox();if(FLOW)return svS
 /* 사후 설문: To-Be 끝에 설문 화면(iframe)을 띄우고, 제출하면 과업 결과와 설문을 함께 서버로 보냄. 설문을 끝내야 저장됨 */
 const SVEPOCH=Date.parse('2026-11-29T05:00:00+09:00');
 function svStart(pg){S.view='sv';show('sv');const f=$('#svf');f.src=(pg||'survey')+'.html?'+Date.now();window.scrollTo(0,0)}
-/* 사전 질문 4개(기준표: 기본 기능 사용경험·빈도, 특수 기능 사용경험·빈도)로 라이트/미디엄/헤비 구분: 4개 중 3개 이상이 같은 단계면 그 단계, 아니면 미디엄 */
+/* 사전 질문 4개(기준표: 기본 기능 사용경험·빈도, 특수 기능 사용경험·빈도)로 라이트/미디엄/헤비 구분: 4개 문항 단계(0·1·2) 합계 0~1 라이트, 2~4 미디엄, 5~8 헤비 */
 const PREOPT={p1:['한 번도 없어요','1번','2~9번','10번 이상'],p2:['0~2번','3~9번','10번 이상'],p3:['한 번도 없어요','1번','2~4번','5번 이상'],p4:['0~1번','2~4번','5번 이상']},PRELV={p1:[0,0,1,2],p2:[0,1,2],p3:[0,0,1,2],p4:[0,1,2]};
-function preType(a){const lv=Object.keys(PREOPT).map(k=>PRELV[k][PREOPT[k].indexOf(a[k])]);const h=lv.filter(x=>x===2).length,l=lv.filter(x=>x===0).length;return h>=3?'헤비':l>=3?'라이트':'미디엄'}
+function preType(a){const sc=Object.keys(PREOPT).reduce((t,k)=>t+(PRELV[k][PREOPT[k].indexOf(a[k])]||0),0);return sc>=5?'헤비':sc<=1?'라이트':'미디엄'}
 window.addEventListener('message',e=>{const d=e.data;if(!d||e.source!==$('#svf').contentWindow)return;
   if(d.lcu==='pre'){DB.pre=DB.pre||{};DB.pre[S.code]={a:d.a||{},type:preType(d.a||{}),at:d.at||new Date().toISOString()};save();beginTasks();return}
   if(d.lcu!=='survey')return;
