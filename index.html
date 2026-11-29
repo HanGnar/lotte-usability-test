@@ -417,7 +417,7 @@ const ALLT=[
  {id:'T3',sum:{asis:'고른 영화관들의 스페셜관 정보를 확인하고 비교해 주세요.',tobe:'고른 영화관들의 스페셜관 정보를 확인하고 비교한 뒤, 회차를 하나 골라 주세요.'},title:'스페셜관 비교',start:{asis:'wt_page',tobe:'bk_wt'},text:'선택한 영화관들 중 볼 수 있는 특별관들이 서로 어떻게 다른지 확인하고, 두 사람이 영화에 가장 몰입할 수 있는 특별관을 선택해 주세요. 선택한 이유도 말씀해 주세요.',goal:'몰입하기 좋은 특별관 선택, 이유 말하기',au:{asis:'메뉴 > 스페셜관에서 특별관 상세 페이지로 이동하거나, 영화 상세의 특별관 뱃지를 눌러 특별관 상세 설명이 열리면 종료합니다. 비교 내용과 선택 이유는 진행자가 확인합니다.',tobe:'As-Is와 같은 경로, 또는 스페셜 뱃지 · 특별관 종류 · 정보를 눌러 상세 정보를 확인한 뒤 특별관 회차를 고르면 종료합니다. 선택 이유는 진행자가 확인합니다.'},dn:'특별관 확인 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기하기]를 누르세요.',lim:100,ok:'특별관 상세 설명을 확인함(As-Is: 메뉴 > 스페셜관 상세 페이지 또는 영화 상세 뱃지의 설명, To-Be: 스페셜 뱃지·정보).',no:'특별관 설명을 보지 않고 선택 · 이유를 말하지 못함.'},
  {id:'T4',sum:'두 영화관 중 토요일 20-24시에 상영회차가 더 많은 곳을 찾고, 마음에 드는 회차를 선택해 주세요.',title:'상영 시간 비교',start:'bk_py',text:'두 사람이 이번 주 토요일 오후 8시 이후에 시작해서 자정 전에 끝나는 회차를 보려고 합니다. T2에서 선택한 영화관 중 그런 회차가 더 많은 영화관을 정하고, 그곳에서 가장 알맞은 시간을 선택해 주세요.',goal:'영화관 비교 후 회차 선택',au:'두 영화관의 시간표를 비교(To-Be는 나란히 보기 또는 번갈아 보기)한 뒤 그중 한 영화관의 회차를 하나 고르면 종료합니다.',dn:'영화관 비교 후 회차 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기하기]를 누르세요.',lim:100,ok:'두 영화관의 시간표를 비교한 뒤 한 회차를 선택함.',no:'한 영화관만 보고 선택 · 비교 없이 선택.'},
  {id:'T5',sum:'두 사람이 나란히 앉을 수 있는 자리를 골라 주세요. 자리가 없으면 인원, 영화, 시간은 그대로 두고 다른 방법을 찾아 주세요.',title:'좌석 선택',start:'noadj',text:'두 사람이 나란히 앉아 화면을 편하게 볼 수 있는 좌석을 선택해 주세요. 마땅한 자리가 없으면, 인원과 영화·시간대 조건은 그대로 두고 앉을 수 있는 다른 방법을 찾아 주세요.',goal:'두 사람이 앉을 좌석 선택',au:{asis:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고른 뒤 결제하기를 누르면 종료합니다. 자리가 없어 다른 영화관·회차를 찾은 뒤 좌석 2석을 다시 고르고 결제하기를 누르는 경우도 같습니다.',tobe:'두 사람 좌석(인원 2명, 같은 줄에서 옆으로 이어진 좌석 2석)을 고르면 종료합니다. 자리가 없어 [같은 조건으로 다른 영화관 보기]로 대안을 확인한 뒤 좌석 2석을 다시 고르는 경우도 같습니다.'},dn:'두 사람 좌석 선택',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기하기]를 누르세요.',lim:100,ok:'두 사람이 앉을 좌석 2석을 선택함(자리가 없으면 다른 영화관·회차에서).',no:'1석만 선택 · 인원을 바꿈 · 선택하지 못하고 포기.'},
- {id:'T6',sum:'앞쪽과 뒤쪽 자리에서 화면이 어떻게 보이는지 보고, 한 자리를 골라 주세요.',title:'좌석 시야 확인',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 앞쪽 자리와 뒤쪽 자리에서 화면이 어떻게 보이는지 미리 보고, 한 자리를 선택해 주세요.',goal:'시야를 비교해 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고르고, [좌석 시야 보기]에서 앞 열 · 뒤 열 · 칩 · 비교 중 하나 이상을 확인하면 종료합니다. 결제하기는 필요하지 않습니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기하기]를 누르세요.',lim:100,ok:'좌석을 고르고 좌석 시야 비교 기능으로 시야를 확인함.',no:'시야 기능을 쓰지 않고 좌석만 선택 · 포기.'},
+ {id:'T6',sum:'좌석 시야를 확인하고, 앉을 자리를 하나 골라 주세요.',title:'좌석 시야 확인',start:'people',skip:'asis',text:'특별관에서 좌석을 고르려고 합니다. 고른 자리에서 화면이 어떻게 보이는지 미리 확인하고, 한 자리를 선택해 주세요.',goal:'좌석 시야 확인 후 좌석 선택',au:{asis:'As-Is에서는 이 과업을 수행하지 않습니다.',tobe:'좌석을 고르고 [좌석 시야 보기] 화면을 한 번 이상 열면 종료합니다. 결제하기는 필요하지 않습니다.'},dn:'좌석 시야 확인',end:'기준을 채우면 자동으로 종료됩니다. 해내지 못했으면 [포기하기]를 누르세요.',lim:100,ok:'좌석을 고르고 좌석 시야 화면을 확인함.',no:'좌석 시야 화면을 열지 않고 좌석만 선택 · 포기.'},
 ];
 let TASKS=ALLT;
 const FREE=[['home','처음 화면'],['bk_py','예매 화면 · 평촌'],['bk_wt','예매 화면 · 월드타워'],['noadj','좌석 선택 · 나란히 앉을 자리 없음'],['people','인원 선택 화면 · 수퍼플렉스']];
@@ -482,7 +482,8 @@ function loadApp(ver,start,cb){
 const BACKQ='.back,[aria-label="뒤로"],[data-go="back"]';
 function attach(cw){const d=cw.document;
   d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T3'&&e.target.closest&&e.target.closest('[aria-label="스페셜관"]')){L.c=L.c||{hits:0};L.c.mn=1}}catch(x){}
-  try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
+  try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
+  try{if(phase==='run'&&L&&T().id==='T6'){const el=e.target.closest&&e.target.closest('.vpill,button,.btn');if(el&&(el.classList.contains('vpill')||/좌석 시야/.test(el.textContent||''))){L.c=L.c||{hits:0};L.c.v6v=1}}}catch(x){}
   try{if(phase==='run'&&L){const id=T().id,el=e.target.closest&&e.target.closest('button,.btn');
     if(el&&/결제하기|예매하기/.test(el.textContent||'')){const o=snap(cw);L.c=L.c||{hits:0};
       if(id==='T5'&&S.ver==='asis'&&o.seat&&o.ppl===2&&o.sel===2&&adj2(o))L.c.h5ok=1;
@@ -639,7 +640,7 @@ const DET={
    tobe:(o,cw,c)=>{h3_seen(cw,c);if(o.B.spk||cw.document.querySelector('.spinf.on'))c.v.add('k');return c.v.size>=1&&h3_ses(o,cw)}},
  T4:{asis:(o,cw,c)=>h4n(o,cw,c,false),tobe:(o,cw,c)=>h4n(o,cw,c,true)},
  T5:{asis:(o,cw,c)=>!!c.h5ok,tobe:(o)=>!!(o.ses&&o.seat&&o.ppl===2&&o.sel===2&&adj2(o))},
- T6:{asis:()=>false,tobe:(o,cw,c)=>{if(o.sel>=1)c.s6=1;return !!(c.v6o&&c.s6)}},
+ T6:{asis:()=>false,tobe:(o,cw,c)=>{if(o.sel>=1)c.s6=1;try{if(cw.document.querySelector('.vwscr'))c.v6v=1}catch(e){}return !!(c.v6v&&c.s6)}},
  T7:(()=>{const f=(o,cw,c)=>{if(o.ppl>0&&!c.p0)c.p0=o.ppl;return !!c.h7ok};return {asis:f,tobe:f}})()
 };
 function autoCheck(){if(phase!=='run'||!L||S.mode!=='eval'||!APPOK||$('#cover').classList.contains('on'))return;
