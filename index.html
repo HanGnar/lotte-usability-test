@@ -704,7 +704,7 @@ function preType(a){const lv=Object.keys(PREOPT).map(k=>PRELV[k][PREOPT[k].index
 window.addEventListener('message',e=>{const d=e.data;if(!d||e.source!==$('#svf').contentWindow)return;
   if(d.lcu==='pre'){DB.pre=DB.pre||{};DB.pre[S.code]={a:d.a||{},type:preType(d.a||{}),at:d.at||new Date().toISOString()};save();beginTasks();return}
   if(d.lcu!=='survey')return;
-  DB.sv=DB.sv||{};DB.sv[S.code]={a:d.a||{},at:d.at||new Date().toISOString(),sent:0};save();flushQ();sendSurveys();results();show('res')});
+  DB.sv=DB.sv||{};DB.sv[S.code]={a:d.a||{},at:d.at||new Date().toISOString(),sent:0};save();if(FLOW)try{localStorage.setItem('lcu_done','1')}catch(x){}flushQ();sendSurveys();results();show('res')});
 async function postSv(items){try{const r=await fetch(REC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'lcu',kind:'survey',items})});const j=await r.json();return !!(j&&j.ok)}catch(e){return false}}
 async function sendSurveys(){if(!REC_ENDPOINT||!DB.sv)return;const names=Object.keys(DB.sv).filter(n=>DB.sv[n]&&!DB.sv[n].sent);if(!names.length)return;
   const items=[];names.forEach(n=>{items.push({rid:n+'|survey',name:n,ver:'tobe',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:DB.sv[n].a,at:DB.sv[n].at});const pr=DB.pre&&DB.pre[n];if(pr)items.push({rid:n+'|pre',name:n,ver:'pre',t:Date.now(),ua:navigator.userAgent.slice(0,120),a:Object.assign({},pr.a,{type:pr.type}),at:pr.at})});
@@ -820,8 +820,14 @@ function adminBox(){const r=RUNS();
   $('#ovBox').innerHTML='<h2>관리자 설정</h2><p class="mute">과업을 선택하면 해당 과업의 시작 화면으로 이동합니다. 진행 중인 과업은 기록 없이 종료됩니다.</p><div class="chips" id="admChips">'+TASKS.map((x,k)=>'<button data-i="'+k+'" class="'+(k===S.i?'on ':'')+(r[x.id]?'fin':'')+'">'+x.id+'</button>').join('')+'</div><div class="chips" id="admV" style="margin-top:10px"><button data-v="asis" class="'+(S.ver==='asis'?'on':'')+'">As-Is</button><button data-v="tobe" class="'+(S.ver==='tobe'?'on':'')+'">To-Be</button></div><div class="row" style="margin-top:14px"><button class="btn" id="admX">닫기</button></div>';
   $('#ov').classList.add('on');$('#admX').onclick=()=>$('#ov').classList.remove('on');document.querySelectorAll('#admV button').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('on');phase='idle';L=null;CONT=false;CARRY={};S.ver=b.dataset.v;TASKS=ALLT.filter(t=>t.skip!==S.ver);S.i=0;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})});
   document.querySelectorAll('#admChips button').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('on');phase='idle';L=null;CONT=false;S.i=+b.dataset.i;show('task');panel();bar();syncSw();sheet(true);cover('idle');loadApp(S.ver,'',()=>{})})}
+/* 한 번 끝낸 참가자는 같은 기기에서 다시 참여할 수 없음(연구자 #lab 제외) */
+(function(){if(LAB)return;let d=0;try{d=localStorage.getItem('lcu_done')}catch(x){}
+ if(!d)return;
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+ const v=$('#vRes');v.classList.add('on');v.innerHTML='<div class="thanks"><div class="ck">✓</div><h1>이미 참여하셨어요</h1><p class="lead">이 평가는 한 번만 참여할 수 있어요. 참여해 주셔서 고마워요.</p></div>'})();
 window.__LCU={S:()=>S,phase:()=>phase,TASKS,ST};
 })();
+
 
 </script>
 </body>
