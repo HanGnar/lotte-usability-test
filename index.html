@@ -454,17 +454,17 @@ $('#code').addEventListener('input',chk);$('#code').addEventListener('keydown',e
 try{const c=localStorage.getItem('lcu.code');if(c)$('#code').value=c}catch(e){}
 chk();
 $('#bStart').onclick=()=>{
-  let needSus=false;Q=[];RQ=[];QDONE=false;
+  Q=[];RQ=[];QDONE=false;
   const code=$('#code').value.trim().slice(0,12);
   if(!mode){$('#startErr').textContent='버전 선택 필요';return}
   if(mode!=='free'&&!code){$('#startErr').textContent='참가자 이름을 적어 주세요';return}
   try{localStorage.setItem('lcu.code',code)}catch(e){}
   S={code:code||'자유',ver:mode==='free'?'asis':mode,mode:mode==='free'?'free':'eval',i:0,view:'task',rec:!!($('#recOn')&&$('#recOn').checked)};TASKS=ALLT.filter(t=>t.skip!==S.ver);CARRY={};
   phase='idle';L=null;freeStart='home';
-  if(FLOW&&S.mode==='eval'&&S.ver==='asis'){const ra=(DB.runs||{})[code+'|asis']||{};if(ALLT.filter(t=>t.skip!=='asis').every(t=>ra[t.id])){if(DB.sus&&DB.sus[code+'|asis']){S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver)}else needSus=true}try{CARRY=(DB.carry&&DB.carry[code])||{}}catch(e){}}
+  if(FLOW&&S.mode==='eval'&&S.ver==='asis'){const ra=(DB.runs||{})[code+'|asis']||{};if(ALLT.filter(t=>t.skip!=='asis').every(t=>ra[t.id])){S.ver='tobe';TASKS=ALLT.filter(t=>t.skip!==S.ver)}try{CARRY=(DB.carry&&DB.carry[code])||{}}catch(e){}}
   if(S.mode==='eval'){const r=RUNS();const n=TASKS.findIndex(t=>!r[t.id]);S.i=n<0?0:n}
   if(FLOW&&S.mode==='eval'&&!(DB.pre&&DB.pre[code]))return svStart('pre');
-  beginTasks();if(needSus)endVer()};
+  beginTasks()};
 function beginTasks(){show('task');panel();bar();loadApp(S.ver,'',()=>{});cover('idle')}
 $('#bHome').onclick=()=>{if(phase==='run')return;phase='idle';L=null;show('start')};
 $('#bRes').onclick=()=>{if(phase==='run')return;results();show('res')};
