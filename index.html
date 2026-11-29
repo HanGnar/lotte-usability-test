@@ -483,8 +483,8 @@ function loadApp(ver,start,cb){
 const BACKQ='.back,[aria-label="뒤로"],[data-go="back"]';
 function attach(cw){const d=cw.document;
   d.addEventListener('pointerdown',e=>{try{if(phase==='run'&&L&&T().id==='T3'&&e.target.closest&&e.target.closest('[aria-label="스페셜관"]')){L.c=L.c||{hits:0};L.c.mn=1}}catch(x){}
+  try{if(phase==='run'&&L&&T().id==='T3'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vm2],[data-vs]')){L.c=L.c||{hits:0};L.c.v=L.c.v||new Set();L.c.v.add('k')}}catch(x){}
   try{if(phase==='run'&&L&&T().id==='T6'&&e.target.closest&&e.target.closest('.vwscr')&&e.target.closest('[data-vr],[data-vc],[data-vs],[data-vm],[data-vm2]')){L.c=L.c||{hits:0};L.c.v6o=1}}catch(x){}
-  try{if(phase==='run'&&L&&T().id==='T6'){const el=e.target.closest&&e.target.closest('.vpill,button,.btn');if(el&&(el.classList.contains('vpill')||/좌석 시야/.test(el.textContent||''))){L.c=L.c||{hits:0};L.c.v6v=1}}}catch(x){}
   try{if(phase==='run'&&L){const id=T().id,el=e.target.closest&&e.target.closest('button,.btn');
     if(el&&/결제하기|예매하기/.test(el.textContent||'')){const o=snap(cw);L.c=L.c||{hits:0};
       if(id==='T6'&&L.c.v6o&&o.seat&&o.sel>=1)L.c.h6ok=1}}}catch(x){}},true);
@@ -611,7 +611,7 @@ const h3_seen=(cw,c)=>{c.v=c.v||new Set();try{const d=cw.document,s=d.querySelec
   d.querySelectorAll('.splm').forEach(m=>c.v.add('L'+m.innerText.trim().slice(0,12)));
   d.querySelectorAll('.spinf .hd b,.spinf [data-spc].on,.spinf .spcm .h b').forEach(e=>c.v.add('i'+e.innerText.trim()));
   if(t&&pg==='sp_list'&&t.querySelector('.spcmp')){c.v.add('tbl')}}catch(e){}};
-const h3_ses=(o,cw)=>{if(!o.ses||!NEARJ.has(o.ses.th)||String(o.ses.title).indexOf('숀 더 쉽')<0)return false;const r=rec(cw,o.ses);return !!(r&&r.spl)};
+const h3_ses=(o,cw)=>{if(!o.ses||!NEARJ.has(o.ses.th))return false;const r=rec(cw,o.ses);return !!(r&&r.spl)};
 const h4_cnt=(cw,th,dt)=>{try{return ((cw.P.schedOf(th)||{})[dt]||[]).filter(x=>x.s>='20:00'&&(dt!==cw.DATA.today||x.s>cw.DATA.now)).length}catch(e){return 0}};
 const h4_seen=(o,cw,c,tobe)=>{const B=o.B;c.h4seen=c.h4seen||new Set();
   if(!o.sheet||B.panel||B.tab!=='theater'||!isSat(B.date,cw))return;
@@ -754,7 +754,7 @@ function bar(){const b=$('#bar'),ev=S.mode==='eval'&&S.view==='task'&&LAB;b.clas
 function cnt(){if(L)$('#cnt').textContent='누름 '+L.taps+' · 뒤로 '+L.backs}
 setInterval(()=>{if(S.view!=='task')return;autoCheck();
   if(phase==='run'&&L){const tt=fmt(performance.now()-L.t0);$('#timer').textContent=tt;$('#mtimer').textContent=tt;const el=performance.now()-L.t0,ov=el>T().lim*1000;if(ov)L.over=true;if(!LAB){const rem=Math.max(0,Math.ceil(T().lim-el/1000)),r2=rem+'초';$('#timer').textContent=r2;$('#gTm').textContent=r2;$('#gTm').classList.toggle('low',rem<=10);$('#timer').classList.toggle('low',rem<=10)}if(ov&&!L.tout){L.tout=1;GIVER='시간 초과('+T().lim+'초)';$('#ov').classList.remove('on');finish('giveup');return}$('#timer').classList.toggle('over',ov);$('#mtimer').classList.toggle('over',ov);const s=screenName($('#app').contentWindow);if(s&&L.path[L.path.length-1]!==s)L.path.push(s)}
-  try{if(APPOK&&phase==='run'&&!$('#cover').classList.contains('on')){const cw=$('#app').contentWindow;if(cw.P&&cw.location.search!=='?r='+loadSeq){loadApp(S.ver,'',()=>{});return}}}catch(e){}
+  try{if(APPOK&&phase==='run'&&!$('#cover').classList.contains('on')){const cw=$('#app').contentWindow;if(cw.P&&cw.location.search!=='?r='+loadSeq){loadApp(S.ver,startCode(T()),()=>{});return}}}catch(e){}
   if(APPOK&&!$('#cover').classList.contains('on')&&!inApp())cover('lost')},200);
 
 /* ───── 폰 틀 크기 맞추기 ───── */
