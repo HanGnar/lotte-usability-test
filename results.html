@@ -214,12 +214,12 @@ section{padding-block:18px}
   </section>
 
   <section class="wrap">
-    <div class="sh"><h2 class="t2">요약</h2><p class="t5">시간 · 경로는 포기 · 실패 제외 · 성공률은 판정한 건만</p></div>
+    <div class="sh"><h2 class="t2">요약</h2><p class="t5">성공률은 판정한 미션, 시간과 경로는 끝낸 미션 기준</p></div>
     <div class="card"><table class="sum" id="sum"></table></div>
   </section>
 
   <section class="wrap">
-    <div class="sh"><h2 class="t2">미션별 비교</h2><p class="t5">판정 수 · 되돌림 · 헛누름 합계</p></div>
+    <div class="sh"><h2 class="t2">미션별 비교</h2><p class="t5">성공 · 헤맴 · 실패 건수, 되돌림과 헛누름 합계</p></div>
     <div class="card tw"><table class="bt cmp" id="cmp"></table></div>
   </section>
 
@@ -229,32 +229,32 @@ section{padding-block:18px}
   </section>
 
   <section class="wrap">
-    <div class="sh"><h2 class="t2">미션별 시간</h2><p class="t5">중앙값 · 포기 · 실패 제외</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="sh"><h2 class="t2">미션별 시간</h2><p class="t5">끝낸 미션의 중앙값</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cTm"></div>
   </section>
 
   <section class="wrap" id="tySec" hidden>
-    <div class="sh"><h2 class="t2">유형별 성공률</h2><p class="t5">사전 질문 기준</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="sh"><h2 class="t2">유형별 성공률</h2><p class="t5">사전 질문으로 나눈 사용 유형</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cTy"></div>
   </section>
 
   <section class="wrap">
-    <div class="sh"><h2 class="t2">막힌 화면</h2><p class="t5">멈춤(5초+) · 헛누름 · 되돌림이 많은 화면</p></div>
+    <div class="sh"><h2 class="t2">막힌 화면</h2><p class="t5">멈춤 · 헛누름 · 되돌림이 많은 화면 8곳</p></div>
     <div class="card tw"><table class="bt" id="stuck"></table></div>
   </section>
 
   <section class="wrap" id="featSec">
-    <div class="sh"><h2 class="t2">신규 기능 사용</h2><p class="t5">To-Be · 써 본 참가자 비율</p></div>
+    <div class="sh"><h2 class="t2">신규 기능 사용</h2><p class="t5">To-Be에서 한 번 이상 쓴 참가자 수</p></div>
     <div class="card chart" id="cFt"></div>
   </section>
 
   <section class="wrap" id="easySec">
-    <div class="sh"><h2 class="t2">체감 쉬움</h2><p class="t5">1 매우 어려움 – 5 매우 쉬움 · 평균</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
+    <div class="sh"><h2 class="t2">체감 쉬움</h2><p class="t5">5점 만점 평균, 5가 가장 쉬움</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cEz"></div>
   </section>
 
   <section class="wrap" id="fbSec" hidden>
-    <div class="sh"><h2 class="t2">미션별 의견</h2><p class="t5">피드백 · 포기 사유</p></div>
+    <div class="sh"><h2 class="t2">미션별 의견</h2><p class="t5">참가자 피드백과 포기 사유</p></div>
     <div class="card" id="fbBox"></div>
   </section>
 
@@ -274,8 +274,8 @@ section{padding-block:18px}
 </aside>
 
 <div class="ov" id="cfo" role="dialog" aria-modal="true" aria-labelledby="cfT">
-  <div class="cf"><p class="t3" id="cfT"></p><p class="t5" style="white-space:normal">결과 · 녹화 · 설문이 모두 지워져요. 드라이브 휴지통으로 옮겨져 30일 안에는 되살릴 수 있어요.</p>
-    <div class="row"><button class="btn" id="cfN">취소</button><button class="btn danger" id="cfY">지우기</button></div><p class="t5 err" id="cfE"></p></div>
+  <div class="cf"><p class="t3" id="cfT"></p><p class="t5" style="white-space:normal">결과, 녹화, 설문을 모두 지웁니다. 30일 동안은 드라이브 휴지통에서 되살릴 수 있습니다.</p>
+    <div class="row"><button class="btn" id="cfN">취소</button><button class="btn danger" id="cfY">삭제</button></div><p class="t5 err" id="cfE"></p></div>
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="rvH">
@@ -376,10 +376,10 @@ async function getJSON(q){const r=await fetch(EP+'?k='+encodeURIComponent(KEY)+q
 async function load(){
   try{
     const [a,b,c]=await Promise.all([getJSON('&results=1'),getJSON('&list=1'),getJSON('&survey=1').catch(()=>null)]);
-    if(!a.ok){showGate(a.err==='key'?'키가 맞지 않아요':'불러오지 못했어요');return}
+    if(!a.ok){showGate(a.err==='key'?'키가 틀림':'불러오지 못함. 새로고침해 주세요');return}
     LS.set('lcu.rk',KEY);RES=(a.items||[]).filter(x=>!isQA(x.name));REC=((b&&b.ok&&b.items)||[]).filter(x=>!isQA(x.code));SV=((c&&c.ok&&c.items)||[]).filter(x=>!isQA(x.name));
     $('#gate').hidden=true;$('#main').hidden=false;render();
-  }catch(e){showGate('불러오지 못했어요')}
+  }catch(e){showGate('불러오지 못함. 새로고침해 주세요')}
 }
 function showGate(msg){$('#main').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg||'';$('#gmsg').classList.toggle('err',!!msg);$('#key').value='';$('#key').focus()}
 $('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY){$('#gmsg').textContent='불러오는 중…';$('#gmsg').classList.remove('err');load()}};
@@ -416,9 +416,9 @@ function render(){
     ['누른 횟수',val(V.asis.tp==null?null:Math.round(V.asis.tp),'번'),val(V.tobe.tp==null?null:Math.round(V.tobe.tp),'번'),chg(V.asis.tp,V.tobe.tp,'번','down',0)],
     ['경로',val(V.asis.ph==null?null:Math.round(V.asis.ph*10)/10,'화면'),val(V.tobe.ph==null?null:Math.round(V.tobe.ph*10)/10,'화면'),chg(V.asis.ph,V.tobe.ph,'화면','down',Number.isInteger(V.asis.ph)&&Number.isInteger(V.tobe.ph)?0:1)],
     ['되돌림',val(f1(V.asis.bk),'번'),val(f1(V.tobe.bk),'번'),chg(V.asis.bk,V.tobe.bk,'번','down',1)],
-    ['멈춤(5초+)',val(f1(V.asis.st),'번'),val(f1(V.tobe.st),'번'),chg(V.asis.st,V.tobe.st,'번','down',1)],
+    ['5초 이상 멈춤',val(f1(V.asis.st),'번'),val(f1(V.tobe.st),'번'),chg(V.asis.st,V.tobe.st,'번','down',1)],
     ['헛누름',val(f1(V.asis.ms),'번'),val(f1(V.tobe.ms),'번'),chg(V.asis.ms,V.tobe.ms,'번','down',1)],
-    ['쉬움',val(f1(V.asis.ez),'/ 5'),val(f1(V.tobe.ez),'/ 5'),chg(V.asis.ez,V.tobe.ez,'','up',1)]
+    ['체감 쉬움',val(f1(V.asis.ez),'/ 5'),val(f1(V.tobe.ez),'/ 5'),chg(V.asis.ez,V.tobe.ez,'','up',1)]
   ].map(r=>'<tr><td class="t5">'+r[0]+'</td><td>'+r[1]+'</td><td class="tb">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
 
   // 과업별 막대
@@ -430,7 +430,7 @@ function render(){
       const x=kind==='sr'?(o.sr||0):(o.tm==null?0:o.tm/1000);const lab=kind==='sr'?(o.sr==null?'미판정':o.sr+'%'):(o.tm==null?'–':sec(o.tm)+'초');
       const tip=VN[v]+' '+MN(s.t)+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초')+' · 멈춤 '+o.g+' · 헛누름 '+o.m;
       return '<div class="bar" data-tip="'+esc(tip)+'"><div class="track"><div class="fill '+v+'" style="width:'+Math.max(0,Math.min(100,x/max*100)).toFixed(1)+'%"></div></div><span class="n2">'+lab+'</span></div>'};
-    $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+MN(s.t)+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">아직 결과가 없어요</p>'};
+    $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+MN(s.t)+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">결과 없음</p>'};
   chart('#cSr','sr');chart('#cTm','tm');
   renderCmp(L,tasks);renderFb(L,tasks);
 
@@ -448,7 +448,7 @@ function render(){
   const sum3=o=>o.g+o.m+o.b;const SR=[...ST.entries()].map(([k,v])=>({k,v,n:sum3(v.asis)+sum3(v.tobe)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,8);
   const hc=n=>'<span class="heat n2 '+(n>=3?'h2':n?'h1':'')+'">'+(n||'·')+'</span>';
   $('#stuck').innerHTML=SR.length?'<tr class="g"><th class="t5" rowspan="2">화면</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb" colspan="3">To-Be</th></tr><tr><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th><th class="t5 num gl">멈춤</th><th class="t5 num">헛누름</th><th class="t5 num">되돌림</th></tr>'+
-    SR.map(r=>'<tr><td class="t4 scr" title="'+esc(r.k)+'">'+esc(r.k)+'</td><td class="num">'+hc(r.v.asis.g)+'</td><td class="num">'+hc(r.v.asis.m)+'</td><td class="num">'+hc(r.v.asis.b)+'</td><td class="num gl">'+hc(r.v.tobe.g)+'</td><td class="num">'+hc(r.v.tobe.m)+'</td><td class="num">'+hc(r.v.tobe.b)+'</td></tr>').join(''):'<tr><td class="t5 empty">아직 기록이 없어요</td></tr>';
+    SR.map(r=>'<tr><td class="t4 scr" title="'+esc(r.k)+'">'+esc(r.k)+'</td><td class="num">'+hc(r.v.asis.g)+'</td><td class="num">'+hc(r.v.asis.m)+'</td><td class="num">'+hc(r.v.asis.b)+'</td><td class="num gl">'+hc(r.v.tobe.g)+'</td><td class="num">'+hc(r.v.tobe.m)+'</td><td class="num">'+hc(r.v.tobe.b)+'</td></tr>').join(''):'<tr><td class="t5 empty">기록 없음</td></tr>';
 
   // 신규 기능 사용(To-Be): 참가자 단위
   const FL=f=>String(f).replace(/특별관/g,'스페셜관');
@@ -469,7 +469,7 @@ function render(){
   const vs=(p,v)=>{const B=p.res.filter(x=>x.ver===v);if(!B.length)return '<span class="t5">–</span>';const s=B.filter(x=>outcome(x.r)==='s').length,u=B.filter(x=>outcome(x.r)==='n').length;return '<span class="n2">'+s+'</span><span class="t5"> / '+B.length+(u?' · 미판정 '+u:'')+'</span>'};
   const tot=p=>{const m=p.res.reduce((a,x)=>a+((x.r&&x.r.ms)||0),0);return m?'<span class="n2">'+Math.round(m/1000)+'</span><span class="t5"> 초</span>':'<span class="t5">–</span>'};
   $('#pt').innerHTML='<thead><tr><th class="t5">이름</th><th class="t5">유형</th><th class="t5 hide-m">일시</th><th class="t5">As-Is 성공</th><th class="t5">To-Be 성공</th><th class="t5 hide-m">총 시간</th><th class="t5 hide-m">녹화</th><th class="t5 hide-m">설문</th><th></th></tr></thead><tbody>'+
-    (PEOPLE.length?PEOPLE.map((p,i)=>'<tr data-p="'+i+'"><td class="t3">'+esc(p.name||'(이름 없음)')+(p.res.length?(p.res.some(x=>x.r&&x.r.src==='rec')?' <span class="pill o">녹화 기반</span>':''):(p.rec.length?' <span class="pill o">녹화만</span>':' <span class="pill o">설문만</span>'))+'</td><td class="t4">'+(p.pre&&p.pre.a&&p.pre.a.type?esc(p.pre.a.type):'<span class="t5">–</span>')+'</td><td class="t5 hide-m">'+when(p.t)+'</td><td>'+vs(p,'asis')+'</td><td>'+vs(p,'tobe')+'</td><td class="hide-m">'+tot(p)+'</td><td class="hide-m t4">'+(p.rec.length?p.rec.length+'개':'<span class="t5">–</span>')+'</td><td class="hide-m t4">'+(p.sv?'응답':'<span class="t5">–</span>')+'</td><td class="go"><button class="xbtn" data-del="'+i+'" aria-label="'+esc(p.name)+' 삭제">×</button></td></tr>').join(''):'<tr><td colspan="9" class="t5 empty">아직 참가자가 없어요</td></tr>')+'</tbody>';
+    (PEOPLE.length?PEOPLE.map((p,i)=>'<tr data-p="'+i+'"><td class="t3">'+esc(p.name||'(이름 없음)')+(p.res.length?(p.res.some(x=>x.r&&x.r.src==='rec')?' <span class="pill o">녹화 기반</span>':''):(p.rec.length?' <span class="pill o">녹화만</span>':' <span class="pill o">설문만</span>'))+'</td><td class="t4">'+(p.pre&&p.pre.a&&p.pre.a.type?esc(p.pre.a.type):'<span class="t5">–</span>')+'</td><td class="t5 hide-m">'+when(p.t)+'</td><td>'+vs(p,'asis')+'</td><td>'+vs(p,'tobe')+'</td><td class="hide-m">'+tot(p)+'</td><td class="hide-m t4">'+(p.rec.length?p.rec.length+'개':'<span class="t5">–</span>')+'</td><td class="hide-m t4">'+(p.sv?'응답':'<span class="t5">–</span>')+'</td><td class="go"><button class="xbtn" data-del="'+i+'" aria-label="'+esc(p.name)+' 삭제">×</button></td></tr>').join(''):'<tr><td colspan="9" class="t5 empty">참가자 없음</td></tr>')+'</tbody>';
   renderSurvey();
   document.querySelectorAll('#pt tbody tr[data-p]').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('role','button');tr.onclick=e=>{if(e.target.closest('[data-del]'))return;openP(+tr.dataset.p)};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(+tr.dataset.p)}}});
 }
@@ -486,7 +486,7 @@ function renderCmp(L,tasks){
     if(!both.length)return '<td class="dif t5">–</td>';const fast=both.filter(n=>b.get(n)<a.get(n)).length;
     return '<td class="dif"><span class="n2">'+fast+'</span><span class="t5"> / '+both.length+'명</span></td>'};
   $('#cmp').innerHTML=tasks.length?'<tr class="g"><th class="t5" rowspan="2">미션</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb gl" colspan="3">To-Be</th><th class="t5 dif" rowspan="2">To-Be 더 빠름</th></tr><tr><th class="t5">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th><th class="t5 gl">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th></tr>'+
-    tasks.map(t=>'<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5 hide-m">'+esc(TT[t]||'')+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+pair(t)+'</tr>').join(''):'<tr><td class="t5 empty">아직 결과가 없어요</td></tr>'}
+    tasks.map(t=>'<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5 hide-m">'+esc(TT[t]||'')+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+pair(t)+'</tr>').join(''):'<tr><td class="t5 empty">결과 없음</td></tr>'}
 // 과업별 의견(PM3): 피드백 · 포기 사유를 As-Is · To-Be 나란히
 function renderFb(L,tasks){
   const items=(t,v)=>L.filter(x=>x.task===t&&x.ver===v&&x.r).map(x=>{const r=x.r,o=[];if(r.comment)o.push(r.comment);if(r.status==='giveup'&&r.reason)o.push(/^시간 초과/.test(r.reason)?'시간 초과'+(/ \/ /.test(r.reason)?' · 어려웠던 곳: '+r.reason.split(' / ').slice(1).join(' / '):''):'포기 사유: '+r.reason);return o.length?{n:x.name,t:o.join(' · ')}:null}).filter(Boolean);
@@ -541,15 +541,15 @@ async function setVerdict(id,k,btn){const x=RES.find(y=>y.id===id);if(!x)return;
   const now=Date.now(),r=Object.assign({},x.r,{verdict:VL[k]});
   try{const j=await post({app:'lcu',kind:'results',items:[{rid:x.name+'|'+x.ver+'|'+x.task+'|v|'+now,name:x.name,ver:x.ver,task:x.task,title:x.title,t:now,r}]});
     if(!j.ok)throw 0;RES.push(Object.assign({},x,{id:'v'+now,t:now,r}));const keep=$('#sdName').textContent;render();const i=PEOPLE.findIndex(p=>(p.name||'(이름 없음)')===keep);if(i>=0)openP(i)}
-  catch(e){[...grp.children].forEach(b=>b.disabled=false);alertMsg('판정을 저장하지 못했어요')}}
+  catch(e){[...grp.children].forEach(b=>b.disabled=false);alertMsg('판정 저장 실패. 다시 눌러 주세요')}}
 let MSGT=0;function alertMsg(m){const e=$('#msg');e.textContent=m;e.hidden=false;clearTimeout(MSGT);MSGT=setTimeout(()=>{e.hidden=true},4000)}
 let DELI=-1;
-function askDel(i){const p=PEOPLE[i];if(!p)return;DELI=i;$('#cfT').textContent=(p.name||'(이름 없음)')+' 님의 기록을 모두 지울까요?';$('#cfE').textContent='';$('#cfY').disabled=false;$('#cfo').classList.add('on')}
+function askDel(i){const p=PEOPLE[i];if(!p)return;DELI=i;$('#cfT').textContent=(p.name||'(이름 없음)')+' 기록 삭제';$('#cfE').textContent='';$('#cfY').disabled=false;$('#cfo').classList.add('on')}
 $('#cfN').onclick=()=>$('#cfo').classList.remove('on');$('#cfo').addEventListener('click',e=>{if(e.target.id==='cfo')$('#cfo').classList.remove('on')});
-$('#cfY').onclick=async()=>{const p=PEOPLE[DELI];if(!p)return;$('#cfY').disabled=true;$('#cfE').textContent='지우는 중…';
+$('#cfY').onclick=async()=>{const p=PEOPLE[DELI];if(!p)return;$('#cfY').disabled=true;$('#cfE').textContent='삭제 중…';
   try{const j=await post({app:'lcu',kind:'admin',k:KEY,op:'del',names:[p.name]});if(!j.ok)throw 0;
     RES=RES.filter(x=>x.name!==p.name);REC=REC.filter(x=>x.code!==p.name);SV=SV.filter(x=>x.name!==p.name);$('#cfo').classList.remove('on');closeP();render()}
-  catch(e){$('#cfY').disabled=false;$('#cfE').textContent='지우지 못했어요. 다시 눌러 주세요.'}};
+  catch(e){$('#cfY').disabled=false;$('#cfE').textContent='삭제 실패. 다시 눌러 주세요'}};
 // 설문 답을 글로
 function ansText(q,a){const v=a[q.id],etc=a[q.id+'_etc'];if(v==null||v===''||(Array.isArray(v)&&!v.length))return etc?'기타: '+etc:'';
   if(q.type==='matrix')return (q.rows||[]).map((r,i)=>v[i]==null?'':r.split(' (')[0]+' '+v[i]).filter(Boolean).join(' · ');
@@ -575,12 +575,12 @@ let RP=null,TM=0,SPD=1;
 async function play(id,head){
   $('#rvH').textContent=head;$('#rv').style.height='';$('#rv').innerHTML='<p class="t5 empty">불러오는 중…</p>';$('#rvT').textContent='';$('#ov').classList.add('on');
   try{const d=await getJSON('&id='+encodeURIComponent(id));const ev=d&&d.ev;
-    if(!ev||ev.length<2||!window.rrweb){$('#rv').innerHTML='<p class="t5 empty">재생할 녹화가 없어요</p>';return}
+    if(!ev||ev.length<2||!window.rrweb){$('#rv').innerHTML='<p class="t5 empty">녹화 없음</p>';return}
     $('#rv').innerHTML='';RP=new rrweb.Replayer(ev,{root:$('#rv'),skipInactive:true,mouseTail:{strokeStyle:'#0071e3'}});SPD=1;$('#rv2').textContent='2배속';
     const fit=()=>{const w=$('#rv .replayer-wrapper');if(!w)return;const iw=+(w.style.width||'').replace('px','')||430,ih=+(w.style.height||'').replace('px','')||932,box=$('#rv');const k=Math.min(box.clientWidth/iw,(innerHeight-170)/ih,1);w.style.transform='scale('+k+')';box.style.height=Math.round(ih*k)+'px'};
     setTimeout(fit,60);RP.on('resize',()=>setTimeout(fit,0));RP.play();
     const tot=RP.getMetaData().totalTime;clearInterval(TM);TM=setInterval(()=>{try{$('#rvT').textContent=(RP.getCurrentTime()/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+'초'}catch(e){}},250);
-  }catch(e){$('#rv').innerHTML='<p class="t5 empty">녹화를 불러오지 못했어요</p>'}
+  }catch(e){$('#rv').innerHTML='<p class="t5 empty">녹화를 불러오지 못함</p>'}
 }
 function closeRv(){clearInterval(TM);try{RP&&RP.pause()}catch(e){}RP=null;$('#rv').innerHTML='';$('#ov').classList.remove('on')}
 $('#rvX').onclick=closeRv;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeRv()});
