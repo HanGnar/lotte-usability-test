@@ -628,7 +628,7 @@ const h1_n=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 const h1_sp=(cw,tobe)=>{const s=new Set();Object.values(cw.DATA.md||{}).forEach(x=>{if(x.chips&&x.chips.length)s.add(h1_n(x.title))});if(tobe){try{Object.values((cw.DATA.spm||{}).types||{}).forEach(L=>L.forEach(r=>s.add(h1_n(r[0]))))}catch(e){}}return s};
 const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=secs[secs.length-1],e=t&&t.querySelector('.mdt');if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());return h1_n(c.textContent)};
 const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
-const h1_book=(o,cw)=>{const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
+const h1_book=(o,cw)=>{const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.ses&&k(o.ses.title))return true;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
 const h4_nm=x=>String(x).replace(/\(.*$/,'').trim();
 const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)c.h4s.add(h4_nm(x))})}
   const q=o.ses;return !!q&&c.h4s.size>=2&&c.h4s.has(h4_nm(q.th))};
@@ -675,7 +675,7 @@ function finish(status,auto){if(phase!=='run'||!L)return;const ms=Math.round(per
   pendingRun._rr=(L.rr&&L.rr.length<40000)?L.rr:null;phase='rate';L=null;seqPick=0;sheet(false);bar();syncSw();status==='giveup'?(/^시간 초과/.test(GIVER)?timeBox():commitRun({seq:null,comment:'',reason:GIVER})):(auto?noticeBox():rateBox())}
 function timeBox(){const lim=T().lim;$('#ovBox').innerHTML='<div class="nt"><div class="ck">⏱</div><h2>시간이 다 되었어요</h2><p>'+lim+'초가 지나서 이 미션은 여기까지 할게요.</p></div><p class="mute" style="margin-top:6px">어디가 어려웠는지 적어 주세요. (선택)</p><textarea id="gr" maxlength="100" placeholder="예: 어디를 눌러야 할지 몰랐어요"></textarea><div class="row" style="margin-top:12px"><button class="btn pri big" id="tbOk">다음으로</button></div>';$('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}$('#tbOk').onclick=()=>{const w=$('#gr').value.trim().slice(0,100);commitRun({seq:null,comment:'',reason:GIVER+(w?' / '+w:'')})}}
 function noticeBox(){const p=pendingRun,t=T();
-  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>완료했어요</h2><p>'+esc(MN(t)+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]).length+(RUNS()[t.id]?0:1))+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
+  $('#ovBox').innerHTML='<div class="nt"><div class="ck">✓</div><h2>완료했어요</h2><p>'+esc(MN(t)+' '+t.title)+'<br>'+esc(t.dn)+'</p><p class="mute">'+(LAB?'소요 '+fmt(p.ms)+' · ':'')+(TASKS.filter(x=>RUNS()[x.id]&&RUNS()[x.id].status==='done'&&x.id!==t.id).length+1)+'/'+TASKS.length+' 완료</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn go" id="ntOk">다음으로</button></div></div>';
   $('#ov').classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   clearTimeout(ntTimer);ntTimer=setTimeout(rateBox,1800);$('#ntOk').onclick=rateBox}
 let ntTimer=0;
