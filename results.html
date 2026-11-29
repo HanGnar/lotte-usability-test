@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사용성 평가 결과</title>
 <style>
-/* 롯데시네마 사용성 평가 · 결과 보기 v3 (2026-11-29 PM2)
+/* 롯데시네마 사용성 평가 · 결과 보기 v3 (2026-11-29 PM2) · v3.1 과업별 비교 · 과업별 의견 · 요약 지표 · 미션 표기(2026-11-29 PM3)
    디자인: 사용성 평가 웹(src/style.css)과 같은 토큰 · 텍스트는 results/텍스트_위계.md의 7단계만 씀 */
 :root{--seg:#fff;--bg:#fff;--paper:#f5f5f7;--line:#d2d2d7;--line2:#e8e8ed;--ink:#1d1d1f;--ink2:#424245;--mute:#6e6e73;--soft:#fff;--fill:#e8e8ed;--bar:rgba(255,255,255,.82);
   --accent:#0071e3;--onaccent:#fff;--okbg:rgba(0,113,227,.1);--asis:#aeaeb2;--bad:#1d1d1f;--shadow:0 8px 30px rgba(0,0,0,.12);--dim:rgba(20,23,28,.45)}
@@ -156,6 +156,21 @@ section{padding-block:18px}
 .rvb .t5{margin-right:auto;font-variant-numeric:tabular-nums}
 .rvb .btn{padding:8px 12px;font-size:13px}
 .empty{text-align:center;padding:36px 0}
+/* 과업별 비교 · 과업별 의견 (PM3) */
+.cmp .r3{display:inline-flex;gap:4px}
+.cmp .r3 .pill{min-width:26px;text-align:center}
+.cmp td.dif,.cmp th.dif{border-left:1px solid var(--line)}
+.cmp .na{color:var(--mute);font-weight:400}
+.fbt{padding:14px 20px;border-bottom:1px solid var(--line2)}
+.fbt:last-child{border-bottom:0}
+.fbt .hd2{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.fb2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fb2 .col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.fb2 .col>.t3{margin-bottom:2px}
+.fb2 .col.tb>.t3{color:var(--accent)}
+.fb2 .it{display:flex;gap:8px;align-items:baseline}
+.fb2 .it .t5{flex:none}
+.fb2 .it .t4{white-space:normal}
 @media (max-width:720px){
   .t1{font-size:24px}.n1{font-size:26px}
   .head{flex-wrap:wrap}.head .t5{margin-left:0;flex-basis:100%}
@@ -170,6 +185,7 @@ section{padding-block:18px}
   .hide-m{display:none}
   .ob{grid-template-columns:1fr 44px;row-gap:4px}.ob .t4{grid-column:1 / -1;font-size:13px}.sva{grid-template-columns:1fr}.sq{padding:14px}
   .bt th,.bt td{padding:10px 8px}.bt td.scr{max-width:110px}
+  .fb2{grid-template-columns:1fr;gap:12px}.fbt{padding:12px 14px}
   .pt th,.pt td{padding:12px 10px}.pt td.t3{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 }
 /* rrweb 1.1.3 재생기 스타일 */
@@ -200,6 +216,11 @@ section{padding-block:18px}
   </section>
 
   <section class="wrap">
+    <div class="sh"><h2 class="t2">과업별 비교</h2><p class="t5">판정 수 · 되돌림 · 헛누름 합계</p></div>
+    <div class="card tw"><table class="bt cmp" id="cmp"></table></div>
+  </section>
+
+  <section class="wrap">
     <div class="sh"><h2 class="t2">과업별 성공률</h2><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cSr"></div>
   </section>
@@ -227,6 +248,11 @@ section{padding-block:18px}
   <section class="wrap" id="easySec">
     <div class="sh"><h2 class="t2">체감 쉬움</h2><p class="t5">1 매우 어려움 – 5 매우 쉬움 · 평균</p><div class="leg t5"><span><i style="background:var(--asis)"></i>As-Is</span><span><i style="background:var(--accent)"></i>To-Be</span></div></div>
     <div class="card chart" id="cEz"></div>
+  </section>
+
+  <section class="wrap" id="fbSec" hidden>
+    <div class="sh"><h2 class="t2">과업별 의견</h2><p class="t5">과업 피드백 · 포기 사유</p></div>
+    <div class="card" id="fbBox"></div>
   </section>
 
   <section class="wrap" id="svSec" style="padding-bottom:48px" hidden>
@@ -264,6 +290,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VN={asis:'As-Is',tobe:'To-Be'};
 const TT={T1:'영화 탐색',T2:'관람 장소 비교',T3:'특별관 비교',T4:'상영시간 선택',T5:'좌석 선택',T6:'좌석 시야 비교'};
+const MN=t=>'미션'+(+String(t).replace(/\D/g,'')||t);
+const BKR=/^(뒤로|뒤로가기|이전|back)$/i;const BK=r=>(r&&r.log||[]).filter(l=>BKR.test(String(l.tg||'').trim())).length;
+const avg=a=>{a=a.filter(x=>typeof x==='number');return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const isQA=n=>/^QA-/i.test(n||'');
 const S7 = (L, R) => ({ L, R });
@@ -371,14 +400,18 @@ function render(){
   const und=L.filter(x=>outcome(x.r)==='n').length;$('#meta').textContent='결과 '+withRes+'명'+(PEOPLE.length-withRes?' · 녹화만 '+(PEOPLE.length-withRes)+'명':'')+(und?' · 미판정 '+und+'건':'')+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
 
   // 요약: 지표 × As-Is · To-Be · 차이
-  const V={};['asis','tobe'].forEach(v=>{const A=L.filter(x=>x.ver===v);const J=A.filter(x=>outcome(x.r)!=='n');V[v]={sr:J.length?Math.round(J.filter(x=>outcome(x.r)==='s').length/J.length*100):null,tm:med(A.map(x=>x.r&&x.r.ms)),tp:med(A.map(x=>x.r&&x.r.taps))}});
+  const V={};['asis','tobe'].forEach(v=>{const A=L.filter(x=>x.ver===v);const J=A.filter(x=>outcome(x.r)!=='n');V[v]={sr:J.length?Math.round(J.filter(x=>outcome(x.r)==='s').length/J.length*100):null,tm:med(A.map(x=>x.r&&x.r.ms)),tp:med(A.map(x=>x.r&&x.r.taps)),bk:avg(A.filter(x=>x.r).map(x=>BK(x.r))),st:avg(A.map(x=>x.r&&x.r.stalls)),ms:avg(A.map(x=>x.r&&x.r.miss)),ez:avg(A.map(x=>x.r&&x.r.seq))}});
   const val=(x,u)=>x==null?'<span class="n1" style="color:var(--mute)">–</span>':'<span class="n1">'+x+'</span><span class="unit">'+u+'</span>';
-  const chg=(a,b,u,better,dig)=>{if(a==null||b==null)return '<span class="t5">–</span>';const d=b-a;const s=(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(dig)+u;const good=better==='up'?d>0:d<0;return '<span class="chg n2'+(good?' good':'')+'">'+s+'</span>'};
-  const S=x=>x==null?null:x/1000;
+  const chg=(a,b,u,better,dig)=>{if(a==null||b==null)return '<span class="t5">–</span>';const k=Math.pow(10,dig),d=Math.round((b-a)*k)/k;const s=(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(dig)+u;const good=better==='up'?d>0:d<0;return '<span class="chg n2'+(good?' good':'')+'">'+s+'</span>'};
+  const S=x=>x==null?null:x/1000;const f1=x=>x==null?null:x.toFixed(1);
   $('#sum').innerHTML='<colgroup><col style="width:21%"><col><col><col style="width:25%"></colgroup><tr><th class="t5"></th><th class="t3">As-Is</th><th class="t3" style="color:var(--accent)">To-Be</th><th class="t5">차이</th></tr>'+[
     ['성공률',val(V.asis.sr,'%'),val(V.tobe.sr,'%'),chg(V.asis.sr,V.tobe.sr,'%p','up',0)],
     ['과업 시간',val(V.asis.tm==null?null:sec(V.asis.tm),'초'),val(V.tobe.tm==null?null:sec(V.tobe.tm),'초'),chg(S(V.asis.tm),S(V.tobe.tm),'초','down',1)],
-    ['누른 횟수',val(V.asis.tp==null?null:Math.round(V.asis.tp),'번'),val(V.tobe.tp==null?null:Math.round(V.tobe.tp),'번'),chg(V.asis.tp,V.tobe.tp,'번','down',0)]
+    ['누른 횟수',val(V.asis.tp==null?null:Math.round(V.asis.tp),'번'),val(V.tobe.tp==null?null:Math.round(V.tobe.tp),'번'),chg(V.asis.tp,V.tobe.tp,'번','down',0)],
+    ['되돌림',val(f1(V.asis.bk),'번'),val(f1(V.tobe.bk),'번'),chg(V.asis.bk,V.tobe.bk,'번','down',1)],
+    ['멈춤(5초+)',val(f1(V.asis.st),'번'),val(f1(V.tobe.st),'번'),chg(V.asis.st,V.tobe.st,'번','down',1)],
+    ['헛누름',val(f1(V.asis.ms),'번'),val(f1(V.tobe.ms),'번'),chg(V.asis.ms,V.tobe.ms,'번','down',1)],
+    ['쉬움',val(f1(V.asis.ez),'/ 5'),val(f1(V.tobe.ez),'/ 5'),chg(V.asis.ez,V.tobe.ez,'','up',1)]
   ].map(r=>'<tr><td class="t5">'+r[0]+'</td><td>'+r[1]+'</td><td class="tb">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
 
   // 과업별 막대
@@ -388,10 +421,11 @@ function render(){
     const max=kind==='sr'?100:Math.max(1,...R.flatMap(s=>[s.a&&s.a.tm,s.b&&s.b.tm]).filter(Boolean).map(x=>x/1000));
     const one=(s,v)=>{const o=v==='asis'?s.a:s.b;if(!o)return '<div class="bar"><div class="track"></div><span class="n2 na">'+(v==='asis'&&s.t==='T6'?'없음':'–')+'</span></div>';
       const x=kind==='sr'?(o.sr||0):(o.tm==null?0:o.tm/1000);const lab=kind==='sr'?(o.sr==null?'미판정':o.sr+'%'):(o.tm==null?'–':sec(o.tm)+'초');
-      const tip=VN[v]+' '+s.t+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초')+' · 멈춤 '+o.g+' · 헛누름 '+o.m;
+      const tip=VN[v]+' '+MN(s.t)+' · '+o.n+'명<br>성공 '+o.c.s+' · 헤맴 '+o.c.h+' · 실패 '+o.c.f+'<br>시간 '+(o.tm==null?'–':sec(o.tm)+'초')+' · 멈춤 '+o.g+' · 헛누름 '+o.m;
       return '<div class="bar" data-tip="'+esc(tip)+'"><div class="track"><div class="fill '+v+'" style="width:'+Math.max(0,Math.min(100,x/max*100)).toFixed(1)+'%"></div></div><span class="n2">'+lab+'</span></div>'};
-    $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+s.t+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">아직 결과가 없어요</p>'};
+    $(id).innerHTML=R.length?R.map(s=>'<div class="crow"><div class="clab"><span class="t3">'+MN(s.t)+'</span><span class="t5 ell">'+esc(TT[s.t]||'')+'</span></div><div class="bars">'+one(s,'asis')+one(s,'tobe')+'</div></div>').join(''):'<p class="t5 empty">아직 결과가 없어요</p>'};
   chart('#cSr','sr');chart('#cTm','tm');
+  renderCmp(L,tasks);renderFb(L,tasks);
 
   // 유형별 성공률(사전 질문 type)
   const typeOf=n=>{const p=PEOPLE.find(q=>q.name===n);return p&&p.pre&&p.pre.a?p.pre.a.type:''};
@@ -419,8 +453,8 @@ function render(){
   // 체감 쉬움(과업마다 1–5)
   const ez=(t,v)=>{const a=L.filter(x=>x.task===t&&x.ver===v&&x.r&&typeof x.r.seq==='number').map(x=>x.r.seq);return a.length?{m:a.reduce((p,c)=>p+c,0)/a.length,n:a.length}:null};
   const hasEz=L.some(x=>x.r&&typeof x.r.seq==='number');$('#easySec').hidden=!hasEz;
-  if(hasEz)$('#cEz').innerHTML=tasks.map(t=>{const one=v=>{const o=ez(t,v);if(!o)return '<div class="bar"><div class="track"></div><span class="n2 na">–</span></div>';return '<div class="bar" data-tip="'+esc(VN[v]+' '+t+' · '+o.n+'명 응답')+'"><div class="track"><div class="fill '+v+'" style="width:'+(o.m/5*100).toFixed(1)+'%"></div></div><span class="n2">'+o.m.toFixed(1)+'</span></div>'};
-    return '<div class="crow"><div class="clab"><span class="t3">'+t+'</span><span class="t5 ell">'+esc(TT[t]||'')+'</span></div><div class="bars">'+one('asis')+one('tobe')+'</div></div>'}).join('');
+  if(hasEz)$('#cEz').innerHTML=tasks.map(t=>{const one=v=>{const o=ez(t,v);if(!o)return '<div class="bar"><div class="track"></div><span class="n2 na">–</span></div>';return '<div class="bar" data-tip="'+esc(VN[v]+' '+MN(t)+' · '+o.n+'명 응답')+'"><div class="track"><div class="fill '+v+'" style="width:'+(o.m/5*100).toFixed(1)+'%"></div></div><span class="n2">'+o.m.toFixed(1)+'</span></div>'};
+    return '<div class="crow"><div class="clab"><span class="t3">'+MN(t)+'</span><span class="t5 ell">'+esc(TT[t]||'')+'</span></div><div class="bars">'+one('asis')+one('tobe')+'</div></div>'}).join('');
 
   // 참가자 표
   $('#pcnt').textContent=PEOPLE.length+'명';
@@ -431,6 +465,27 @@ function render(){
   renderSurvey();
   document.querySelectorAll('#pt tbody tr[data-p]').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('role','button');tr.onclick=e=>{if(e.target.closest('[data-del]'))return;openP(+tr.dataset.p)};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(+tr.dataset.p)}}});
 }
+
+// 과업별 비교(PM3): 미션마다 As-Is · To-Be의 판정 수 · 되돌림 · 헛누름 합계 · 같은 참가자 시간 비교
+function renderCmp(L,tasks){
+  const cell=(t,v)=>{const A=L.filter(x=>x.task===t&&x.ver===v);
+    if(!A.length)return '<td class="t5'+(v==='tobe'?' gl':'')+'" colspan="3">'+(v==='asis'&&t==='T6'?'없음':'–')+'</td>';
+    const c={s:0,h:0,f:0,n:0};A.forEach(x=>c[outcome(x.r)]++);
+    const bk=A.reduce((p,x)=>p+BK(x.r),0),ms=A.reduce((p,x)=>p+((x.r&&x.r.miss)||0),0);
+    return '<td class="'+(v==='tobe'?'gl':'')+'"><span class="n2">'+c.s+' · '+c.h+' · '+c.f+'</span>'+(c.n?'<span class="t5"> · 미판정 '+c.n+'</span>':'')+'</td><td class="num n2">'+bk+'</td><td class="num n2">'+ms+'</td>'};
+  const pair=t=>{const by=v=>new Map(L.filter(x=>x.task===t&&x.ver===v&&x.r&&typeof x.r.ms==='number'&&/[sh]/.test(outcome(x.r))).map(x=>[x.name,x.r.ms]));
+    const a=by('asis'),b=by('tobe');const both=[...a.keys()].filter(n=>b.has(n));
+    if(!both.length)return '<td class="dif t5">–</td>';const fast=both.filter(n=>b.get(n)<a.get(n)).length;
+    return '<td class="dif"><span class="n2">'+fast+'</span><span class="t5"> / '+both.length+'명</span></td>'};
+  $('#cmp').innerHTML=tasks.length?'<tr class="g"><th class="t5" rowspan="2">미션</th><th class="t3 grp" colspan="3">As-Is</th><th class="t3 grp tb gl" colspan="3">To-Be</th><th class="t5 dif" rowspan="2">To-Be 더 빠름</th></tr><tr><th class="t5">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th><th class="t5 gl">성공 · 헤맴 · 실패</th><th class="t5 num">되돌림</th><th class="t5 num">헛누름</th></tr>'+
+    tasks.map(t=>'<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5 hide-m">'+esc(TT[t]||'')+'</span></td>'+cell(t,'asis')+cell(t,'tobe')+pair(t)+'</tr>').join(''):'<tr><td class="t5 empty">아직 결과가 없어요</td></tr>'}
+// 과업별 의견(PM3): 피드백 · 포기 사유를 As-Is · To-Be 나란히
+function renderFb(L,tasks){
+  const items=(t,v)=>L.filter(x=>x.task===t&&x.ver===v&&x.r).map(x=>{const r=x.r,o=[];if(r.comment)o.push(r.comment);if(r.status==='giveup'&&r.reason)o.push(/^시간 초과/.test(r.reason)?'시간 초과'+(/ \/ /.test(r.reason)?' · 어려웠던 곳: '+r.reason.split(' / ').slice(1).join(' / '):''):'포기 사유: '+r.reason);return o.length?{n:x.name,t:o.join(' · ')}:null}).filter(Boolean);
+  const rows=tasks.map(t=>({t,a:items(t,'asis'),b:items(t,'tobe')})).filter(x=>x.a.length||x.b.length);
+  $('#fbSec').hidden=!rows.length;if(!rows.length)return;
+  const col=(v,A)=>'<div class="col'+(v==='tobe'?' tb':'')+'"><p class="t3">'+VN[v]+'</p>'+(A.length?A.map(i=>'<div class="it"><span class="t5">'+esc(i.n)+'</span><span class="t4">'+esc(i.t)+'</span></div>').join(''):'<p class="t5">의견 없음</p>')+'</div>';
+  $('#fbBox').innerHTML=rows.map(x=>'<div class="fbt"><div class="hd2"><span class="t3">'+MN(x.t)+'</span><span class="t5">'+esc(TT[x.t]||'')+'</span></div><div class="fb2">'+col('asis',x.a)+col('tobe',x.b)+'</div></div>').join('')}
 
 document.addEventListener('mousemove',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');const t=$('#tip');if(!b){t.style.display='none';return}t.innerHTML=b.dataset.tip;t.style.display='block';const w=t.offsetWidth;t.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';t.style.top=(e.clientY+14)+'px'});
 
@@ -443,7 +498,7 @@ function openP(i){const p=PEOPLE[i];if(!p)return;
     return '<h4 class="t3">'+VN[v]+'</h4><div class="tw"><table class="dt"><tr class="hd"><th class="t5">과업</th><th class="t5">결과</th><th class="t5 num">시간</th><th class="t5 num">누름</th><th class="t5 num">뒤로</th><th class="t5 num">멈춤</th><th class="t5 num">헛누름</th><th class="t5">녹화</th></tr>'+
       tasks.map(t=>{const x=p.res.find(y=>y.ver===v&&y.task===t),r=(x&&x.r)||null,o=outcome(r),rc=recOf(v,t);
         const why=r&&r.status==='giveup'?' <span class="t5">'+(/시간 초과/.test(r.reason||'')?'시간 초과':'포기')+'</span>':'';
-        return '<tr><td><span class="t3">'+t+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="seg3" role="group" aria-label="판정">'+['s','h','f'].map(k=>'<button class="'+k+(o===k?' on':'')+'" data-vd="'+k+'" data-id="'+esc(x.id)+'">'+OL[k]+'</button>').join('')+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps+minX(r,t,v):'–')+'</td><td class="num t4">'+(r&&r.backs!=null?r.backs:'–')+'</td><td class="num t4">'+(r&&r.stalls!=null?r.stalls:'–')+'</td><td class="num t4">'+(r&&r.miss!=null?r.miss:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+t)+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'+subRow(r,t,v)}).join('')+'</table></div>'}).join('');
+        return '<tr><td><span class="t3">'+MN(t)+'</span> <span class="t5">'+esc(TT[t]||'')+'</span></td><td>'+(r?'<span class="seg3" role="group" aria-label="판정">'+['s','h','f'].map(k=>'<button class="'+k+(o===k?' on':'')+'" data-vd="'+k+'" data-id="'+esc(x.id)+'">'+OL[k]+'</button>').join('')+'</span>'+why:'<span class="t5">결과 없음</span>')+'</td><td class="num t4">'+(r?sec(r.ms)+'초':'–')+'</td><td class="num t4">'+(r&&r.taps!=null?r.taps+minX(r,t,v):'–')+'</td><td class="num t4">'+(r&&r.backs!=null?r.backs:'–')+'</td><td class="num t4">'+(r&&r.stalls!=null?r.stalls:'–')+'</td><td class="num t4">'+(r&&r.miss!=null?r.miss:'–')+'</td><td>'+(rc?'<button class="lnk" data-rv="'+esc(rc.id)+'" data-h="'+esc((p.name||'')+' · '+VN[v]+' '+MN(t))+'">재생</button>':'<span class="t5">–</span>')+(r&&r.log&&r.log.length?'<button class="lnk sub" data-lg="'+esc(x.id)+'">기록</button>':'')+'</td></tr>'+subRow(r,t,v)}).join('')+'</table></div>'}).join('');
   if(p.pre)$('#sdBody').insertAdjacentHTML('afterbegin','<h4 class="t3">사전 질문 · '+esc((p.pre.a||{}).type||'')+'</h4>'+PQ.map(q=>{const v=(p.pre.a||{})[q.id];return v?'<div class="sva"><span class="t5">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
   if(p.sv)$('#sdBody').insertAdjacentHTML('beforeend','<h4 class="t3">사후 설문</h4>'+SQ.filter(q=>q.id).map(q=>{const v=ansText(q,p.sv.a||{});return v?'<div class="sva"><span class="t5" style="white-space:normal">'+esc(q.s)+'</span><span class="t4">'+esc(v)+'</span></div>':''}).join(''));
   $('#sdDel').dataset.del=i;
