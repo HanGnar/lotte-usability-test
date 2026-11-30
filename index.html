@@ -626,14 +626,15 @@ const h7_min=t=>+t.slice(0,2)*60+ +t.slice(3,5);
 const h7_valid=(o,cw,c)=>{const q=o.ses,q0=c.init;if(!(q&&q0&&o.seat))return false;return q.dt===q0.dt&&q.title===q0.title&&Math.abs(h7_min(q.start)-h7_min(q0.start))<=60&&(q.th!==q0.th||q.start!==q0.start)};
 function h6_end(o,cw,c){if(!(o.ses&&o.seat&&o.ppl===1&&o.sel===1))return false;if(c.init&&o.ses.th!==c.init.th)return false;const r=rec(cw,o.ses);return !!(r&&r.spl)}
 const thTop=cw=>{try{const secs=cw.document.querySelectorAll('#stage > section'),t=secs[secs.length-1];if(!t)return '';const e=t.querySelector('.th-title');if(e)return h4_nm(e.textContent);if(t.querySelector('.th-greet'))return '';if(t.querySelector('img.capimg[src*="th_top"]'))return '월드타워'}catch(e){}return ''};
-const thSeen=(o,cw,c)=>{c.ths=c.ths||new Set();(o.B.slots||[]).filter(Boolean).forEach(x=>c.ths.add(h4_nm(x)));try{if(cw.P.MB&&cw.P.MB.th)c.ths.add(h4_nm(cw.P.MB.th))}catch(e){}const t=thTop(cw);if(t)c.ths.add(t);return c.ths};
+const dwell=(c,id,keys,set)=>{c.dw=c.dw||{};const m=c.dw[id]=c.dw[id]||{},n=performance.now(),cur=new Set(keys);Object.keys(m).forEach(k=>{if(!cur.has(k))delete m[k]});cur.forEach(k=>{if(m[k]==null)m[k]=n;else if(n-m[k]>=1000)set.add(k)})};
+const thSeen=(o,cw,c)=>{c.ths=c.ths||new Set();const ks=(o.B.slots||[]).filter(Boolean).map(h4_nm);try{if(cw.P.MB&&cw.P.MB.th)ks.push(h4_nm(cw.P.MB.th))}catch(e){}const t=thTop(cw);if(t)ks.push(t);dwell(c,'t2',ks,c.ths);return c.ths};
 const h1_n=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 const h1_sp=(cw,tobe)=>{const s=new Set();Object.values(cw.DATA.md||{}).forEach(x=>{if(x.chips&&x.chips.length)s.add(h1_n(x.title))});if(tobe){try{Object.values((cw.DATA.spm||{}).types||{}).forEach(L=>L.forEach(r=>s.add(h1_n(r[0]))))}catch(e){}}return s};
 const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=secs[secs.length-1],e=t&&t.querySelector('.mdt');if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());return h1_n(c.textContent)};
 const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
 const h1_book=(o,cw)=>{try{const m=cw.document.querySelector('.modal .ssheet2');if(m&&String(m.innerText).indexOf('숀 더 쉽')>=0)return true}catch(e){}const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.ses&&k(o.ses.title))return true;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
 const h4_nm=x=>String(x).replace(/\(.*$/,'').trim();
-const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();{const t=thTop(cw);if(t)c.h4s.add(t);try{if(cw.P.MB&&cw.P.MB.th&&(cw.P.MB.step==='dt'||cw.P.MB.date))c.h4s.add(h4_nm(cw.P.MB.th))}catch(e){}}if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)c.h4s.add(h4_nm(x))})}
+const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();const ks=[];{const t=thTop(cw);if(t)ks.push(t);try{if(cw.P.MB&&cw.P.MB.th&&(cw.P.MB.step==='dt'||cw.P.MB.date))ks.push(h4_nm(cw.P.MB.th))}catch(e){}}if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)ks.push(h4_nm(x))})}dwell(c,'t4',ks,c.h4s);
   const q=o.ses;return !!q&&String(q.title).indexOf('숀 더 쉽')>=0&&c.h4s.size>=2&&c.h4s.has(h4_nm(q.th))};
 const DET={
  T1:(o,cw)=>h1_book(o,cw),
