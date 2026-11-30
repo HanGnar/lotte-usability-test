@@ -598,19 +598,19 @@ function ansText(q,a){const v=a[q.id],etc=a[q.id+'_etc'];if(v==null||v===''||(Ar
   if(q.type==='matrix')return (q.rows||[]).map((r,i)=>v[i]==null?'':r.split(' (')[0]+' '+v[i]).filter(Boolean).join(' · ');
   if(q.type==='rank')return v.map((o,i)=>(i+1)+'위 '+(o==='기타'&&etc?'기타: '+etc:o)).join(' · ')+(etc&&!v.includes('기타')?' · 기타: '+etc:'');
   if(Array.isArray(v))return v.filter(o=>!(etc&&o==='기타')).join(' · ')+(etc?' · 기타: '+etc:'');
-  if(q.type==='scale'&&typeof v==='number')return v+' / 7';
+  if(q.type==='scale'&&typeof v==='number')return v+' / 5';
   return (v==='기타'&&etc?'기타: '+etc:String(v)+(etc?' · 기타: '+etc:''))}
 function renderSurvey(){const SV2=SV.filter(x=>x.ver!=='pre');const N=SV2.length;$('#svSec').hidden=!N;if(!N)return;$('#svCnt').textContent=N+'명 응답';
   const ob=(lab,n,tot,suf)=>'<div class="ob"><span class="t4" title="'+esc(lab)+'">'+esc(lab)+'</span><div class="track"><div class="fill tobe" style="width:'+(tot?n/tot*100:0).toFixed(1)+'%"></div></div><span class="n2">'+n+(suf||'')+'</span></div>';
   $('#svBox').innerHTML=SQ.filter(q=>q.id).map(q=>{const A=SV2.map(x=>(x.a||{})[q.id]).filter(v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length));const etc=SV2.map(x=>(x.a||{})[q.id+'_etc']).filter(Boolean);
     let body='',meta=A.length+'명';
-    if(q.type==='scale'){const nums=A.filter(v=>typeof v==='number');const c=[1,2,3,4,5,6,7].map(k=>nums.filter(v=>v===k).length),mx=Math.max(1,...c),ex=A.filter(v=>typeof v!=='number');
-      meta='평균 '+(nums.length?(nums.reduce((p,c)=>p+c,0)/nums.length).toFixed(1):'–')+' / 7 · '+nums.length+'명';
-      body='<div class="sc7">'+c.map((n,i)=>'<div><span class="t5">'+(n||'')+'</span><i class="'+(n?'':'z')+'" style="height:'+(n/mx*36).toFixed(0)+'px"></i><span class="t5">'+(i+1)+'</span></div>').join('')+'</div><p class="t5" style="margin-top:6px">1 '+esc(q.L||'')+' · 7 '+esc(q.R||'')+(ex.length?' · '+esc(String(ex[0]))+' '+ex.length+'명':'')+'</p>'}
+    if(q.type==='scale'){const nums=A.filter(v=>typeof v==='number');const c=[1,2,3,4,5].map(k=>nums.filter(v=>v===k).length),mx=Math.max(1,...c),ex=A.filter(v=>typeof v!=='number');
+      meta='평균 '+(nums.length?(nums.reduce((p,c)=>p+c,0)/nums.length).toFixed(1):'–')+' / 5 · '+nums.length+'명';
+      body='<div class="sc7">'+c.map((n,i)=>'<div><span class="t5">'+(n||'')+'</span><i class="'+(n?'':'z')+'" style="height:'+(n/mx*36).toFixed(0)+'px"></i><span class="t5">'+(i+1)+'</span></div>').join('')+'</div><p class="t5" style="margin-top:6px">1 '+esc(q.L||'')+' · 5 '+esc(q.R||'')+(ex.length?' · '+esc(String(ex[0]))+' '+ex.length+'명':'')+'</p>'}
     else if(q.type==='single'||q.type==='multi'){const opts=(q.opts||[]).slice();const cnt=o=>A.filter(v=>Array.isArray(v)?v.includes(o):v===o).length;const etcN=SV2.filter(x=>{const a=x.a||{},v=a[q.id];return a[q.id+'_etc']||v==='기타'||(Array.isArray(v)&&v.includes('기타'))}).length;body=opts.filter(o=>o!=='기타').map(o=>ob(o,cnt(o),A.length)).join('')+(etcN?ob('기타',etcN,A.length):'')}
     else if(q.type==='rank'){const sc=o=>A.reduce((p,v)=>{const i=Array.isArray(v)?v.indexOf(o):-1;return p+(i>=0?3-i:0)},0);const opts=[...new Set((q.opts||[]).concat(A.some(v=>Array.isArray(v)&&v.includes('기타'))?['기타']:[]))].map(o=>({o,s:sc(o)})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...opts.map(x=>x.s));
       meta='1위 3점 · 2위 2점 · 3위 1점 · '+A.length+'명';body=opts.map(x=>ob(x.o,x.s,mx,'점')).join('')}
-    else if(q.type==='matrix'){meta=A.length+'명 · 평균 / 7';body=(q.rows||[]).map((r,i)=>{const nums=A.map(v=>v&&v[i]).filter(v=>typeof v==='number');const m=nums.length?nums.reduce((p,c)=>p+c,0)/nums.length:0;return '<div class="ob"><span class="t4" title="'+esc(r)+'">'+esc(r.split(' (')[0])+'</span><div class="track"><div class="fill tobe" style="width:'+(m/7*100).toFixed(1)+'%"></div></div><span class="n2">'+(nums.length?m.toFixed(1):'–')+'</span></div>'}).join('')}
+    else if(q.type==='matrix'){meta=A.length+'명 · 평균 / 5';body=(q.rows||[]).map((r,i)=>{const nums=A.map(v=>v&&v[i]).filter(v=>typeof v==='number');const m=nums.length?nums.reduce((p,c)=>p+c,0)/nums.length:0;return '<div class="ob"><span class="t4" title="'+esc(r)+'">'+esc(r.split(' (')[0])+'</span><div class="track"><div class="fill tobe" style="width:'+(m/5*100).toFixed(1)+'%"></div></div><span class="n2">'+(nums.length?m.toFixed(1):'–')+'</span></div>'}).join('')}
     else if(q.type==='text'){body='<div class="txl">'+SV2.filter(x=>(x.a||{})[q.id]).map(x=>'<div><span class="t5">'+esc(x.name)+'</span><span class="t4">'+esc(x.a[q.id])+'</span></div>').join('')+'</div>';if(!A.length)body='<p class="t5">응답 없음</p>'}
     if(etc.length&&q.type!=='text')body+='<div class="txl" style="margin-top:6px">'+etc.map(e=>'<div><span class="t5">기타</span><span class="t4">'+esc(e)+'</span></div>').join('')+'</div>';
     return '<div class="sq"><div class="qh"><span class="t3 ell">'+esc(q.s)+'</span><span class="t5">'+meta+'</span></div>'+body+'</div>'}).join('')}
