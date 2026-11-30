@@ -634,7 +634,7 @@ const h1_top=cw=>{const secs=cw.document.querySelectorAll('#stage > section'),t=
 const h1_det=(o,cw,tobe)=>{const S=h1_sp(cw,tobe);if(o.B.movie&&S.has(h1_n(o.B.movie)))return true;if(/(^| )mb( |$)/.test(o.cls)&&cw.P.MB&&cw.P.MB.movie&&S.has(h1_n(cw.P.MB.movie)))return true;const t=h1_top(cw);return !!t&&S.has(t)};
 const h1_book=(o,cw)=>{try{const m=cw.document.querySelector('.modal .ssheet2');if(m&&String(m.innerText).indexOf('숀 더 쉽')>=0)return true}catch(e){}const k=m=>h1_n(m).indexOf('숀 더 쉽')>=0;if(o.ses&&k(o.ses.title))return true;if(o.sheet&&k(o.B.movie))return true;return /(^| )mb( |$)/.test(o.cls)&&!!cw.P.MB&&k(cw.P.MB.movie)};
 const h4_nm=x=>String(x).replace(/\(.*$/,'').trim();
-const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();const ks=[];{const t=thTop(cw);if(t)ks.push(t);try{if(cw.P.MB&&cw.P.MB.th&&(cw.P.MB.step==='dt'||cw.P.MB.date))ks.push(h4_nm(cw.P.MB.th))}catch(e){}}if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)ks.push(h4_nm(x))})}if(!c.h4init&&o.sheet){c.h4init=1;(B.slots||[]).filter(Boolean).forEach(x=>c.h4s.add(h4_nm(x)))}dwell(c,'t4',ks,c.h4s,cw);
+const h4n=(o,cw,c,tobe)=>{const B=o.B;c.h4s=c.h4s||new Set();const ks=[];{const t=thTop(cw);if(t)ks.push(t);try{if(cw.P.MB&&cw.P.MB.th&&(cw.P.MB.step==='dt'||cw.P.MB.date))ks.push(h4_nm(cw.P.MB.th))}catch(e){}}if(o.sheet&&!B.panel){const Ls=(tobe&&B.cmp)?B.slots.filter(Boolean):[B.slots[B.active]];Ls.forEach(x=>{if(x)ks.push(h4_nm(x))})}if(!c.h4init&&o.sheet){c.h4init=1;{const x=(B.slots||[])[B.active];if(x)c.h4s.add(h4_nm(x))}}dwell(c,'t4',ks,c.h4s,cw);
   const q=o.ses;return !!q&&String(q.title).indexOf('숀 더 쉽')>=0&&c.h4s.size>=2&&c.h4s.has(h4_nm(q.th))};
 const DET={
  T1:(o,cw)=>h1_book(o,cw),
