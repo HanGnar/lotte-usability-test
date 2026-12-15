@@ -57,6 +57,38 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .stp{display:none;margin-top:20px;font-size:15.5px;line-height:1.5;color:#8C95A3;word-break:keep-all;text-wrap:balance;transition:color .3s}
 .stp i{font-style:normal;font-weight:700;color:#2F6BFF;margin-right:7px;font-variant-numeric:tabular-nums}
 .stp.key{color:#0E1A2B;font-weight:600}
+
+/* 모바일 판(12-16 PM4, 사용자 "발표 웹 모바일에서도 반응형"): 폭 900 미만 또는 높이 500 미만이면 html.m.
+   세로: 위 기능 카드 가로 한 줄(밀어 봄) → 아래 As-Is · To-Be 폰 나란히, 설명은 폰 아래. 가로(html.ml): 기능 목록은 왼쪽 세로 줄, 폰 옆에 설명 */
+html.m .cv{left:0;top:0;width:100%;height:100%;transform:none!important}
+html.m .side{left:0;right:0;top:6px;bottom:auto;width:auto;height:66px}
+html.m #list{flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;padding:0 16px;scrollbar-width:none}
+html.m #list::-webkit-scrollbar{display:none}
+html.m .sc{flex:none;width:164px;padding:0 14px;border-radius:12px}
+html.m .sc.on{padding:0 13px}
+html.m .sc b{font-size:15px}
+html.m .sc span{margin-top:3px;font-size:13px}
+html.m .sc:hover{border-color:#E1E5EA;box-shadow:none}
+html.m .sc.on:hover{border-color:#0E1A2B}
+html.m .stage{left:0;right:0;top:84px;bottom:0;height:auto;gap:12px;align-items:flex-start;padding:10px 16px 16px}
+html.m .col,html.m .col.new{flex-direction:column-reverse;align-items:stretch;justify-content:flex-end;gap:12px;width:var(--phw)}
+html.m .ph{width:var(--phw)}
+html.m .side-t{width:auto;text-align:left!important}
+html.m .tg,html.m .col.new .tg{font-size:13px}
+html.m .note{margin-top:6px}
+html.m .note b{font-size:15px;line-height:1.35}
+html.m .note span{margin-top:4px;font-size:13px;line-height:1.45}
+html.m .phw .shield{display:block}
+html.ml .side{top:8px;bottom:8px;left:12px;right:auto;width:188px;height:auto}
+html.ml #list{flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:0}
+html.ml .sc{width:100%;min-height:54px;padding:8px 12px}
+html.ml .sc.on{padding:7px 11px}
+html.ml .stage{left:204px;top:0;padding:8px 12px;align-items:center}
+html.ml .col,html.ml .col.new{flex-direction:row;align-items:center;width:auto;gap:16px}
+html.ml .col.new{flex-direction:row-reverse}
+html.ml .side-t{flex:none}
+html.ml .side-t{width:var(--tw)}
+html.ml .col:not(.new) .side-t{text-align:right!important}
 </style>
 </head>
 <body>
@@ -218,7 +250,12 @@ function inject(S){let d,w;try{d=S.f.contentDocument;w=S.f.contentWindow}catch(e
 (()=>{const t=new Date(),el=document.querySelector('.sbt');if(el)el.textContent=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')})();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 1920×1080 화면을 창에 맞춰 줄임(발표 웹과 같은 방식)
-function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);const c=$('#cv');c.style.transform=`translate(-50%,-50%) scale(${k})`;c.style.transformOrigin='50% 50%'}
+function fit(){const W=innerWidth,H=innerHeight,M=W<900||H<500,L=M&&W>H,R=document.documentElement,c=$('#cv');R.classList.toggle('m',M);R.classList.toggle('ml',L);
+  if(M){let w,tw=0;if(L){w=Math.min((H-24)*800/1636,(W-204-24-12)/4);tw=Math.max(110,((W-204-24-12)-2*w-2*16)/2);}else{w=Math.min((W-44)/2,(H-84-26-150)*800/1636);}
+    w=Math.max(120,Math.floor(w));R.style.setProperty('--phw',w+'px');R.style.setProperty('--tw',Math.floor(tw)+'px');document.querySelectorAll('.phw').forEach(p=>p.style.setProperty('--k',(w*.89333/430).toFixed(4)));
+    const on=document.querySelector('.sc.on');if(on&&!L)on.parentNode.scrollLeft=on.offsetLeft-(on.parentNode.clientWidth-on.offsetWidth)/2;return}
+  document.querySelectorAll('.phw').forEach(p=>p.style.removeProperty('--k'));
+  const k=Math.min(W/1920,H/1080);c.style.transform=`translate(-50%,-50%) scale(${k})`;c.style.transformOrigin='50% 50%'}
 addEventListener('resize',fit);
 // 중요한 장면(key)은 천천히 · 다 보여 준 뒤 잠깐 멈춤, 나머지는 빠르게 넘김
 const HOLD=1300;
@@ -259,7 +296,7 @@ async function runSide(S,spec,token,key){
 function head(sc){const h=$('#hd');h.classList.add('chg');setTimeout(()=>{$('#sTitle').textContent=sc.title;$('#sGoal').textContent=sc.goal;h.classList.remove('chg')},250)}
 async function run(id){
   const sc=SCENARIOS.byId[id];const token=++TOKEN;try{if(window.parent!==window)window.parent.postMessage({ns:'cmpembed',ev:'run',id},'*')}catch(x){}CUR=id;HAND=false;
-  document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(document.documentElement.classList.contains('m'))fit();
   head(sc);$('#sum').innerHTML='';
   await Promise.all([reload(sides.A),reload(sides.B)]);if(token!==TOKEN)return;
   showNote(sides.A,id,0);showNote(sides.B,id,1);
@@ -283,6 +320,11 @@ function protoOff(){}
 const EMB=window.parent!==window;
 function fwdKey(e){if(!EMB)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))return;try{const ev=new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true,cancelable:true});window.parent.dispatchEvent(ev);if(ev.defaultPrevented)e.preventDefault()}catch(x){}}
 addEventListener('keydown',fwdKey);
+/* 모바일 판: 발표 웹 안에서 위아래로 밀면 발표 웹 장 넘김(기능 목록이 더 밀릴 땐 목록 스크롤만) */
+let tY=null,tX=0,tE=null;
+function scr(el){for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+2)return el}return null}
+addEventListener('touchstart',e=>{tY=e.touches[0].clientY;tX=e.touches[0].clientX;const s=scr(e.target);tE=s?[s.scrollTop<=1,s.scrollTop+s.clientHeight>=s.scrollHeight-2]:null},{passive:true});
+addEventListener('touchend',e=>{if(tY===null||!EMB)return;const d=tY-e.changedTouches[0].clientY,dx=tX-e.changedTouches[0].clientX;tY=null;if(Math.abs(d)<=40||Math.abs(dx)>Math.abs(d))return;if(tE&&!tE[d>0?1:0])return;try{const D=window.parent.DECK;if(D)D.go(d>0?1:-1)}catch(x){}},{passive:true});
 addEventListener('wheel',e=>{if(!EMB)return;e.preventDefault();try{window.parent.dispatchEvent(new WheelEvent('wheel',{deltaY:e.deltaY,deltaX:e.deltaX,deltaMode:e.deltaMode,bubbles:true,cancelable:true}))}catch(x){}},{passive:false});
 async function reset0(){TOKEN++;CUR=null;window.__done=null;document.querySelectorAll('.sc').forEach(b=>b.classList.remove('on'));
   $('#stage').classList.remove('seq');$('#cA').classList.remove('act');$('#cB').classList.remove('act');[sides.A,sides.B].forEach(S=>S.box.classList.remove('run'));
