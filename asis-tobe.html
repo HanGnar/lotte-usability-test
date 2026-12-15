@@ -250,13 +250,15 @@ function inject(S){let d,w;try{d=S.f.contentDocument;w=S.f.contentWindow}catch(e
 (()=>{const t=new Date(),el=document.querySelector('.sbt');if(el)el.textContent=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')})();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 1920×1080 화면을 창에 맞춰 줄임(발표 웹과 같은 방식)
-function fit(){const W=innerWidth,H=innerHeight,M=W<900||H<500,L=M&&W>H,R=document.documentElement,c=$('#cv');R.classList.toggle('m',M);R.classList.toggle('ml',L);
+/* 폰 배치는 손가락 기기에서만(12-16 사용자 "PC로 틀었는데 모바일 화면을 띄워주는 거는 뭐야?"). 발표 웹 안이면 발표 웹 판단(parent.MOB.on)을 따름 */
+function wantM(W,H){if(/[?&]mob\b/.test(location.search))return true;try{const P=window.parent;if(P!==window&&P.MOB)return !!P.MOB.on}catch(x){}return matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches&&(W<900||H<500)}
+function fit(){const W=innerWidth,H=innerHeight,M=wantM(W,H),L=M&&W>H,R=document.documentElement,c=$('#cv');R.classList.toggle('m',M);R.classList.toggle('ml',L);
   if(M){let w,tw=0;if(L){w=Math.min((H-24)*800/1636,(W-204-24-12)/4);tw=Math.max(110,((W-204-24-12)-2*w-2*16)/2);}else{w=Math.min((W-44)/2,(H-84-26-150)*800/1636);}
     w=Math.max(120,Math.floor(w));R.style.setProperty('--phw',w+'px');R.style.setProperty('--tw',Math.floor(tw)+'px');document.querySelectorAll('.phw').forEach(p=>p.style.setProperty('--k',(w*.89333/430).toFixed(4)));
     const on=document.querySelector('.sc.on');if(on&&!L)on.parentNode.scrollLeft=on.offsetLeft-(on.parentNode.clientWidth-on.offsetWidth)/2;return}
   document.querySelectorAll('.phw').forEach(p=>p.style.removeProperty('--k'));
   const k=Math.min(W/1920,H/1080);c.style.transform=`translate(-50%,-50%) scale(${k})`;c.style.transformOrigin='50% 50%'}
-addEventListener('resize',fit);
+addEventListener('resize',fit);try{if(window.parent!==window&&window.parent.MOB)window.parent.MOB.onChange(()=>fit())}catch(x){}
 // 중요한 장면(key)은 천천히 · 다 보여 준 뒤 잠깐 멈춤, 나머지는 빠르게 넘김
 const HOLD=1300;
 const TXT={
