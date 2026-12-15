@@ -16,7 +16,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .grp{display:contents}
 .side{background:transparent;border-right:1px solid rgba(14,26,43,.07);padding:24px 16px;overflow:auto;display:flex;flex-direction:column;gap:20px}
 #list{display:flex;flex-direction:column;gap:8px}
-.sc{display:block;width:100%;text-align:center;white-space:nowrap;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-line);border-radius:16px;padding:15px 18px;cursor:pointer;transition:background .25s,transform .25s,box-shadow .25s;font-size:15px;font-weight:500;line-height:1.35;color:var(--ink2);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(14,26,43,.06),0 8px 24px var(--glass-sh)}
+.sc small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.55;margin-bottom:1px}
+.sc{display:block;width:100%;text-align:center;white-space:normal;word-break:keep-all;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-line);border-radius:16px;padding:9px 14px;cursor:pointer;transition:background .25s,transform .25s,box-shadow .25s;font-size:15px;font-weight:500;line-height:1.35;color:var(--ink2);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(14,26,43,.06),0 8px 24px var(--glass-sh)}
 .sc:hover{background:var(--glass2);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 28px var(--glass-sh)}
 .sc:active{transform:scale(.985)}
 .sc.on{background:var(--glass2);border-color:rgba(14,26,43,.22);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(14,26,43,.1),0 12px 30px var(--glass-sh);font-weight:600}
@@ -137,7 +138,28 @@ const GO_SEAT=T('[data-go2seat]',{in:'top'});
 const MK=(q,o)=>Object.assign({t:'mark',q},o||{});
 
 const S={};
-S.search={title:'영화 찾기',goal:'보고 싶은 영화 ‘숀 더 쉽’을 찾는다.',
+const PICK_WT_OLD=[T('[data-pick="1"]',{in:'#sheet'}),T('#pTh [data-reg="서울"]'),{t:'swipe',q:'#pTh [data-th="가산디지털"]',by:300},W(500),{t:'swipe',q:'#pTh [data-th="가산디지털"]',by:-300},W(500),T('#pTh [data-th="월드타워"]')];
+const AS_SP_MENU=[T('[data-tab="mn"]'),MK('[data-mgo="page:sp_list"]',{pad:4}),T('[data-mgo="page:sp_list"]'),W(700)];
+
+S.chip={f:'F-01',title:'스페셜관 칩',goal:'토요일 월드타워에서 수퍼플렉스 회차만 골라 본다.',
+  asis:{steps:[
+    {cap:'월드타워 예매 화면에서 시작합니다.',acts:[OPEN_WT,W(900)]},
+    {cap:'스페셜을 골라도 관 종류로 거를 수 없고, 회차 카드의 작은 로고로만 구분합니다.',acts:[SAT,SPECIAL,W(800),MK('#sheet .card[data-ses] .sp',{all:1,max:4,pad:4}),{t:'swipe',q:'#sheet .card[data-ses]',ax:'y',by:260,opt:true},W(1200)]}]},
+  tobe:{steps:[
+    {cap:'월드타워 예매 화면에서 시작합니다.',acts:[OPEN_WT,W(900)]},
+    {cap:'스페셜을 고르면 관 종류 칩이 나옵니다.',acts:[SAT,SPECIAL,W(700),MK('#sheet [data-spk]',{up:1,pad:4})]},
+    {cap:'칩을 고르면 그 관 회차만 남고, 회차 위에 관 카드가 나옵니다.',acts:[T('[data-spk="SPLEX"]',{in:'#sheet'}),W(1000),MK('[data-spxhall]',{in:'#sheet',pad:4}),W(800),T('[data-spk="CHARLOTTE"]',{in:'#sheet',opt:true}),W(1200)]}]}};
+
+S.detail={f:'F-02',title:'특별관 상세 확인',goal:'스페셜관이 어떤 관인지 설명을 찾아본다.',
+  asis:{steps:[
+    {cap:'홈에서 시작합니다. 스페셜관 설명은 메뉴 안에만 있습니다.',acts:[W(600),...AS_SP_MENU]},
+    {cap:'스페셜관 목록에서 하나를 열어 소개를 읽습니다.',acts:[T('[data-go="page:sp_2"]',{in:'top'}),W(600),{t:'swipe',q:'[data-go="back"]',in:'top',ax:'y',by:500,opt:true},W(900)]}]},
+  tobe:{steps:[
+    {cap:'홈에서 관람 목적 ‘스페셜관’을 고르고 더보기를 누릅니다.',acts:[W(600),T('[data-hp="스페셜관"]',{in:'top'}),W(600),T('.hpmore',{in:'top'}),W(900)]},
+    {cap:'관을 고르면 한 줄 설명과 그 관 상영 영화가 함께 나옵니다.',acts:[T('[data-ptsp="SPLEX"]',{in:'top'}),W(900),MK('[data-go^="page:sp_"]',{in:'top',pad:2}),W(700)]},
+    {cap:'다른 관을 눌러 설명과 상영 영화를 바로 비교합니다.',acts:[T('[data-ptsp="CHARLOTTE"]',{in:'top',opt:true}),W(1400)]}]}};
+
+S.search={f:'F-03',title:'통합 검색',goal:'보고 싶은 영화 ‘숀 더 쉽’을 찾는다.',
   asis:{steps:[
     {cap:'홈에는 검색창이 없어 인기 줄을 옆으로 넘기며 찾습니다.',acts:[W(700),MK('[data-go^="book:"]',{in:'top',union:1,pad:6}),{t:'swipe',q:'[data-go^="book:"]',in:'top',ax:'x',by:440},W(500)]},
     {cap:'인기 줄에 없어서 메뉴 ▸ 영화로 나갑니다.',acts:[T('[data-tab="mn"]'),T('[data-mgo="page:mv_home"]'),W(700)]},
@@ -147,7 +169,16 @@ S.search={title:'영화 찾기',goal:'보고 싶은 영화 ‘숀 더 쉽’을 
     {cap:'영화 이름을 입력합니다.',acts:[{t:'type',q:'[data-tq]',in:'top',v:'숀 더 쉽'},W(900)]},
     {cap:'검색 결과에서 바로 영화를 고릅니다.',acts:[T('[data-srmv]',{in:'top'}),W(1200)]}]}};
 
-S.compare={title:'영화관 비교',goal:'월드타워와 강동의 토요일 회차를 비교한다.',
+S.theater={f:'F-04',title:'지역 기반 영화관 탐색',goal:'잠실에 있는 영화관을 찾아 예매 화면에 넣는다.',
+  asis:{steps:[
+    {cap:'예매 화면에서 영화관 칸을 눌러 목록을 엽니다.',acts:[T('[data-tab="bk"]'),W(900)]},
+    {cap:'지역 목록에서 서울을 열고 훑어 봅니다. ‘잠실’이라는 이름은 없습니다.',acts:[MK('#sheet .slots',{pad:2}),...PICK_WT_OLD,W(900)]}]},
+  tobe:{steps:[
+    {cap:'예매 화면에서 영화관 칸을 눌러 영화관 찾기를 엽니다.',acts:[T('[data-tab="bk"]'),W(900),T('[data-pick="1"]',{in:'#sheet'}),W(600)]},
+    {cap:'지역 이름을 입력하면 가까운 영화관이 맨 위에 나옵니다.',acts:[{t:'type',q:'#pTh [data-tq]',v:'잠실'},W(800),MK('#pTh [data-th="월드타워"]',{pad:6})]},
+    {cap:'누르면 예매 화면에 바로 들어갑니다.',acts:[T('#pTh [data-th="월드타워"]'),W(1000)]}]}};
+
+S.compare={f:'F-04-1',title:'복수 영화관 비교',goal:'월드타워와 강동의 토요일 회차를 비교한다.',
   asis:{steps:[
     {cap:'월드타워 · 강동을 넣은 예매 화면에서 시작합니다.',acts:[OPEN_BK2,W(1100)]},
     {cap:'영화관 칸을 번갈아 눌러 가며 회차를 기억해서 비교합니다.',acts:[MK('#sheet .slots',{pad:2}),T('[data-slot="1"]',{in:'#sheet'}),W(1100),T('[data-slot="0"]',{in:'#sheet'}),W(1100),T('[data-slot="1"]',{in:'#sheet'}),W(1100)]}]},
@@ -156,19 +187,7 @@ S.compare={title:'영화관 비교',goal:'월드타워와 강동의 토요일 �
     {cap:'‘영화관 비교하기’를 누르면 두 영화관 회차가 나란히 놓입니다.',acts:[MK('#sheet [data-cmp]',{pad:4}),T('[data-cmp]',{in:'#sheet'}),W(1500)]},
     {cap:'목록을 내려 두 영화관 회차를 이어서 비교합니다.',acts:[{t:'swipe',q:'[data-cmp]',in:'#sheet',ax:'y',by:300,opt:true},W(1000)]}]}};
 
-S.special={title:'스페셜관 비교',goal:'토요일 월드타워의 스페셜관이 서로 어떻게 다른지 알아본다.',
-  asis:{steps:[
-    {cap:'월드타워 예매 화면에서 시작합니다.',acts:[OPEN_WT,W(900)]},
-    {cap:'토요일, 스페셜을 고르면 회차 카드에 작은 로고만 나옵니다.',acts:[SAT,SPECIAL,W(900),MK('#sheet .card[data-ses] .sp',{all:1,max:3,pad:4})]},
-    {cap:'차이를 알려면 예매 화면을 닫고 메뉴 ▸ 스페셜관으로 나가야 합니다.',acts:[T('[data-close]',{in:'#sheet'}),T('[data-tab="mn"]'),MK('[data-mgo="page:sp_list"]',{pad:4}),T('[data-mgo="page:sp_list"]'),W(600)]},
-    {cap:'스페셜관 소개에서 하나를 열어 읽습니다. 고른 조건은 이어지지 않습니다.',acts:[T('[data-go="page:sp_2"]',{in:'top'}),{t:'swipe',q:'[data-go="back"]',in:'top',ax:'y',by:500,opt:true},W(900)]}]},
-  tobe:{steps:[
-    {cap:'월드타워 예매 화면에서 시작합니다.',acts:[OPEN_WT,W(900)]},
-    {cap:'토요일, 스페셜을 고릅니다.',acts:[SAT,SPECIAL,W(900)]},
-    {cap:'관을 고르면 회차 위에 관 카드가 나옵니다.',acts:[T('[data-spk="SPLEX"]',{in:'#sheet'}),W(1200)]},
-    {cap:'자세히를 누르면 화면 · 소리 · 좌석 차이를 보여 주는 관 설명 화면이 열립니다.',acts:[MK('[data-spxhall]',{in:'#sheet',pad:4}),T('[data-spxhall]',{in:'#sheet'}),W(2200)]}]}};
-
-S.other={title:'대안 찾기',goal:'성인 2명으로 좌석을 고르다 원하는 자리가 없을 때 다른 회차로 옮겨 간다.',
+S.other={f:'F-05',title:'같은 조건으로 다른 영화관 보기',goal:'성인 2명으로 좌석을 고르다 원하는 자리가 없을 때 다른 회차로 옮겨 간다.',
   asis:{steps:[
     {cap:'수퍼플렉스 회차의 인원 화면에서 시작합니다.',acts:[OPEN_PEOPLE,W(1800)]},
     {cap:'성인 2명을 고르고 좌석 선택으로 넘어갑니다.',acts:[...ADULT2,GO_SEAT,W(1200),T('.modal button',{opt:true,i:0}),W(500)]},
@@ -179,7 +198,15 @@ S.other={title:'대안 찾기',goal:'성인 2명으로 좌석을 고르다 원�
     {cap:'좌석 화면에서 ‘같은 조건으로 다른 영화관 보기’를 누릅니다.',acts:[T('button,a,[data-other]',{in:'top',has:'같은 조건으로 다른 영화관',opt:true}),W(1400)]},
     {cap:'지금 고른 회차가 위에 고정되고, 같은 조건의 다른 영화관 회차가 이어서 나옵니다.',acts:[W(1600)]}]}};
 
-S.view={title:'좌석 시야',goal:'고른 좌석에서 스크린이 어떻게 보이는지 확인한다.',
+S.purpose={f:'F-06',title:'관람 목적별 탐색',goal:'GV · 토크가 있는 영화를 찾는다.',
+  asis:{steps:[
+    {cap:'홈에는 인기 줄만 있어 옆으로 넘기며 찾습니다.',acts:[W(600),MK('[data-go^="book:"]',{in:'top',union:1,pad:6}),{t:'swipe',q:'[data-go^="book:"]',in:'top',ax:'x',by:440},W(600)]},
+    {cap:'분류가 없어 메뉴 ▸ 영화로 나가 탭을 하나씩 열어 봅니다.',acts:[T('[data-tab="mn"]'),T('[data-mgo="page:mv_home"]'),W(600),{t:'swipe',q:'[data-go="back"]',in:'top',ax:'y',by:600,opt:true},W(900)]}]},
+  tobe:{steps:[
+    {cap:'홈의 관람 목적에서 ‘GV·토크’를 누릅니다.',acts:[W(600),MK('[data-hp]',{in:'top',union:1,pad:4}),T('[data-hp="GV·토크"]',{in:'top'}),W(900)]},
+    {cap:'더보기로 그 목적의 영화만 모아 봅니다.',acts:[T('.hpmore',{in:'top'}),W(800),{t:'swipe',q:'[data-ptmv]',in:'top',ax:'y',by:300,opt:true},W(1000)]}]}};
+
+S.view={f:'F-07',title:'특별관 좌석 시야 확인 · 비교',goal:'고른 좌석에서 스크린이 어떻게 보이는지 확인한다.',
   asis:{na:1,steps:[
     {cap:'수퍼플렉스 회차의 인원 화면에서 시작합니다.',acts:[OPEN_PEOPLE,W(1800)]},
     {cap:'성인 2명을 고르고 좌석 선택으로 넘어갑니다.',acts:[...ADULT2,GO_SEAT,W(1200),T('.modal button',{opt:true,i:0}),W(500)]},
@@ -191,15 +218,25 @@ S.view={title:'좌석 시야',goal:'고른 좌석에서 스크린이 어떻게 �
     {cap:'앞 열 · 뒤 열로 옮겨 가며 시야 차이를 봅니다.',acts:[T('button',{in:'top',has:'앞 열',opt:true}),W(1500),T('button',{in:'top',has:'뒤 열',opt:true}),W(3400)]},
     {cap:'화면을 끌어 360°로 둘러봅니다.',acts:[{t:'look',q:'.vw',ms:6000,path:[170,-120,40]},W(600)]}]}};
 
-S.recommend={title:'스페셜관 추천',goal:'영화를 어느 스페셜관에서 보면 좋을지 알아본다.',
+S.recommend={f:'F-08',title:'홈 영화-특별관 매치 추천',goal:'영화를 어느 스페셜관에서 보면 좋을지 알아본다.',
   asis:{na:1,steps:[
     {cap:'홈에는 인기 순위만 있고, 영화에 맞는 스페셜관 제안은 없습니다.',acts:[W(700),{t:'swipe',q:'[data-go^="book:"]',in:'top',ax:'y',by:420},W(700),{t:'swipe',q:'[data-go^="book:"]',in:'top',ax:'y',by:420},W(900)]}]},
   tobe:{steps:[
     {cap:'홈을 내리면 ‘스페셜관에서 보면 더 좋은 영화’가 나옵니다.',acts:[W(700),{t:'scroll',q:'.spx-c',in:'top'},MK('.spx-c',{in:'top',pad:4}),W(1000)]},
     {cap:'추천 이유 보기를 누르면 어느 관이 좋은지와 달라지는 장면을 보여 줍니다.',acts:[T('button.spx-ob[data-aipv]',{in:'top'}),W(1600),{t:'swipe',q:'button,a',in:'top',ax:'y',by:420,opt:true},W(1200)]}]}};
 
+S.preview={f:'F-09',title:'특별관 미리 체험',goal:'수퍼플렉스가 어떤 관인지 미리 체험해 본다.',
+  asis:{na:1,steps:[
+    {cap:'홈에서 시작합니다. 관을 미리 체험해 볼 화면은 없습니다.',acts:[W(600),...AS_SP_MENU]},
+    {cap:'관 소개 글과 사진만 보고 골라야 합니다.',acts:[T('[data-go="page:sp_2"]',{in:'top'}),W(1400)]}]},
+  tobe:{steps:[
+    {cap:'월드타워 예매 화면에서 스페셜 · 수퍼플렉스를 고릅니다.',acts:[OPEN_WT,W(800),SAT,SPECIAL,W(600),T('[data-spk="SPLEX"]',{in:'#sheet',opt:true}),W(900)]},
+    {cap:'관 카드를 누르면 관 설명 화면이 열리고 특징 영상이 나옵니다.',acts:[MK('[data-spxhall]',{in:'#sheet',pad:4}),T('[data-spxhall]',{in:'#sheet'}),W(1600)]},
+    {cap:'특징을 바꿔 가며 영상으로 미리 체험합니다.',acts:[MK('.fx',{in:'top',pad:2}),T('[data-fxi="1"]',{in:'top',opt:true}),W(1600),T('[data-fxi="2"]',{in:'top',opt:true}),W(1600)]},
+    {cap:'‘이 관 회차 보기’로 바로 예매로 돌아갑니다.',acts:[MK('[data-sprgo]',{in:'top',pad:4}),W(1000)]}]}};
+
 window.SCENARIOS={
-  groups:[{name:'',items:['search','compare','special','other','view','recommend']}],
+  groups:[{name:'',items:['chip','detail','search','theater','compare','other','purpose','view','recommend','preview']}],
   byId:S};
 
 (function(){
@@ -226,18 +263,22 @@ function fit(){const st=$('#stage'),pr=st.classList.contains('proto'),W=st.clien
 addEventListener('resize',fit);
 // 발표용 문구: 기존의 불편 · 개선한 점
 const TXT={
+chip:[['회차 카드의 작은 로고로만 관을 구분함','스페셜을 골라도 관 종류로 거를 수 없어 회차를 하나씩 확인해야 함'],['관 종류 칩으로 원하는 관 회차만 남김','칩을 고르면 그 관 회차만 나오고, 회차 위에 관 카드가 붙음']],
+detail:[['스페셜관 설명은 사이드 메뉴에만 있음','예매 흐름을 떠나 메뉴 ▸ 스페셜관으로 나가야 관 설명을 볼 수 있음'],['관을 고르면 설명과 상영 영화가 함께 나옴','관 한 줄 설명 · 상영 영화 · 자세히 보기를 한 화면에서 확인함']],
 search:[['검색창이 없어 목록을 넘기며 찾음','홈 인기 줄을 넘기다 메뉴 ▸ 영화 목록까지 내려 가며 찾아야 함'],['홈 맨 위 검색창에서 바로 찾음','영화 이름을 입력하면 바로 결과가 나옴']],
+theater:[['지역 목록에서 영화관 이름을 훑어 찾음','동네 이름(잠실)으로는 찾을 수 없어 서울 목록을 내려 가며 확인해야 함'],['지역 이름을 입력해 영화관을 찾음','‘잠실’을 입력하면 가까운 영화관이 맨 위에 나오고 바로 넣음']],
 compare:[['영화관 칸을 번갈아 눌러 비교함','두 영화관 회차를 한 번에 볼 수 없어 기억해서 비교해야 함'],['‘영화관 비교하기’로 나란히 봄','버튼 이름으로 기능을 알 수 있고, 두 영화관 회차가 한 화면에 나옴']],
-special:[['스페셜관 설명은 사이드 메뉴에만 있음','예매 화면을 떠나야 관 차이를 볼 수 있고, 고른 조건은 이어지지 않음'],['관을 고르면 관 카드 · 관 설명이 나옴','예매 화면 안에서 화면 · 소리 · 좌석 차이를 바로 확인함']],
 other:[['자리가 없으면 처음부터 다시 고름','다른 회차를 보려면 뒤로 가서 영화관과 회차를 다시 골라야 함'],['같은 조건으로 다른 영화관 회차를 보여 줌','지금 고른 회차를 위에 고정하고, 같은 조건의 다른 영화관 회차를 바로 비교함']],
+purpose:[['관람 목적으로 거를 방법이 없음','홈 인기 줄과 영화 목록을 하나씩 열어 GV · 토크 영화를 찾아야 함'],['관람 목적을 고르면 그 영화만 모임','홈의 관람 목적에서 고르고 더보기로 목적별 영화를 바로 봄']],
 view:[['좌석 위치만 보임','앉았을 때 스크린이 어떻게 보이는지 알 수 없음'],['고른 좌석에서 360°로 둘러봄','좌석 시야 보기로 시야를 확인하고, 앞 열 · 뒤 열로 옮겨 비교함']],
-recommend:[['인기 순위만 보임','영화에 맞는 스페셜관 제안이 없음'],['영화에 맞는 스페셜관을 먼저 제안함','추천 이유를 보고 추천한 관으로 바로 예매함']]};
+recommend:[['인기 순위만 보임','영화에 맞는 스페셜관 제안이 없음'],['영화에 맞는 스페셜관을 먼저 제안함','추천 이유를 보고 추천한 관으로 바로 예매함']],
+preview:[['관 소개 글과 사진만 있음','관이 실제로 어떤지 미리 볼 수 없어 글만 읽고 골라야 함'],['특징 영상으로 관을 미리 체험함','초대형 화면 · 듀얼 레이저 · 입체 음향을 영상으로 보고 바로 회차로 이어 감']]};
 function showNote(S,id,k){const t=TXT[id][k];S.note.innerHTML=`<i>${k?'개선한 점':'불편한 점'}</i><b>${t[0]}</b><span>${t[1]}</span>`;S.note.classList.toggle('new',!!k);S.note.classList.add('on')}
 // 목록
 const L=$('#list');
 SCENARIOS.groups.forEach(g=>{const d=document.createElement('div');d.className='grp';
   g.items.forEach(id=>{const s=SCENARIOS.byId[id];const b=document.createElement('button');b.className='sc';b.dataset.id=id;
-    b.textContent=s.title;b.onclick=()=>run(id);d.appendChild(b)});L.appendChild(d)});
+    b.innerHTML=(s.f?`<small>${s.f}</small>`:'')+s.title;b.onclick=()=>run(id);d.appendChild(b)});L.appendChild(d)});
 // 메시지: 완료 · 개수 · 오류
 const pending={};
 addEventListener('message',e=>{const m=e.data;if(!m||m.ns!=='cmp')return;const S=m.side==='asis'?sides.A:sides.B;
