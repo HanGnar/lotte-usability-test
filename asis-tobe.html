@@ -321,7 +321,7 @@ async function run(id){
   window.__done=id;
 }
 function protoOff(){}
-// 발표 웹 17장에 끼워 쓸 때(12-16): 키 · 휠은 발표 웹으로 넘김(Enter = 다음 기능 · 다음 장), 기능을 고르면 발표 웹에 알림, 발표 웹이 __run · __reset을 부름
+// 발표 웹 17장에 끼워 쓸 때(12-16): 키 · 휠은 발표 웹으로 넘김(Enter · 휠 = 발표 웹 다음 장, 기능은 카드를 눌러야 돎 — 12-16 사용자 '엔터 누르면 그냥 다음 장으로'), 기능을 고르면 발표 웹에 알림, 발표 웹이 __run · __reset을 부름
 const EMB=window.parent!==window;
 function fwdKey(e){if(!EMB)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))return;try{const ev=new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true,cancelable:true});window.parent.dispatchEvent(ev);if(ev.defaultPrevented)e.preventDefault()}catch(x){}}
 addEventListener('keydown',fwdKey);
